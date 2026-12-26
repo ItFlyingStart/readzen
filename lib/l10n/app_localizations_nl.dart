@@ -696,7 +696,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get leaveRetreat => 'Retraite verlaten';
 
   @override
-  String get ambientSound => 'Achtergrondgeluid';
+  String get ambientSound => 'Geluid';
 
   @override
   String get soundUnavailable => 'Geluid is niet beschikbaar.';
@@ -1351,4 +1351,124 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get genreArt => 'Kunst en muziek';
+
+  @override
+  String get zenSubtitle => 'Een rustig moment voor je hoofd.';
+
+  @override
+  String get featuredRetreat => 'Uitgelichte retraite';
+
+  @override
+  String get exploreRetreats => 'Ontdek retraites';
+
+  @override
+  String get guidedBreathing => 'Begeleid ademhalen';
+
+  @override
+  String get guidedBreathingHint => 'Een rustig ademritme';
+
+  @override
+  String get eyeCare => 'Ogen en beweging';
+
+  @override
+  String get duration => 'Duur';
+
+  @override
+  String get beginRetreat => 'Retraite beginnen';
+
+  @override
+  String get endRetreat => 'Retraite beëindigen';
+
+  @override
+  String get soundOn => 'Geluid aanzetten';
+
+  @override
+  String get soundOff => 'Geluid uitzetten';
+
+  @override
+  String get soundStream => 'Stromend water';
+
+  @override
+  String get soundWaves => 'Golven van de zee';
+
+  @override
+  String get soundWind => 'Zachte wind';
+
+  @override
+  String get retreatGardenHint =>
+      'Esdoornblad en een stille vijver bij dageraad.';
+
+  @override
+  String get retreatBeachHint => 'Trage golven in het laatste zonlicht.';
+
+  @override
+  String get retreatLakeHint => 'Mist en stil water bij dageraad.';
+
+  @override
+  String get retreatWaterfallHint => 'Koel water, mos en varens.';
+
+  @override
+  String get retreatForestHint => 'Zacht zonlicht tussen oude bomen.';
+
+  @override
+  String get retreatObservatoryHint => 'Een heldere nacht vol sterren.';
+
+  @override
+  String get focus => 'Focus';
+
+  @override
+  String get speak => 'Oefenen';
+
+  @override
+  String get bookmark => 'Bladwijzer';
+
+  @override
+  String get zenMoment => 'Zen-moment';
+
+  @override
+  String get sortBy => 'Sorteren op';
+
+  @override
+  String get sortRecent => 'Laatst gelezen';
+
+  @override
+  String get sortTitle => 'Titel';
+
+  @override
+  String get sortAuthor => 'Auteur';
+
+  @override
+  String get sortProgress => 'Voortgang';
+
+  @override
+  String get showList => 'Als lijst tonen';
+
+  @override
+  String get showGrid => 'Als omslagen tonen';
+
+  @override
+  String get statusNew => 'Niet begonnen';
+
+  @override
+  String get statusFinished => 'Uitgelezen';
+
+  @override
+  String get measured => 'Gemeten';
+
+  @override
+  String get estimated => 'Geschat';
+
+  @override
+  String get wordsWeek => 'Woorden, laatste 7 dagen';
+
+  @override
+  String get recallUnderstood => 'Terugblikvragen begrepen';
+
+  @override
+  String countOf(int count, int total) {
+    return '$count van $total';
+  }
+
+  @override
+  String get practiceTrend => 'Woorden herkend, laatste oefeningen';
 }

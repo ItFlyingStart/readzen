@@ -67,6 +67,8 @@ class ReaderSettings {
   ReaderSettings change(String key, Object value) => ReaderSettings.fromJson({...toJson(), key: value});
 }
 
+enum LibrarySort { recent, title, author, progress }
+
 /// All preferences, held in memory and written through to the database.
 @immutable
 class Prefs {
@@ -77,6 +79,9 @@ class Prefs {
 
   Locale? get locale => values['locale'] == null ? null : Locale(values['locale']! as String);
   ThemeMode get themeMode => ThemeMode.values.byName(_get('theme', 'dark'));
+
+  LibrarySort get librarySort => LibrarySort.values.asNameMap()[values['librarySort']] ?? LibrarySort.recent;
+  bool get libraryList => _get('libraryList', false);
 
   int get checkpointWords => _get('checkpointWords', 500);
   bool get trackAlertness => _get('trackAlertness', true);

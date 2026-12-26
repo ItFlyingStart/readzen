@@ -60,7 +60,7 @@ void main() {
   testWidgets('narration plays, follows and stops', (tester) async {
     final h = await Harness.start(tester);
     await h.go('/book/1');
-    await h.tap(find.byTooltip('Listen'));
+    await h.tap(find.text('Listen'));
     expect(find.textContaining('Offline voice'), findsOneWidget);
     expect(h.tts.spoken, ['One']);
     h.tts.finish();
@@ -75,7 +75,7 @@ void main() {
     final h = await Harness.start(tester);
     h.tts.voices = const [];
     await h.go('/book/1');
-    await h.tap(find.byTooltip('Listen'));
+    await h.tap(find.text('Listen'));
     expect(find.textContaining('No offline voice'), findsOneWidget);
     await h.end();
   });

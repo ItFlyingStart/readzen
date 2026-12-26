@@ -35,7 +35,7 @@ final routerProvider = Provider((ref) {
         ],
       ),
       full('/settings', (_) => const SettingsScreen()),
-      full('/book/:id', (s) => ReaderScreen(bookId: int.parse(s.pathParameters['id']!))),
+      full('/book/:id', (s) => ReaderScreen(bookId: int.parse(s.pathParameters['id']!), practise: s.uri.queryParameters['speak'] == '1')),
       full('/break/:type', (s) => BreakScreen(type: BreakType.values.byName(s.pathParameters['type']!))),
       full('/retreat/:id', (s) => RetreatScreen(id: s.pathParameters['id']!)),
       full('/speak/:book/:chapter/:start/:end', (s) {

@@ -138,7 +138,7 @@ class _ReaderViewState extends State<ReaderView> {
     final s = widget.settings;
     final palette = ReaderPalette.of(s.palette);
     final typography = ReaderTypography(
-      fontFamily: s.serif ? 'serif' : null,
+      fontFamily: s.serif ? Fonts.book : Fonts.ui,
       fontSize: s.fontSize,
       lineHeight: s.lineHeight,
       margin: s.margin,

@@ -64,7 +64,7 @@ class BreakChoices extends StatelessWidget {
       for (final r in Retreat.all)
         ListTile(
           contentPadding: EdgeInsets.zero,
-          leading: ClipOval(child: SizedBox.square(dimension: 32, child: RetreatScene(r.id))),
+          leading: ClipOval(child: SizedBox.square(dimension: 32, child: RetreatImage(r.card))),
           title: Text(retreatName(context, r.id)),
           onTap: () => Navigator.pop(context, '/retreat/${r.id}'),
         ),
@@ -90,9 +90,9 @@ class BreakLog {
     final id = await _id;
     _id = null;
     if (id == null) return;
-    await (db.update(db.breakEvents)..where((b) => b.id.equals(id))).write(
-      BreakEventsCompanion(status: Value(status), endedAt: Value(DateTime.now())),
-    );
+    await (db.update(
+      db.breakEvents,
+    )..where((b) => b.id.equals(id))).write(BreakEventsCompanion(status: Value(status), endedAt: Value(DateTime.now())));
   }
 }
 
@@ -137,6 +137,7 @@ class _BreakScreenState extends ConsumerState<BreakScreen> with WidgetsBindingOb
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.paused) _ambience.pause();
+    if (state == AppLifecycleState.resumed) _play();
   }
 
   void _start() {
@@ -144,10 +145,21 @@ class _BreakScreenState extends ConsumerState<BreakScreen> with WidgetsBindingOb
     _timer.start();
     _log.started(widget.type.name);
     _tick ??= Timer.periodic(const Duration(milliseconds: 250), (_) => _update());
+    _play();
+  }
+
+  bool get _hasSound => widget.type == BreakType.eyesClosed || widget.type == BreakType.breathing;
+
+  void _play() {
     final prefs = ref.read(prefsProvider);
-    if (widget.type == BreakType.eyesClosed && prefs.breakSound) {
-      _ambience.play('assets/ambience/wind.wav', prefs.breakVolume, () {});
-    }
+    if (!_hasSound || !prefs.breakSound || !_timer.running || _done) return;
+    final sound = widget.type == BreakType.breathing ? RetreatSound.waves : RetreatSound.wind;
+    _ambience.play(sound.asset, prefs.breakVolume, () {});
+  }
+
+  void _toggle() {
+    setState(() => _timer.running ? _timer.pause() : _timer.start());
+    _timer.running ? _play() : _ambience.pause();
   }
 
   void _update() {
@@ -176,6 +188,12 @@ class _BreakScreenState extends ConsumerState<BreakScreen> with WidgetsBindingOb
       data: scheme.copyWith(scaffoldBackgroundColor: _dark ? Colors.black : Tokens.background),
       child: Builder(
         builder: (context) => Scaffold(
+          appBar: AppBar(
+            backgroundColor: Colors.transparent,
+            leading: _dark
+                ? const SizedBox.shrink()
+                : IconButton(tooltip: l.close, icon: const Icon(Icons.close), onPressed: () => Navigator.pop(context, _done)),
+          ),
           body: SafeArea(
             child: Center(
               child: SingleChildScrollView(
@@ -185,10 +203,19 @@ class _BreakScreenState extends ConsumerState<BreakScreen> with WidgetsBindingOb
                   child: Column(
                     spacing: 20,
                     children: [
-                      Text(_done ? l.breakDone : breakName(context, t), style: context.type.headlineMedium, textAlign: TextAlign.center),
-                      if (!_done) Text(breakHint(context, t), style: context.type.titleMedium, textAlign: TextAlign.center),
+                      Headline(
+                        _done ? l.breakDone : breakName(context, t),
+                        style: context.type.headlineMedium,
+                        textAlign: TextAlign.center,
+                      ),
+                      if (!_done)
+                        Text(
+                          breakHint(context, t),
+                          style: context.type.bodyLarge?.copyWith(color: context.colors.onSurfaceVariant),
+                          textAlign: TextAlign.center,
+                        ),
+                      if (!_done && t == BreakType.breathing) _Breath(_timer.spent, active: _started && _timer.running),
                       if (_started && !_done) ...[
-                        if (t == BreakType.breathing) _Breath(_timer.spent),
                         Semantics(
                           label: l.timeRemaining(formatDuration(_timer.remaining)),
                           excludeSemantics: true,
@@ -201,10 +228,7 @@ class _BreakScreenState extends ConsumerState<BreakScreen> with WidgetsBindingOb
                           spacing: 12,
                           alignment: WrapAlignment.center,
                           children: [
-                            FilledButton.tonal(
-                              onPressed: () => setState(() => _timer.running ? _timer.pause() : _timer.start()),
-                              child: Text(_timer.running ? l.pause : l.resume),
-                            ),
+                            FilledButton.tonal(onPressed: _toggle, child: Text(_timer.running ? l.pause : l.resume)),
                             TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l.skip)),
                           ],
                         ),
@@ -222,14 +246,13 @@ class _BreakScreenState extends ConsumerState<BreakScreen> with WidgetsBindingOb
                               ),
                           ],
                         ),
-                        if (t == BreakType.eyesClosed)
+                        if (_hasSound)
                           SwitchListTile(
                             title: Text(l.ambientSound),
                             value: prefs.breakSound,
                             onChanged: (v) => ref.read(prefsProvider.notifier).put('breakSound', v),
                           ),
                         FilledButton(onPressed: () => setState(_start), child: Text(l.start)),
-                        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(l.close)),
                       ],
                       if (_done) FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(l.continueLabel)),
                     ],
@@ -244,26 +267,43 @@ class _BreakScreenState extends ConsumerState<BreakScreen> with WidgetsBindingOb
   }
 }
 
-/// A slow cue to follow or ignore. With reduced motion only the words change.
+/// A slow cue to follow or ignore, without holding the breath. With reduced
+/// motion only the words change.
 class _Breath extends StatelessWidget {
-  const _Breath(this.spent);
+  const _Breath(this.spent, {required this.active});
   final Duration spent;
+  final bool active;
   @override
   Widget build(BuildContext context) {
     final inward = (spent.inSeconds ~/ 5).isEven;
     final still = context.reducedMotion;
+    final size = still ? 170.0 : (active && inward ? 210.0 : 130.0);
+    Widget ring(double by, double alpha) => AnimatedContainer(
+      duration: still ? Duration.zero : Duration(seconds: active ? 5 : 1),
+      curve: Curves.easeInOut,
+      width: size + by,
+      height: size + by,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: context.colors.primary.withValues(alpha: alpha),
+      ),
+    );
     return SizedBox.square(
-      dimension: 200,
-      child: Center(
-        child: AnimatedContainer(
-          duration: still ? Duration.zero : const Duration(seconds: 5),
-          curve: Curves.easeInOut,
-          width: still ? 160 : (inward ? 190 : 120),
-          height: still ? 160 : (inward ? 190 : 120),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(shape: BoxShape.circle, color: context.colors.secondaryContainer),
-          child: Text(inward ? context.l.breatheIn : context.l.breatheOut, textAlign: TextAlign.center),
-        ),
+      dimension: 270,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          ring(56, 0.07),
+          ring(28, 0.10),
+          ring(0, 0.18),
+          if (active)
+            SizedBox(
+              width: 120,
+              child: Text(inward ? context.l.breatheIn : context.l.breatheOut, textAlign: TextAlign.center, style: context.type.titleLarge),
+            )
+          else
+            Icon(Icons.air, size: 36, color: context.colors.primary),
+        ],
       ),
     );
   }

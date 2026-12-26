@@ -10,7 +10,10 @@ const _container =
 /// Builds a small EPUB from chapter bodies. All text is written for this test.
 Uint8List buildEpub(List<String> bodies, {String title = 'The Quiet Path', String language = 'en', List<String> subjects = const [], Map<String, String> extra = const {}}) {
   final a = Archive();
-  void add(String name, String content) => a.addFile(ArchiveFile.bytes(name, utf8.encode(content)));
+  void add(String name, String content) => a.addFile(
+    // A fixed time, so that the same book always has the same hash.
+    ArchiveFile.bytes(name, utf8.encode(content))..lastModTime = 1700000000,
+  );
   add('mimetype', 'application/epub+zip');
   add('META-INF/container.xml', _container);
   add(

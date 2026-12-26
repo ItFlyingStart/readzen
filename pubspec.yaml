@@ -1,7 +1,7 @@
 name: readzen
 description: "Offline ebook reader with focus lens"
 publish_to: 'none'
-version: 1.1.0+2
+version: 1.2.0+3
 
 environment:
   sdk: ^3.14.4
@@ -45,3 +45,12 @@ flutter:
   generate: true
   assets:
     - assets/ambience/
+    - assets/retreats/
+    - assets/fonts/OFL.txt
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter.ttf
+    - family: Lora
+      fonts:
+        - asset: assets/fonts/Lora.ttf

@@ -15,9 +15,11 @@ permission. Books, notes, recordings and statistics stay on the phone.
 - A focus lens that highlights one line, moved by tapping, dragging, the step
   buttons or automatically. It never changes the page layout.
 - Five reading palettes, text size up to 200%, spacing, margins, notes and bookmarks.
+- A library as covers or a list, sorted by last read, title, author or progress.
 - Daily goals in estimated words or active minutes, with streaks and history.
 - Alert and Training modes: voluntary sprints, recall questions and alertness ratings.
-- Eye rest, movement and breathing breaks, and six still retreats with ambient sound.
+- Eye rest, movement and breathing breaks, and six full-screen nature retreats with
+  optional ambient sound.
 - Reading aloud with voices installed on the phone. Online voices are never used.
 - Practise aloud: record a paragraph and compare it with the text on the phone.
 

@@ -2332,6 +2332,240 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Art and music'**
   String get genreArt;
+
+  /// No description provided for @zenSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A quiet moment for your mind.'**
+  String get zenSubtitle;
+
+  /// No description provided for @featuredRetreat.
+  ///
+  /// In en, this message translates to:
+  /// **'Featured retreat'**
+  String get featuredRetreat;
+
+  /// No description provided for @exploreRetreats.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore retreats'**
+  String get exploreRetreats;
+
+  /// No description provided for @guidedBreathing.
+  ///
+  /// In en, this message translates to:
+  /// **'Guided breathing'**
+  String get guidedBreathing;
+
+  /// No description provided for @guidedBreathingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A gentle breathing rhythm'**
+  String get guidedBreathingHint;
+
+  /// No description provided for @eyeCare.
+  ///
+  /// In en, this message translates to:
+  /// **'Eye care and movement'**
+  String get eyeCare;
+
+  /// No description provided for @duration.
+  ///
+  /// In en, this message translates to:
+  /// **'Duration'**
+  String get duration;
+
+  /// No description provided for @beginRetreat.
+  ///
+  /// In en, this message translates to:
+  /// **'Begin retreat'**
+  String get beginRetreat;
+
+  /// No description provided for @endRetreat.
+  ///
+  /// In en, this message translates to:
+  /// **'End retreat'**
+  String get endRetreat;
+
+  /// No description provided for @soundOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn sound on'**
+  String get soundOn;
+
+  /// No description provided for @soundOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn sound off'**
+  String get soundOff;
+
+  /// No description provided for @soundStream.
+  ///
+  /// In en, this message translates to:
+  /// **'Flowing water'**
+  String get soundStream;
+
+  /// No description provided for @soundWaves.
+  ///
+  /// In en, this message translates to:
+  /// **'Ocean waves'**
+  String get soundWaves;
+
+  /// No description provided for @soundWind.
+  ///
+  /// In en, this message translates to:
+  /// **'Soft wind'**
+  String get soundWind;
+
+  /// No description provided for @retreatGardenHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Maple leaves and a still pond at dawn.'**
+  String get retreatGardenHint;
+
+  /// No description provided for @retreatBeachHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Slow waves in the last sunlight.'**
+  String get retreatBeachHint;
+
+  /// No description provided for @retreatLakeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Mist and still water at dawn.'**
+  String get retreatLakeHint;
+
+  /// No description provided for @retreatWaterfallHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Cool water, moss and ferns.'**
+  String get retreatWaterfallHint;
+
+  /// No description provided for @retreatForestHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Soft sunbeams between ancient trees.'**
+  String get retreatForestHint;
+
+  /// No description provided for @retreatObservatoryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A clear night full of stars.'**
+  String get retreatObservatoryHint;
+
+  /// No description provided for @focus.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus'**
+  String get focus;
+
+  /// No description provided for @speak.
+  ///
+  /// In en, this message translates to:
+  /// **'Speak'**
+  String get speak;
+
+  /// No description provided for @bookmark.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookmark'**
+  String get bookmark;
+
+  /// No description provided for @zenMoment.
+  ///
+  /// In en, this message translates to:
+  /// **'Zen moment'**
+  String get zenMoment;
+
+  /// No description provided for @sortBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get sortBy;
+
+  /// No description provided for @sortRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently read'**
+  String get sortRecent;
+
+  /// No description provided for @sortTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get sortTitle;
+
+  /// No description provided for @sortAuthor.
+  ///
+  /// In en, this message translates to:
+  /// **'Author'**
+  String get sortAuthor;
+
+  /// No description provided for @sortProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Progress'**
+  String get sortProgress;
+
+  /// No description provided for @showList.
+  ///
+  /// In en, this message translates to:
+  /// **'Show as list'**
+  String get showList;
+
+  /// No description provided for @showGrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Show as covers'**
+  String get showGrid;
+
+  /// No description provided for @statusNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Not started'**
+  String get statusNew;
+
+  /// No description provided for @statusFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished'**
+  String get statusFinished;
+
+  /// No description provided for @measured.
+  ///
+  /// In en, this message translates to:
+  /// **'Measured'**
+  String get measured;
+
+  /// No description provided for @estimated.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated'**
+  String get estimated;
+
+  /// No description provided for @wordsWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Words, last 7 days'**
+  String get wordsWeek;
+
+  /// No description provided for @recallUnderstood.
+  ///
+  /// In en, this message translates to:
+  /// **'Recall questions understood'**
+  String get recallUnderstood;
+
+  /// No description provided for @countOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of {total}'**
+  String countOf(int count, int total);
+
+  /// No description provided for @practiceTrend.
+  ///
+  /// In en, this message translates to:
+  /// **'Words recognized, last practices'**
+  String get practiceTrend;
 }
 
 class _AppLocalizationsDelegate

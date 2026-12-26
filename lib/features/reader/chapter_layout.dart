@@ -14,8 +14,8 @@ class ReaderTypography {
     this.lineHeight = 1.6,
     this.margin = 20,
     this.scaler = TextScaler.noScaling,
-    this.color = const Color(0xFFF3F4F1),
-    this.linkColor = const Color(0xFF52D6BE),
+    this.color = const Color(0xFFF3F4EF),
+    this.linkColor = const Color(0xFF75D5BF),
   });
   final String? fontFamily;
   final double fontSize;

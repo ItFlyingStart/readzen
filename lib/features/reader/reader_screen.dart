@@ -12,6 +12,7 @@ import '../../core/settings/prefs.dart';
 import '../../core/text/blocks.dart';
 import '../../core/theme/app_theme.dart';
 import '../alert/sprint.dart';
+import '../home/home_screen.dart' show goalText;
 import '../library/strategy_sheet.dart';
 import '../narration/narration_bar.dart';
 import '../narration/narration_controller.dart';
@@ -26,8 +27,11 @@ String formatDuration(Duration d) {
 }
 
 class ReaderScreen extends ConsumerStatefulWidget {
-  const ReaderScreen({super.key, required this.bookId});
+  const ReaderScreen({super.key, required this.bookId, this.practise = false});
   final int bookId;
+
+  /// Go straight to practising the current paragraph aloud.
+  final bool practise;
   @override
   ConsumerState<ReaderScreen> createState() => _ReaderScreenState();
 }
@@ -65,6 +69,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
     c.load(widget.bookId).then((ok) {
       if (!mounted) return;
       setState(() => ok ? _ready = true : _missing = true);
+      if (ok && widget.practise) WidgetsBinding.instance.addPostFrameCallback((_) => _speakHere());
     });
   }
 
@@ -164,6 +169,17 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
     if (mounted) c.unsuspend('speak');
   }
 
+  void _speakHere() {
+    final b = c.chapter?.blocks.where((b) => b.end > b.start && b.end >= c.offset).firstOrNull;
+    if (b != null && mounted) _speak(b);
+  }
+
+  void _toggleLens(ReaderSettings s) {
+    final key = ref.read(prefsProvider).hasOwnReader(widget.bookId) ? 'reader:${widget.bookId}' : 'reader';
+    ref.read(prefsProvider.notifier).put(key, s.change('lens', !s.lens).toJson());
+    c.setLens(!s.lens);
+  }
+
   Future<void> _takeBreak(String path) async {
     narration.pause();
     c.suspend('break');
@@ -179,9 +195,16 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
   }
 
   Future<void> _sprintSetup() async {
-    final r = await _sheet<({int? minutes, int? words})>(context.l.startSprint, SprintPanel(suggested: ref.read(prefsProvider).strategyMinutes(widget.bookId)));
+    final r = await _sheet<({int? minutes, int? words})>(
+      context.l.startSprint,
+      SprintPanel(suggested: ref.read(prefsProvider).strategyMinutes(widget.bookId)),
+    );
     c.applyPrefs();
-    if (r != null) c.startSprint(time: r.minutes == null ? null : Duration(minutes: r.minutes!), words: r.words);
+    if (r == null) return;
+    c.startSprint(
+      time: r.minutes == null ? null : Duration(minutes: r.minutes!),
+      words: r.words,
+    );
   }
 
   Future<void> _mode() async {
@@ -265,6 +288,8 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
     if (c.move(delta) && ref.read(prefsProvider).reader(widget.bookId).haptics) HapticFeedback.selectionClick();
   }
 
+  void _contents() => _sheet<void>(context.l.contents, ContentsPanel(controller: c));
+
   void _more() {
     final l = context.l;
     Widget item(IconData icon, String label, VoidCallback run) => ListTile(
@@ -280,15 +305,13 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
       c.book.title,
       Column(
         children: [
+          const _TodayRow(),
+          item(Icons.toc, l.contents, _contents),
           item(modeIcon(c.mode), '${l.readingMode}: ${modeName(context, c.mode)}', _mode),
           item(Icons.route_outlined, l.strategy, _strategy),
           item(Icons.timer_outlined, l.startSprint, _sprintSetup),
           item(Icons.spa_outlined, l.takeBreak, _breakMenu),
           item(Icons.bolt_outlined, l.howAlert, _alertness),
-          item(Icons.record_voice_over_outlined, l.practiseThisParagraph, () {
-            final b = c.chapter!.blocks.where((b) => b.end > b.start && b.end >= c.offset).firstOrNull;
-            if (b != null) _speak(b);
-          }),
         ],
       ),
     );
@@ -322,17 +345,14 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
         }
         // Hidden controls would be unreachable with a screen reader.
         final show = _controls || MediaQuery.accessibleNavigationOf(context);
-        final chapter = c.chapter!;
         return Theme(
           data: theme,
           child: Scaffold(
             appBar: !show
                 ? null
                 : AppBar(
-                    title: Text(c.chapters[chapter.index].title ?? l.chapterN(chapter.index + 1), style: theme.textTheme.titleMedium?.copyWith(color: palette.text)),
+                    title: Text(c.book.title, style: theme.textTheme.titleMedium?.copyWith(color: palette.text)),
                     actions: [
-                      IconButton(tooltip: l.listen, icon: const Icon(Icons.headphones), onPressed: () => _listen()),
-                      IconButton(tooltip: l.contents, icon: const Icon(Icons.toc), onPressed: () => _sheet<void>(l.contents, ContentsPanel(controller: c))),
                       IconButton(
                         tooltip: l.appearance,
                         icon: const Icon(Icons.text_format),
@@ -371,9 +391,8 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
         constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.45),
         child: Material(
           color: context.colors.surfaceContainer,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 6,
@@ -384,6 +403,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
                   if (c.sprint.isOpen) _sprint(context),
                   if (settings.lens && !narration.active) _lens(context, settings),
                   _status(context),
+                  _toolbar(context, settings),
                 ],
               ],
             ),
@@ -395,25 +415,44 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
 
   Widget _status(BuildContext context) => ListenableBuilder(
     listenable: c.ticker,
-    builder: (context, _) => Row(
+    builder: (context, _) => Column(
       children: [
-        Icon(modeIcon(c.mode), size: 18, semanticLabel: modeName(context, c.mode)),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            [
-              context.l.chapterOf(c.chapter!.index + 1, c.chapters.length),
-              context.l.percentRead((c.progress * 100).round()),
-              if (c.mode == ReadingMode.training && c.clock.elapsed.inSeconds >= 60)
-                context.l.wpm((c.sessionWords * 60 / c.clock.elapsed.inSeconds).round()),
-            ].join(' · '),
-            style: context.type.bodySmall,
-          ),
+        Row(
+          children: [
+            Icon(modeIcon(c.mode), size: 18, semanticLabel: modeName(context, c.mode)),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                [
+                  c.chapters[c.chapter!.index].title ?? context.l.chapterOf(c.chapter!.index + 1, c.chapters.length),
+                  context.l.percentRead((c.progress * 100).round()),
+                  if (c.mode == ReadingMode.training && c.clock.elapsed.inSeconds >= 60)
+                    context.l.wpm((c.sessionWords * 60 / c.clock.elapsed.inSeconds).round()),
+                ].join(' · '),
+                style: context.type.bodySmall,
+              ),
+            ),
+            IconButton(tooltip: context.l.contents, icon: const Icon(Icons.toc), onPressed: _contents),
+          ],
         ),
-        IconButton(tooltip: context.l.addBookmark, icon: const Icon(Icons.bookmark_add_outlined), onPressed: () => _bookmark(c.offset)),
+        ExcludeSemantics(
+          child: LinearProgressIndicator(value: c.progress, minHeight: 4, borderRadius: BorderRadius.circular(2)),
+        ),
       ],
     ),
   );
+
+  Widget _toolbar(BuildContext context, ReaderSettings settings) {
+    final l = context.l;
+    return Row(
+      children: [
+        _Tool(Icons.center_focus_strong_outlined, l.focus, () => _toggleLens(settings), selected: settings.lens),
+        _Tool(Icons.headphones, l.listen, () => narration.active ? narration.stop() : _listen(), selected: narration.active),
+        _Tool(Icons.record_voice_over_outlined, l.speak, _speakHere),
+        _Tool(Icons.bookmark_add_outlined, l.bookmark, () => _bookmark(c.offset)),
+      ],
+    );
+  }
 
   Widget _lens(BuildContext context, ReaderSettings settings) {
     final l = context.l;
@@ -426,7 +465,10 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
         if (settings.enlarge)
           Padding(
             padding: const EdgeInsets.only(bottom: 4),
-            child: Text(text, style: TextStyle(fontSize: settings.fontSize * 1.4, fontFamily: settings.serif ? 'serif' : null)),
+            child: Text(
+              text,
+              style: TextStyle(fontSize: settings.fontSize * 1.4, fontFamily: settings.serif ? Fonts.book : Fonts.ui),
+            ),
           ),
         Row(
           children: [
@@ -539,9 +581,88 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(children: [Icon(icon, color: context.colors.secondary), const SizedBox(width: 10), Expanded(child: Text(text))]),
+          Row(
+            children: [
+              Icon(icon, color: context.colors.secondary),
+              const SizedBox(width: 10),
+              Expanded(child: Text(text)),
+            ],
+          ),
           Wrap(spacing: 8, children: actions),
         ],
+      ),
+    );
+  }
+}
+
+/// One action in the bar below the page.
+class _Tool extends StatelessWidget {
+  const _Tool(this.icon, this.label, this.onTap, {this.selected});
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  /// Null for actions that cannot be on or off.
+  final bool? selected;
+  @override
+  Widget build(BuildContext context) {
+    final on = selected ?? false;
+    final color = on ? context.colors.primary : context.colors.onSurface;
+    return Expanded(
+      child: Semantics(
+        button: true,
+        toggled: selected,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(Radii.control),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: Column(
+              spacing: 2,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 3),
+                  decoration: BoxDecoration(color: on ? context.colors.primaryContainer : null, borderRadius: BorderRadius.circular(14)),
+                  child: Icon(icon, color: color, size: 22),
+                ),
+                // Four labels share the width, as in the navigation bar.
+                MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: 1.3,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: context.type.labelMedium?.copyWith(color: color),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Today's goal, one tap away while reading.
+class _TodayRow extends ConsumerWidget {
+  const _TodayRow();
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final today = ref.watch(todayProvider);
+    return MergeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 8,
+          children: [
+            Text('${context.l.dailyGoal}: ${goalText(context, today.goal, today.total)}', style: context.type.bodySmall),
+            ExcludeSemantics(
+              child: LinearProgressIndicator(value: today.fraction, minHeight: 4, borderRadius: BorderRadius.circular(2)),
+            ),
+          ],
+        ),
       ),
     );
   }

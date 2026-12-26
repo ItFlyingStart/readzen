@@ -296,7 +296,7 @@ class _SpeakScreenState extends ConsumerState<SpeakScreen> with WidgetsBindingOb
                   child: Padding(
                     padding: const EdgeInsets.all(20),
                     child: _result == null
-                        ? Text(reference, style: context.type.bodyLarge?.copyWith(height: 1.6, fontFamily: 'serif'))
+                        ? Text(reference, style: context.type.bodyLarge?.copyWith(height: 1.6, fontFamily: Fonts.book))
                         : AssessedText(reference: reference, words: _result!.alignment.words),
                   ),
                 ),
@@ -319,6 +319,7 @@ class _SpeakScreenState extends ConsumerState<SpeakScreen> with WidgetsBindingOb
                       ),
                   ],
                 ),
+                const SizedBox(height: 12),
                 Text(l.exampleNote, style: context.type.bodySmall),
                 if (_message != null)
                   Padding(
@@ -515,7 +516,7 @@ class _AssessedTextState extends State<AssessedText> {
         Text.rich(
           painting.TextSpan(children: spans),
           semanticsLabel: text,
-          style: context.type.bodyLarge?.copyWith(height: 1.8, fontFamily: 'serif'),
+          style: context.type.bodyLarge?.copyWith(height: 1.8, fontFamily: Fonts.book),
         ),
         Wrap(
           spacing: 16,

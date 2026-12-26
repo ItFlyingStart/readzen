@@ -87,6 +87,14 @@ class Harness {
     await settle();
   }
 
+  /// Switches tab without adding a page to go back to.
+  void open(String path) => container.read(routerProvider).go(path);
+
+  Future<void> back() async {
+    container.read(routerProvider).pop();
+    await settle();
+  }
+
   Future<void> tap(Finder f) async {
     await tester.ensureVisible(f.first);
     await tester.pump(const Duration(milliseconds: 50));

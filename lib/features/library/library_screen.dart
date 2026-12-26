@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/database/database.dart';
 import '../../core/providers.dart';
+import '../../core/settings/prefs.dart';
 import '../../core/text/blocks.dart';
 import '../../core/theme/app_theme.dart';
 import 'book_cover.dart';
@@ -34,7 +35,13 @@ Future<T> withProgress<T>(BuildContext context, String message, Future<T> Functi
     builder: (context) => PopScope(
       canPop: false,
       child: AlertDialog(
-        content: Row(children: [const CircularProgressIndicator(), const SizedBox(width: 20), Expanded(child: Text(message))]),
+        content: Row(
+          children: [
+            const CircularProgressIndicator(),
+            const SizedBox(width: 20),
+            Expanded(child: Text(message)),
+          ],
+        ),
       ),
     ),
   );
@@ -97,23 +104,14 @@ Future<void> importBook(BuildContext context, WidgetRef ref) async {
     if (!context.mounted) return;
     if (r.duplicate) return toast(context, context.l.alreadyInLibrary);
     final db = ref.read(dbProvider);
-    final category = suggestCategory(
-      title: r.title,
-      author: r.author,
-      subjects: r.subjects,
-      genreName: (g) => genreLabel(context, g),
-    );
+    final category = suggestCategory(title: r.title, author: r.author, subjects: r.subjects, genreName: (g) => genreLabel(context, g));
     if (category != null) await db.assignCategory(r.bookId, category);
     final book = await (db.select(db.books)..where((b) => b.id.equals(r.bookId))).getSingle();
     if (context.mounted) await editBook(context, ref, book);
     if (context.mounted) await showStrategy(context, r.bookId);
   } catch (e) {
     if (!context.mounted) return;
-    await showProblem(
-      context,
-      context.l.importFailed,
-      importErrorText(context, e is ImportException ? e.error : ImportError.storage),
-    );
+    await showProblem(context, context.l.importFailed, importErrorText(context, e is ImportException ? e.error : ImportError.storage));
   }
 }
 
@@ -171,8 +169,14 @@ class _BookFormState extends ConsumerState<_BookForm> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 14,
       children: [
-        TextField(controller: _title, decoration: InputDecoration(labelText: l.title)),
-        TextField(controller: _author, decoration: InputDecoration(labelText: l.author)),
+        TextField(
+          controller: _title,
+          decoration: InputDecoration(labelText: l.title),
+        ),
+        TextField(
+          controller: _author,
+          decoration: InputDecoration(labelText: l.author),
+        ),
         DropdownButtonFormField<String>(
           initialValue: _language,
           isExpanded: true,
@@ -195,10 +199,28 @@ class _BookFormState extends ConsumerState<_BookForm> {
           ],
           onChanged: (v) => _categoryId = v,
         ),
-        TextField(controller: _category, decoration: InputDecoration(labelText: l.newCategory)),
+        TextField(
+          controller: _category,
+          decoration: InputDecoration(labelText: l.newCategory),
+        ),
         FilledButton(onPressed: _save, child: Text(l.save)),
       ],
     );
+  }
+}
+
+/// Sorts in place. Books already come in recently read order.
+void sortBooks(List<Book> books, LibrarySort by) {
+  int text(String a, String b) => a.toLowerCase().compareTo(b.toLowerCase());
+  switch (by) {
+    case LibrarySort.recent:
+      break;
+    case LibrarySort.title:
+      books.sort((a, b) => text(a.title, b.title));
+    case LibrarySort.author:
+      books.sort((a, b) => a.author == b.author ? text(a.title, b.title) : text(a.author, b.author));
+    case LibrarySort.progress:
+      books.sort((a, b) => b.progress.compareTo(a.progress));
   }
 }
 
@@ -252,6 +274,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   @override
   Widget build(BuildContext context) {
     final l = context.l;
+    final prefs = ref.watch(prefsProvider);
     final books = ref.watch(booksProvider).value;
     final categories = ref.watch(categoriesProvider).value ?? const [];
     final used = {for (final b in books ?? const <Book>[]) b.categoryId};
@@ -259,15 +282,41 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     final category = used.contains(_category) ? _category : null;
     final shown = [
       for (final b in books ?? const <Book>[])
-        if ((category == null || b.categoryId == category) &&
-            (b.title.toLowerCase().contains(q) || b.author.toLowerCase().contains(q)))
-          b,
+        if ((category == null || b.categoryId == category) && (b.title.toLowerCase().contains(q) || b.author.toLowerCase().contains(q))) b,
     ];
+    sortBooks(shown, prefs.librarySort);
     final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.5);
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l.library),
+      appBar: mainAppBar(
+        context,
+        l.library,
         actions: [
+          if (shown.isNotEmpty) ...[
+            PopupMenuButton<LibrarySort>(
+              tooltip: l.sortBy,
+              icon: const Icon(Icons.sort),
+              initialValue: prefs.librarySort,
+              onSelected: (v) => ref.read(prefsProvider.notifier).put('librarySort', v.name),
+              itemBuilder: (_) => [
+                for (final v in LibrarySort.values)
+                  CheckedPopupMenuItem(
+                    value: v,
+                    checked: v == prefs.librarySort,
+                    child: Text(switch (v) {
+                      LibrarySort.recent => l.sortRecent,
+                      LibrarySort.title => l.sortTitle,
+                      LibrarySort.author => l.sortAuthor,
+                      LibrarySort.progress => l.sortProgress,
+                    }),
+                  ),
+              ],
+            ),
+            IconButton(
+              tooltip: prefs.libraryList ? l.showGrid : l.showList,
+              icon: Icon(prefs.libraryList ? Icons.grid_view : Icons.view_list_outlined),
+              onPressed: () => ref.read(prefsProvider.notifier).put('libraryList', !prefs.libraryList),
+            ),
+          ],
           IconButton(tooltip: l.categories, icon: const Icon(Icons.label_outline), onPressed: () => manageCategories(context)),
         ],
       ),
@@ -290,8 +339,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                       decoration: InputDecoration(
                         hintText: l.searchLibrary,
                         prefixIcon: const Icon(Icons.search),
-                        filled: true,
-                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
+                        contentPadding: const EdgeInsets.symmetric(vertical: 16),
                       ),
                     ),
                   ),
@@ -321,11 +369,16 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                   ),
                 if (shown.isEmpty)
                   SliverFillRemaining(hasScrollBody: false, child: Center(child: Text(l.noResults)))
+                else if (prefs.libraryList)
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 100),
+                    sliver: SliverList.builder(itemCount: shown.length, itemBuilder: (context, i) => _row(shown[i])),
+                  )
                 else
                   SliverPadding(
                     padding: const EdgeInsets.fromLTRB(20, 16, 20, 100),
                     sliver: SliverGrid.builder(
-                      gridDelegate: _CoverGrid(maxWidth: 130 * scale, textHeight: 70 * scale),
+                      gridDelegate: _CoverGrid(maxWidth: 170 * scale, textHeight: 84 * scale),
                       itemCount: shown.length,
                       itemBuilder: (context, i) => _tile(shown[i]),
                     ),
@@ -334,6 +387,20 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
             ),
     );
   }
+
+  String _status(Book b) => b.progress >= 0.99
+      ? context.l.statusFinished
+      : (b.openedAt == null ? context.l.statusNew : context.l.percentRead((b.progress * 100).round()));
+
+  Widget _row(Book book) => ListTile(
+    contentPadding: const EdgeInsets.symmetric(vertical: 4),
+    leading: SizedBox(width: 40, child: BookCover(book)),
+    title: Text(book.title, maxLines: 2, overflow: TextOverflow.ellipsis),
+    subtitle: Text([if (book.author.isNotEmpty) book.author, _status(book)].join(' · ')),
+    trailing: IconButton(tooltip: context.l.bookOptions, icon: const Icon(Icons.more_vert), onPressed: () => _menu(book)),
+    onTap: () => context.push('/book/${book.id}'),
+    onLongPress: () => _menu(book),
+  );
 
   Widget _tile(Book book) => Semantics(
     button: true,
@@ -348,10 +415,12 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             BookCover(book),
-            const SizedBox(height: 6),
-            LinearProgressIndicator(value: book.progress, minHeight: 4, borderRadius: BorderRadius.circular(2)),
-            const SizedBox(height: 6),
-            Expanded(child: Text(book.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: context.type.bodyMedium)),
+            const SizedBox(height: 8),
+            Flexible(
+              child: Text(book.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: context.type.titleSmall),
+            ),
+            const SizedBox(height: 2),
+            Text(_status(book), maxLines: 1, overflow: TextOverflow.ellipsis, style: context.type.bodySmall),
           ],
         ),
       ),
@@ -367,7 +436,7 @@ class _CoverGrid extends SliverGridDelegate {
   @override
   SliverGridLayout getLayout(SliverConstraints constraints) {
     final width = constraints.crossAxisExtent;
-    final count = (width / maxWidth).ceil().clamp(1, 12);
+    final count = (width / maxWidth).ceil().clamp(2, 12);
     final cell = (width - (count - 1) * 16) / count;
     return SliverGridDelegateWithFixedCrossAxisCount(
       crossAxisCount: count,

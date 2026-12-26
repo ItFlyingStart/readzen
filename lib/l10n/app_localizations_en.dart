@@ -1346,4 +1346,123 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get genreArt => 'Art and music';
+
+  @override
+  String get zenSubtitle => 'A quiet moment for your mind.';
+
+  @override
+  String get featuredRetreat => 'Featured retreat';
+
+  @override
+  String get exploreRetreats => 'Explore retreats';
+
+  @override
+  String get guidedBreathing => 'Guided breathing';
+
+  @override
+  String get guidedBreathingHint => 'A gentle breathing rhythm';
+
+  @override
+  String get eyeCare => 'Eye care and movement';
+
+  @override
+  String get duration => 'Duration';
+
+  @override
+  String get beginRetreat => 'Begin retreat';
+
+  @override
+  String get endRetreat => 'End retreat';
+
+  @override
+  String get soundOn => 'Turn sound on';
+
+  @override
+  String get soundOff => 'Turn sound off';
+
+  @override
+  String get soundStream => 'Flowing water';
+
+  @override
+  String get soundWaves => 'Ocean waves';
+
+  @override
+  String get soundWind => 'Soft wind';
+
+  @override
+  String get retreatGardenHint => 'Maple leaves and a still pond at dawn.';
+
+  @override
+  String get retreatBeachHint => 'Slow waves in the last sunlight.';
+
+  @override
+  String get retreatLakeHint => 'Mist and still water at dawn.';
+
+  @override
+  String get retreatWaterfallHint => 'Cool water, moss and ferns.';
+
+  @override
+  String get retreatForestHint => 'Soft sunbeams between ancient trees.';
+
+  @override
+  String get retreatObservatoryHint => 'A clear night full of stars.';
+
+  @override
+  String get focus => 'Focus';
+
+  @override
+  String get speak => 'Speak';
+
+  @override
+  String get bookmark => 'Bookmark';
+
+  @override
+  String get zenMoment => 'Zen moment';
+
+  @override
+  String get sortBy => 'Sort by';
+
+  @override
+  String get sortRecent => 'Recently read';
+
+  @override
+  String get sortTitle => 'Title';
+
+  @override
+  String get sortAuthor => 'Author';
+
+  @override
+  String get sortProgress => 'Progress';
+
+  @override
+  String get showList => 'Show as list';
+
+  @override
+  String get showGrid => 'Show as covers';
+
+  @override
+  String get statusNew => 'Not started';
+
+  @override
+  String get statusFinished => 'Finished';
+
+  @override
+  String get measured => 'Measured';
+
+  @override
+  String get estimated => 'Estimated';
+
+  @override
+  String get wordsWeek => 'Words, last 7 days';
+
+  @override
+  String get recallUnderstood => 'Recall questions understood';
+
+  @override
+  String countOf(int count, int total) {
+    return '$count of $total';
+  }
+
+  @override
+  String get practiceTrend => 'Words recognized, last practices';
 }

@@ -730,5 +730,54 @@
   "genreCooking": "Cooking",
   "genreTravel": "Travel",
   "genreLanguages": "Language learning",
-  "genreArt": "Art and music"
+  "genreArt": "Art and music",
+  "zenSubtitle": "A quiet moment for your mind.",
+  "featuredRetreat": "Featured retreat",
+  "exploreRetreats": "Explore retreats",
+  "guidedBreathing": "Guided breathing",
+  "guidedBreathingHint": "A gentle breathing rhythm",
+  "eyeCare": "Eye care and movement",
+  "duration": "Duration",
+  "beginRetreat": "Begin retreat",
+  "endRetreat": "End retreat",
+  "soundOn": "Turn sound on",
+  "soundOff": "Turn sound off",
+  "soundStream": "Flowing water",
+  "soundWaves": "Ocean waves",
+  "soundWind": "Soft wind",
+  "retreatGardenHint": "Maple leaves and a still pond at dawn.",
+  "retreatBeachHint": "Slow waves in the last sunlight.",
+  "retreatLakeHint": "Mist and still water at dawn.",
+  "retreatWaterfallHint": "Cool water, moss and ferns.",
+  "retreatForestHint": "Soft sunbeams between ancient trees.",
+  "retreatObservatoryHint": "A clear night full of stars.",
+  "focus": "Focus",
+  "speak": "Speak",
+  "bookmark": "Bookmark",
+  "zenMoment": "Zen moment",
+  "sortBy": "Sort by",
+  "sortRecent": "Recently read",
+  "sortTitle": "Title",
+  "sortAuthor": "Author",
+  "sortProgress": "Progress",
+  "showList": "Show as list",
+  "showGrid": "Show as covers",
+  "statusNew": "Not started",
+  "statusFinished": "Finished",
+  "measured": "Measured",
+  "estimated": "Estimated",
+  "wordsWeek": "Words, last 7 days",
+  "recallUnderstood": "Recall questions understood",
+  "countOf": "{count} of {total}",
+  "practiceTrend": "Words recognized, last practices",
+  "@countOf": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -31,6 +31,11 @@ class _RetreatScreenState extends ConsumerState<RetreatScreen> with WidgetsBindi
   /// Sound is off until the user asks for it.
   bool _sound = false;
 
+  /// While a retreat runs, its controls hide so that only the scene is left.
+  bool _controls = true;
+  Duration _shownAt = Duration.zero;
+  static const _hideAfter = Duration(seconds: 5);
+
   BreakTimer _newTimer(int minutes) => BreakTimer(Duration(minutes: minutes), () => _watch.elapsed);
 
   @override
@@ -59,11 +64,17 @@ class _RetreatScreenState extends ConsumerState<RetreatScreen> with WidgetsBindi
 
   Future<void> _play() async {
     if (!_sound || !_timer.running) return;
-    await _ambience.play(_retreat.audio, ref.read(prefsProvider).breakVolume, _pause);
+    await _ambience.play(_retreat.sound.asset, ref.read(prefsProvider).breakVolume, _pause);
     if (mounted) setState(() {});
   }
 
+  void _show() {
+    _controls = true;
+    _shownAt = _watch.elapsed;
+  }
+
   void _start() {
+    _show();
     _started = true;
     _timer.start();
     _log.started('retreat', retreat: _retreat.id);
@@ -74,6 +85,7 @@ class _RetreatScreenState extends ConsumerState<RetreatScreen> with WidgetsBindi
         _ambience.pause();
         _log.ended('completed');
       }
+      if (_timer.running && _watch.elapsed - _shownAt > _hideAfter) _controls = false;
       setState(() {});
     });
     _play();
@@ -81,19 +93,24 @@ class _RetreatScreenState extends ConsumerState<RetreatScreen> with WidgetsBindi
   }
 
   void _pause() {
+    _show();
     _timer.pause();
     _ambience.pause();
     if (mounted) setState(() {});
   }
 
   void _resume() {
+    _show();
     _timer.start();
     _play();
     setState(() {});
   }
 
   void _setSound(bool on) {
-    setState(() => _sound = on);
+    setState(() {
+      _sound = on;
+      _show();
+    });
     ref.read(prefsProvider.notifier).put('breakSound', on);
     on ? _play() : _ambience.pause();
   }
@@ -101,123 +118,198 @@ class _RetreatScreenState extends ConsumerState<RetreatScreen> with WidgetsBindi
   @override
   Widget build(BuildContext context) {
     final l = context.l;
-    final volume = ref.watch(prefsProvider).breakVolume;
     return Theme(
       data: appTheme(Brightness.dark),
       child: Builder(
-        builder: (context) => Scaffold(
-          body: Stack(
-            fit: StackFit.expand,
-            children: [
-              ExcludeSemantics(
-                child: Image.asset(_retreat.image, fit: BoxFit.cover, errorBuilder: (_, _, _) => RetreatScene(_retreat.id)),
-              ),
-              SafeArea(
-                child: Column(
-                  children: [
-                    Align(
-                      alignment: AlignmentDirectional.topStart,
-                      child: Padding(
-                        padding: const EdgeInsets.all(8),
-                        child: IconButton.filled(
-                          style: IconButton.styleFrom(backgroundColor: const Color(0xCC101B2B), foregroundColor: Tokens.text),
-                          tooltip: l.leaveRetreat,
-                          onPressed: () => Navigator.pop(context, _done),
-                          icon: const Icon(Icons.close),
-                        ),
-                      ),
-                    ),
-                    Expanded(
-                      child: Align(
-                        alignment: Alignment.bottomCenter,
-                        child: SingleChildScrollView(
-                          padding: const EdgeInsets.all(16),
-                          child: Material(
-                            color: const Color(0xE0101B2B),
-                            borderRadius: BorderRadius.circular(20),
-                            child: Padding(
-                              padding: const EdgeInsets.all(16),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                spacing: 10,
-                                children: [
-                                  Text(retreatName(context, _retreat.id), style: context.type.titleLarge, textAlign: TextAlign.center),
-                                  if (!_started)
-                                    Wrap(
-                                      spacing: 8,
-                                      alignment: WrapAlignment.center,
-                                      children: [
-                                        for (final m in [1, 3, 5, 10])
-                                          ChoiceChip(
-                                            label: Text(l.minutesShort(m)),
-                                            selected: _timer.duration.inMinutes == m,
-                                            onSelected: (_) => setState(() => _timer = _newTimer(m)),
-                                          ),
-                                      ],
-                                    )
-                                  else if (_done)
-                                    Text(l.breakDone, textAlign: TextAlign.center)
-                                  else
-                                    Semantics(
-                                      label: l.timeRemaining(formatDuration(_timer.remaining)),
-                                      excludeSemantics: true,
-                                      child: Text(
-                                        formatDuration(_timer.remaining),
-                                        textAlign: TextAlign.center,
-                                        style: context.type.headlineMedium,
-                                      ),
-                                    ),
-                                  if (!_done) ...[
-                                    SwitchListTile(
-                                      contentPadding: EdgeInsets.zero,
-                                      title: Text(l.ambientSound),
-                                      subtitle: _ambience.failed ? Text(l.soundUnavailable) : null,
-                                      value: _sound,
-                                      onChanged: _setSound,
-                                    ),
-                                    if (_sound)
-                                      Semantics(
-                                        label: l.volume,
-                                        child: Slider(
-                                          value: volume,
-                                          onChanged: (v) {
-                                            ref.read(prefsProvider.notifier).put('breakVolume', v);
-                                            _ambience.setVolume(v);
-                                          },
-                                        ),
-                                      ),
-                                  ],
-                                  FilledButton(
-                                    onPressed: _done
-                                        ? () => Navigator.pop(context, true)
-                                        : !_started
-                                        ? _start
-                                        : _timer.running
-                                        ? _pause
-                                        : _resume,
-                                    child: Text(
-                                      _done
-                                          ? l.continueLabel
-                                          : !_started
-                                          ? l.start
-                                          : _timer.running
-                                          ? l.pause
-                                          : l.resume,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
+        builder: (context) {
+          // Hidden controls would be unreachable with a screen reader.
+          final show = _controls || !_started || _done || !_timer.running || MediaQuery.accessibleNavigationOf(context);
+          return Scaffold(
+            body: Stack(
+              fit: StackFit.expand,
+              children: [
+                GestureDetector(
+                  excludeFromSemantics: true,
+                  onTap: () => setState(() => _controls ? _controls = false : _show()),
+                  child: RetreatImage(
+                    _retreat.image,
+                    // The subject sits in the upper half of the portrait scenes.
+                    alignment: MediaQuery.orientationOf(context) == Orientation.landscape ? const Alignment(0, -0.6) : Alignment.center,
+                  ),
+                ),
+                if (show) const Scrim(from: 0.45),
+                SafeArea(
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        child: Visibility(
+                          visible: show,
+                          maintainSize: true,
+                          maintainAnimation: true,
+                          maintainState: true,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              _round(Icons.arrow_back, l.leaveRetreat, () => Navigator.pop(context, _done)),
+                              if (!_done)
+                                _round(
+                                  _sound ? Icons.volume_up_outlined : Icons.volume_off_outlined,
+                                  _sound ? l.soundOff : l.soundOn,
+                                  () => _setSound(!_sound),
+                                ),
+                            ],
                           ),
                         ),
                       ),
-                    ),
+                      Expanded(
+                        child: Align(
+                          alignment: Alignment.bottomCenter,
+                          child: AnimatedSwitcher(
+                            duration: context.reducedMotion ? Duration.zero : const Duration(milliseconds: 300),
+                            child: _started ? _session(context, show) : _setup(context),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _round(IconData icon, String label, VoidCallback run) => IconButton(
+    style: IconButton.styleFrom(
+      fixedSize: const Size.square(48),
+      backgroundColor: Tokens.surface.withValues(alpha: 0.85),
+      foregroundColor: Tokens.text,
+    ),
+    tooltip: label,
+    onPressed: run,
+    icon: Icon(icon),
+  );
+
+  Widget _setup(BuildContext context) {
+    final l = context.l;
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 520),
+        child: Material(
+          color: Tokens.surface.withValues(alpha: 0.94),
+          borderRadius: BorderRadius.circular(24),
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Headline(retreatName(context, _retreat.id)),
+                const SizedBox(height: 4),
+                Text(retreatHint(context, _retreat.id), style: context.type.bodySmall),
+                const SizedBox(height: 16),
+                Semantics(
+                  label: l.duration,
+                  container: true,
+                  explicitChildNodes: true,
+                  child: Wrap(
+                    spacing: 8,
+                    children: [
+                      for (final m in [1, 3, 5, 10])
+                        ChoiceChip(
+                          label: Text(l.minutesShort(m)),
+                          selected: _timer.duration.inMinutes == m,
+                          onSelected: (_) => setState(() => _timer = _newTimer(m)),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 8),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(l.ambientSound),
+                  subtitle: Text(_ambience.failed ? l.soundUnavailable : soundName(context, _retreat.sound)),
+                  value: _sound,
+                  onChanged: _setSound,
+                ),
+                if (_sound) _volume(context),
+                const SizedBox(height: 8),
+                FilledButton(
+                  onPressed: _start,
+                  child: Text(l.beginRetreat, textAlign: TextAlign.center),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _volume(BuildContext context) => Semantics(
+    label: context.l.volume,
+    child: Slider(
+      value: ref.watch(prefsProvider).breakVolume,
+      onChanged: (v) {
+        _show();
+        ref.read(prefsProvider.notifier).put('breakVolume', v);
+        _ambience.setVolume(v);
+      },
+    ),
+  );
+
+  Widget _session(BuildContext context, bool show) {
+    final l = context.l;
+    final time = formatDuration(_timer.remaining + const Duration(milliseconds: 999));
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+      child: Column(
+        spacing: 16,
+        children: [
+          if (_done) ...[
+            Semantics(
+              liveRegion: true,
+              child: Headline(l.breakDone, style: context.type.headlineMedium, textAlign: TextAlign.center),
+            ),
+            FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(l.continueLabel)),
+          ] else ...[
+            Semantics(
+              label: l.timeRemaining(time),
+              excludeSemantics: true,
+              child: Text(
+                time,
+                style: (show ? context.type.displayMedium : context.type.titleMedium)?.copyWith(
+                  color: Tokens.text,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                  shadows: const [
+                    Shadow(blurRadius: 12, color: Tokens.background),
+                    Shadow(blurRadius: 3, color: Tokens.background),
                   ],
                 ),
               ),
+            ),
+            if (show) ...[
+              if (_sound && _ambience.failed) Text(l.soundUnavailable),
+              if (_sound && !_ambience.failed) ConstrainedBox(constraints: const BoxConstraints(maxWidth: 320), child: _volume(context)),
+              Wrap(
+                spacing: 12,
+                runSpacing: 8,
+                alignment: WrapAlignment.center,
+                children: [
+                  FilledButton.icon(
+                    onPressed: _timer.running ? _pause : _resume,
+                    icon: Icon(_timer.running ? Icons.pause : Icons.play_arrow),
+                    label: Text(_timer.running ? l.pause : l.resume),
+                  ),
+                  FilledButton.tonal(onPressed: () => Navigator.pop(context, false), child: Text(l.endRetreat)),
+                ],
+              ),
             ],
-          ),
-        ),
+          ],
+        ],
       ),
     );
   }

@@ -62,6 +62,14 @@ final recordingsProvider = StreamProvider<List<Recording>>((ref) {
   final db = ref.watch(dbProvider);
   return (db.select(db.recordings)..orderBy([(a) => OrderingTerm(expression: a.createdAt, mode: OrderingMode.desc)])).watch();
 });
+final checkpointsProvider = StreamProvider<List<Checkpoint>>((ref) {
+  final db = ref.watch(dbProvider);
+  return db.select(db.checkpoints).watch();
+});
+final assessmentsProvider = StreamProvider<List<Assessment>>((ref) {
+  final db = ref.watch(dbProvider);
+  return (db.select(db.assessments)..orderBy([(a) => OrderingTerm(expression: a.createdAt, mode: OrderingMode.desc)])).watch();
+});
 final modelsProvider = StreamProvider<List<SpeechModel>>((ref) {
   final db = ref.watch(dbProvider);
   return db.select(db.speechModels).watch();

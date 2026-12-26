@@ -54,10 +54,10 @@ class BookCover extends ConsumerWidget {
               child: Text(
                 book.title,
                 overflow: TextOverflow.fade,
-                style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600, fontFamily: 'serif'),
+                style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.w600, fontFamily: Fonts.book),
               ),
             ),
-            Container(height: 2, width: 28, color: Tokens.accent),
+            Container(height: 2, width: 28, color: Tokens.primary),
             const SizedBox(height: 6),
             Text(
               book.author,

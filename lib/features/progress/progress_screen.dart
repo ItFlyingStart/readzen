@@ -1,12 +1,16 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:fl_chart/fl_chart.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Alignment;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../core/database/database.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
+import '../../engines/assessment/reading_assessment.dart' show Alignment, AssessedWord;
 import '../goals/goal_rules.dart';
 import '../home/home_screen.dart';
 
@@ -33,21 +37,29 @@ class ProgressScreen extends ConsumerWidget {
     final n = NumberFormat.decimalPattern(Localizations.localeOf(context).toString());
     final days = ref.watch(daysProvider).value ?? const {};
     final today = ref.watch(todayProvider);
-    final week = [
-      for (var i = 6; i >= 0; i--) days[addDays(today.total.date, -i)] ?? DayTotal(addDays(today.total.date, -i), 0, 0),
-    ];
+    final week = [for (var i = 6; i >= 0; i--) days[addDays(today.total.date, -i)] ?? DayTotal(addDays(today.total.date, -i), 0, 0)];
     final sessions = [...?ref.watch(sessionsProvider).value]..sort((a, b) => b.startedAt.compareTo(a.startedAt));
     final paces = [for (final s in sessions) ?pace(s.estimatedWords, s.activeSeconds)].take(10).toList();
     final books = ref.watch(booksProvider).value ?? const [];
     final listened = (ref.watch(listeningProvider).value ?? const []).fold(0, (a, s) => a + s.seconds) ~/ 60;
     final recordings = (ref.watch(recordingsProvider).value ?? const []).length;
 
+    final checks = ref.watch(checkpointsProvider).value ?? const [];
+    // Oldest first, so the row reads as a trend.
+    final practice = [for (final a in (ref.watch(assessmentsProvider).value ?? const <Assessment>[]).take(3)) ?storedAccuracy(a.result)]
+        .reversed;
+
     Widget stat(IconData icon, String label, String v) => MergeSemantics(
-      child: ListTile(leading: Icon(icon), title: Text(label), trailing: Text(v, style: context.type.titleMedium)),
+      child: ListTile(
+        contentPadding: EdgeInsets.zero,
+        leading: Icon(icon, color: context.colors.primary),
+        title: Text(label),
+        trailing: Text(v, style: context.type.titleMedium),
+      ),
     );
 
     return Scaffold(
-      appBar: AppBar(title: Text(l.progress)),
+      appBar: mainAppBar(context, l.progress),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
         children: [
@@ -56,27 +68,30 @@ class ProgressScreen extends ConsumerWidget {
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: TextButton.icon(
-              onPressed: () =>
-                  showAppSheet<void>(context, title: l.dailyGoal, children: [_GoalEditor(today.goal, today.total.date)]),
+              onPressed: () => showAppSheet<void>(context, title: l.dailyGoal, children: [_GoalEditor(today.goal, today.total.date)]),
               icon: const Icon(Icons.tune),
               label: Text(l.editGoal),
             ),
           ),
           const SizedBox(height: 8),
           _WeekCard(week, today.goal),
-          const SizedBox(height: 16),
-          Card(
-            child: Column(
-              children: [
-                stat(Icons.schedule, l.activeMinutesWeek, n.format(week.fold(0, (a, d) => a + d.activeSeconds) ~/ 60)),
-                stat(Icons.speed, l.averagePace, paces.isEmpty ? '–' : l.wpm((paces.reduce((a, b) => a + b) / paces.length).round())),
-                stat(Icons.task_alt, l.booksFinished, n.format(books.where((b) => b.progress >= 0.99).length)),
-                stat(Icons.headphones, l.minutesListened, n.format(listened)),
-                stat(Icons.mic_none, l.practiceRecordings, n.format(recordings)),
-              ],
+          SectionTitle(l.measured),
+          stat(Icons.schedule, l.activeMinutesWeek, n.format(week.fold(0, (a, d) => a + d.activeSeconds) ~/ 60)),
+          stat(Icons.task_alt, l.booksFinished, n.format(books.where((b) => b.progress >= 0.99).length)),
+          stat(Icons.headphones, l.minutesListened, n.format(listened)),
+          stat(Icons.mic_none, l.practiceRecordings, n.format(recordings)),
+          if (checks.isNotEmpty)
+            stat(
+              Icons.lightbulb_outline,
+              l.recallUnderstood,
+              l.countOf(checks.where((c) => c.status == 'understood').length, checks.length),
             ),
-          ),
-          Padding(padding: const EdgeInsets.all(12), child: Text(l.estimateNote, style: context.type.bodySmall)),
+          SectionTitle(l.estimated, hint: l.estimateNote),
+          stat(Icons.notes, l.wordsWeek, n.format(week.fold(0, (a, d) => a + d.words))),
+          stat(Icons.speed, l.averagePace, paces.isEmpty ? '–' : l.wpm((paces.reduce((a, b) => a + b) / paces.length).round())),
+          if (practice.isNotEmpty)
+            stat(Icons.record_voice_over_outlined, l.practiceTrend, practice.map((a) => '${(a * 100).round()}%').join(' → ')),
+          const SizedBox(height: 16),
           const _AlertnessCard(),
         ],
       ),
@@ -117,12 +132,7 @@ class _WeekCard extends StatelessWidget {
                       barTouchData: const BarTouchData(enabled: false),
                       extraLinesData: ExtraLinesData(
                         horizontalLines: [
-                          HorizontalLine(
-                            y: goal.target.toDouble(),
-                            color: context.colors.secondary,
-                            strokeWidth: 1.5,
-                            dashArray: [6, 4],
-                          ),
+                          HorizontalLine(y: goal.target.toDouble(), color: context.colors.secondary, strokeWidth: 1.5, dashArray: [6, 4]),
                         ],
                       ),
                       titlesData: FlTitlesData(
@@ -150,7 +160,7 @@ class _WeekCard extends StatelessWidget {
                             barRods: [
                               BarChartRodData(
                                 toY: goal.valueOf(d).toDouble(),
-                                width: 20,
+                                width: 14,
                                 color: context.colors.primary,
                                 borderRadius: BorderRadius.circular(5),
                               ),
@@ -291,7 +301,10 @@ class _AlertnessCard extends ConsumerWidget {
               for (var i = 0; i < 4; i++)
                 if (byTime[i] case final v?) row(times[i], v),
               for (final e in byCategory.entries) row(e.key, e.value),
-              Padding(padding: const EdgeInsets.all(16), child: Text(l.alertnessNote, style: context.type.bodySmall)),
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(l.alertnessNote, style: context.type.bodySmall),
+              ),
             ],
             ExpansionTile(
               title: Text(l.yourRatings),
@@ -313,5 +326,15 @@ class _AlertnessCard extends ConsumerWidget {
         ),
       ),
     );
+  }
+}
+
+/// Word accuracy in a saved assessment, or null when it cannot be told.
+double? storedAccuracy(String result) {
+  try {
+    final words = (jsonDecode(result) as Map<String, dynamic>)['words'] as List;
+    return Alignment([for (final w in words) AssessedWord.fromJson(w as Map<String, dynamic>)], const [], const []).accuracy;
+  } catch (_) {
+    return null;
   }
 }

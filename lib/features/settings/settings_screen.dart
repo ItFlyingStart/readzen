@@ -23,24 +23,19 @@ class SettingsScreen extends ConsumerWidget {
     final l = context.l;
     final prefs = ref.watch(prefsProvider);
     void put(String k, Object? v) => ref.read(prefsProvider.notifier).put(k, v);
-    Widget section(String title, List<Widget> children) => Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: Card(
-        clipBehavior: Clip.antiAlias,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-                child: Semantics(header: true, child: Text(title, style: context.type.titleMedium)),
-              ),
-              ...children,
-            ],
+    Widget section(String title, List<Widget> children) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 20, 16, 8),
+          child: Semantics(
+            header: true,
+            child: Text(title, style: context.type.titleMedium?.copyWith(color: context.colors.primary)),
           ),
         ),
-      ),
+        ...children,
+        const Divider(indent: 16, endIndent: 16),
+      ],
     );
     Widget choice<T>(String label, T value, Map<T, String> options, ValueChanged<T?> on) => Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
@@ -59,24 +54,32 @@ class SettingsScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l.settings)),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: const EdgeInsets.fromLTRB(4, 0, 4, 32),
         children: [
           section(l.general, [
-            choice<String?>(l.appLanguage, prefs.locale?.languageCode, {null: l.systemDefault, 'en': l.english, 'nl': l.dutch}, (v) => put('locale', v)),
-            choice<ThemeMode>(
-              l.appTheme,
-              prefs.themeMode,
-              {ThemeMode.system: l.systemDefault, ThemeMode.dark: l.dark, ThemeMode.light: l.light},
-              (v) => put('theme', v!.name),
-            ),
+            choice<String?>(l.appLanguage, prefs.locale?.languageCode, {
+              null: l.systemDefault,
+              'en': l.english,
+              'nl': l.dutch,
+            }, (v) => put('locale', v)),
+            choice<ThemeMode>(l.appTheme, prefs.themeMode, {
+              ThemeMode.system: l.systemDefault,
+              ThemeMode.dark: l.dark,
+              ThemeMode.light: l.light,
+            }, (v) => put('theme', v!.name)),
           ]),
           section(l.alertAndTraining, [
-            Padding(padding: const EdgeInsets.fromLTRB(16, 4, 16, 8), child: CheckpointChoice(value: prefs.checkpointWords)),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+              child: CheckpointChoice(value: prefs.checkpointWords),
+            ),
             toggle(l.keepAlertness, l.keepAlertnessHint, 'trackAlertness', prefs.trackAlertness),
           ]),
           section(l.zenBreaks, [
             toggle(l.breakReminder, l.breakReminderHint(prefs.breakMinutes), 'breakReminders', prefs.breakReminders),
-            choice<int>(l.remindAfter, prefs.breakMinutes, {for (final m in [10, 15, 20, 30, 45, 60]) m: l.minutesShort(m)}, (v) => put('breakMinutes', v)),
+            choice<int>(l.remindAfter, prefs.breakMinutes, {
+              for (final m in [10, 15, 20, 30, 45, 60]) m: l.minutesShort(m),
+            }, (v) => put('breakMinutes', v)),
             toggle(l.keepBreaks, l.keepBreaksHint, 'trackBreaks', prefs.trackBreaks),
           ]),
           section(l.narration, [
@@ -92,7 +95,11 @@ class SettingsScreen extends ConsumerWidget {
           ]),
           section(l.practiseAloud, [
             const _Models(),
-            choice<int>(l.keepRecordings, prefs.keepRecordingsDays, {0: l.untilDeleted, 7: l.daysCount(7), 30: l.daysCount(30)}, (v) => put('keepRecordingsDays', v)),
+            choice<int>(l.keepRecordings, prefs.keepRecordingsDays, {
+              0: l.untilDeleted,
+              7: l.daysCount(7),
+              30: l.daysCount(30),
+            }, (v) => put('keepRecordingsDays', v)),
             const _Recordings(),
           ]),
           section(l.privacyAndData, [
@@ -122,7 +129,11 @@ class SettingsScreen extends ConsumerWidget {
           ]),
           section(l.about, [
             Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Text(l.wellnessNote)),
-            ListTile(title: Text(l.licences), trailing: const Icon(Icons.chevron_right), onTap: () => showLicensePage(context: context, applicationName: 'ReadZen')),
+            ListTile(
+              title: Text(l.licences),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => showLicensePage(context: context, applicationName: 'ReadZen'),
+            ),
           ]),
         ],
       ),
@@ -188,7 +199,12 @@ class _Models extends ConsumerWidget {
               },
             ),
           ),
-        ListTile(leading: const Icon(Icons.file_open_outlined), title: Text(l.importModel), subtitle: Text(l.importModelHint), onTap: () => _import(context, ref)),
+        ListTile(
+          leading: const Icon(Icons.file_open_outlined),
+          title: Text(l.importModel),
+          subtitle: Text(l.importModelHint),
+          onTap: () => _import(context, ref),
+        ),
       ],
     );
   }
@@ -265,6 +281,10 @@ class _RecordingTileState extends ConsumerState<_RecordingTile> {
     ),
     title: Text(widget.title, maxLines: 1, overflow: TextOverflow.ellipsis),
     subtitle: Text(widget.date),
-    trailing: IconButton(tooltip: context.l.delete, icon: const Icon(Icons.delete_outline), onPressed: () => widget.store.delete(widget.recording)),
+    trailing: IconButton(
+      tooltip: context.l.delete,
+      icon: const Icon(Icons.delete_outline),
+      onPressed: () => widget.store.delete(widget.recording),
+    ),
   );
 }
