@@ -63,7 +63,7 @@ final _terminator = RegExp(r'''[.!?…。！？]+["'”’»)\]]*''');
 final _space = RegExp(r'\s');
 
 /// Splits [text] into trimmed, non-empty sentences. Newlines always end one.
-List<TextSpanRange> sentences(String text) {
+List<TextSpanRange> splitSentences(String text) {
   final out = <TextSpanRange>[];
   void add(int s, int e) {
     while (s < e && _space.hasMatch(text[s])) {

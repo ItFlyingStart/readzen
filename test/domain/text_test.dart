@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:readzen/core/text/segmentation.dart';
 
-List<String> split(String t) => [for (final s in sentences(t)) t.substring(s.start, s.end)];
+List<String> split(String t) => [for (final s in splitSentences(t)) t.substring(s.start, s.end)];
 
 void main() {
   test('counts words across scripts and punctuation', () {

@@ -1,0 +1,569 @@
+{
+  "@@locale": "en",
+  "home": "Home",
+  "library": "Library",
+  "zen": "Zen",
+  "progress": "Progress",
+  "settings": "Settings",
+  "cancel": "Cancel",
+  "close": "Close",
+  "save": "Save",
+  "delete": "Delete",
+  "deleted": "Deleted",
+  "skip": "Skip",
+  "start": "Start",
+  "stop": "Stop",
+  "pause": "Pause",
+  "paused": "paused",
+  "resume": "Resume",
+  "play": "Play",
+  "off": "Off",
+  "unknown": "unknown",
+  "continueLabel": "Continue",
+  "tryAgain": "Try again",
+  "goodMorning": "Good morning",
+  "goodAfternoon": "Good afternoon",
+  "goodEvening": "Good evening",
+  "welcome": "Welcome to ReadZen",
+  "pickABook": "What will you read?",
+  "pickABookHint": "Your books are ready in the library.",
+  "continueReading": "Continue reading",
+  "recentBooks": "Recent books",
+  "percentRead": "{percent}% read",
+  "@percentRead": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyGoal": "Daily goal",
+  "editGoal": "Change goal",
+  "goalFromToday": "The new goal applies from today. Earlier days do not change.",
+  "target": "Target",
+  "invalidTarget": "Enter a number above zero that fits in a day.",
+  "words": "Words",
+  "minutes": "Minutes",
+  "wordsOfGoal": "{value} of {target} words",
+  "@wordsOfGoal": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "minutesOfGoal": "{value} of {target} minutes",
+  "@minutesOfGoal": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "streakDays": "{count, plural, =0{No streak yet} =1{1 day in a row} other{{count} days in a row}}",
+  "@streakDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "thisWeekWords": "Words this week",
+  "thisWeekMinutes": "Minutes this week",
+  "goalLineHint": "The dashed line is today’s goal.",
+  "activeMinutesWeek": "Active minutes, last 7 days",
+  "averagePace": "Average pace",
+  "wpm": "{count} words/min",
+  "@wpm": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "booksFinished": "Books finished",
+  "minutesListened": "Minutes listened",
+  "practiceRecordings": "Saved practice recordings",
+  "estimateNote": "Words and pace are estimates based on the text you moved through. They say nothing about how well you understood it.",
+  "alertRating": "Alert",
+  "okayRating": "Okay",
+  "sleepyRating": "Sleepy",
+  "verySleepyRating": "Very sleepy",
+  "morning": "Morning",
+  "afternoon": "Afternoon",
+  "evening": "Evening",
+  "night": "Night",
+  "ratingsCount": "{count, plural, =1{1 rating} other{{count} ratings}}",
+  "@ratingsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "alertnessTitle": "How alert you felt",
+  "alertnessNotEnough": "Patterns appear after at least five ratings.",
+  "alertnessNote": "These are averages of your own ratings. They show what went together, not what caused it.",
+  "yourRatings": "Your ratings",
+  "editRating": "Change rating",
+  "importBook": "Import book",
+  "importing": "Importing book…",
+  "importFailed": "Import failed",
+  "alreadyInLibrary": "This book is already in your library.",
+  "errUnsupported": "This file type is not supported. Choose an EPUB or TXT file.",
+  "errMalformed": "This file is damaged or is not a valid EPUB. Try downloading it again.",
+  "errDrm": "This book is protected with DRM, so ReadZen cannot open it. Books without DRM work.",
+  "errTooLarge": "This file is too large to import safely.",
+  "errUnsafe": "This file contains unsafe paths and was not imported.",
+  "errEmpty": "No readable text was found in this file.",
+  "errStorage": "The file could not be read or stored. Check the free space on your phone.",
+  "bookDetails": "Book details",
+  "editDetails": "Edit details",
+  "title": "Title",
+  "author": "Author",
+  "bookLanguage": "Language of the book",
+  "otherLanguage": "Other or unknown",
+  "english": "English",
+  "dutch": "Dutch",
+  "category": "Category",
+  "noCategory": "No category",
+  "newCategory": "New category",
+  "deleteBook": "Delete book",
+  "deleteBookTitle": "Delete “{title}”?",
+  "@deleteBookTitle": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteBookBody": "The book, your place, bookmarks, notes and recordings are removed. Your daily totals stay.",
+  "allBooks": "All books",
+  "searchLibrary": "Search your library",
+  "noResults": "No books found",
+  "emptyLibrary": "Your library is empty",
+  "emptyLibraryHint": "Import an EPUB or TXT file. Books stay on this phone.",
+  "bookSemantics": "{title}, {author}, {percent}% read",
+  "@bookSemantics": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "author": {
+        "type": "String"
+      },
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "bookOptions": "book options",
+  "bookMissing": "This book is no longer in your library.",
+  "chapterN": "Chapter {number}",
+  "@chapterN": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "chapterOf": "Chapter {number} of {total}",
+  "@chapterOf": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "nextChapter": "Next chapter",
+  "finishBook": "Finish book",
+  "contents": "Contents",
+  "bookmarksCount": "Bookmarks ({count})",
+  "@bookmarksCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "bookmarkAdded": "Bookmark added",
+  "addBookmark": "Add bookmark",
+  "addNote": "Add note",
+  "editNote": "Edit note",
+  "note": "Note",
+  "noteOptional": "Note (optional)",
+  "appearance": "Appearance",
+  "moreOptions": "More options",
+  "paragraphOptions": "Paragraph options",
+  "saveFailed": "Your progress could not be saved. Check the free space on your phone.",
+  "themeMidnight": "Midnight",
+  "themePaper": "Paper",
+  "themeBright": "Bright",
+  "themeWarm": "Warm",
+  "themeContrast": "High contrast",
+  "serif": "Serif",
+  "sans": "Sans serif",
+  "fontSize": "Text size",
+  "lineSpacing": "Line spacing",
+  "margins": "Margins",
+  "focusLens": "Focus lens",
+  "focusLensHint": "Highlights one line and dims the rest.",
+  "clearLines": "Clear lines around the lens",
+  "dimming": "Dimming",
+  "lensSize": "Lens size",
+  "autoSpeed": "Automatic speed",
+  "lensTint": "Coloured lens",
+  "enlargeLine": "Show the line enlarged below",
+  "haptics": "Gentle vibration per line",
+  "onlyThisBook": "Only for this book",
+  "onlyThisBookHint": "Keep separate settings for this book.",
+  "previousLine": "Previous line",
+  "nextLine": "Next line",
+  "lineOf": "Line {line} of {total}",
+  "@lineOf": {
+    "placeholders": {
+      "line": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "startAuto": "Move the lens automatically",
+  "stopAuto": "Stop automatic lens",
+  "readingMode": "Reading mode",
+  "alertMode": "Alert",
+  "trainingMode": "Training",
+  "zenModeHint": "Quiet reading without prompts.",
+  "alertModeHint": "Short sprints with optional recall questions.",
+  "trainingModeHint": "Practise your pace and recall. Understanding comes before speed.",
+  "startSprint": "Start a sprint",
+  "sprintHint": "A sprint is a short, voluntary session. You can stop at any time.",
+  "byTime": "By time",
+  "byWords": "By words",
+  "minutesShort": "{count} min",
+  "@minutesShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "wordsCount": "{count, plural, =1{1 word} other{{count} words}}",
+  "@wordsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "checkpointEvery": "Recall question every",
+  "timeRemaining": "{time} left",
+  "@timeRemaining": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "sprintWords": "{count} of {target} words",
+  "@sprintWords": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "target": {
+        "type": "int"
+      }
+    }
+  },
+  "pauseSprint": "Pause sprint",
+  "resumeSprint": "Resume sprint",
+  "endSprint": "End sprint",
+  "sprintDone": "Sprint finished: {time}, about {words} words.",
+  "@sprintDone": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "words": {
+        "type": "int"
+      }
+    }
+  },
+  "checkpoint": "Look back",
+  "checkpointReady": "A good moment to recall what you just read.",
+  "checkpointPrompt": "What was the main idea? Think of it, or write it down.",
+  "recall": "Look back",
+  "understood": "Understood",
+  "unsure": "Unsure",
+  "howAlert": "How alert are you?",
+  "alertnessHint": "Only your own impression. ReadZen does not measure alertness.",
+  "timeToRest": "Time to rest",
+  "timeToRestHint": "You are very sleepy. Rest will help more than reading on. Your place is saved.",
+  "takeItEasy": "Take it easy",
+  "takeItEasyHint": "A short break or a shorter sprint may feel better. Stopping is fine too.",
+  "shorterSprint": "3-minute sprint",
+  "stopReading": "Stop reading",
+  "keepReading": "Keep reading",
+  "zenBreaks": "Zen breaks",
+  "breaksHint": "Short pauses for eyes and mind. Break time never counts as reading.",
+  "takeBreak": "Take a break",
+  "eyeRest": "Eye rest",
+  "eyeRestHint": "Look away from the screen at something far away for 20 seconds.",
+  "blinkRelax": "Blink and relax",
+  "blinkHint": "Let your eyes soften and blink naturally.",
+  "eyesClosed": "Eyes closed",
+  "eyesClosedHint": "Close your eyes. The screen goes dark and vibrates once at the end.",
+  "movementBreak": "2-minute movement break",
+  "movementHint": "Stand up, stretch or walk around if that feels good.",
+  "breathing": "Breathing",
+  "breathingHint": "Follow the slow rhythm, or breathe comfortably in your own way.",
+  "breatheIn": "Breathe in",
+  "breatheOut": "Breathe out",
+  "breakDone": "Well rested",
+  "breakReminder": "Remind me to rest my eyes",
+  "breakReminderHint": "After {minutes} minutes of active reading",
+  "@breakReminderHint": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "breakDue": "You have been reading for a while. Rest your eyes?",
+  "restEyes": "Rest eyes",
+  "snooze": "In 5 minutes",
+  "retreats": "Virtual retreats",
+  "retreatsHint": "A calm view on your screen. For your eyes, look away instead.",
+  "retreatGarden": "Japanese Zen Garden",
+  "retreatBeach": "Tropical Beach",
+  "retreatLake": "Mountain Lake",
+  "retreatWaterfall": "Waterfall Sanctuary",
+  "retreatForest": "Enchanted Forest",
+  "retreatObservatory": "Celestial Observatory",
+  "leaveRetreat": "Leave retreat",
+  "ambientSound": "Ambient sound",
+  "soundUnavailable": "Sound is not available.",
+  "volume": "Volume",
+  "listen": "Listen",
+  "listenFromHere": "Listen from here",
+  "narration": "Read aloud",
+  "preparingVoice": "Preparing voice…",
+  "offlineVoice": "Offline voice · {language}",
+  "@offlineVoice": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "noOfflineVoice": "No offline voice for this language ({language}). Install one in Android’s text-to-speech settings. ReadZen never uses online voices.",
+  "@noOfflineVoice": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "speechFailed": "The speech engine did not respond.",
+  "narrationDone": "End of the book",
+  "stopNarration": "Stop reading aloud",
+  "previousSentence": "Previous sentence",
+  "nextSentence": "Next sentence",
+  "repeatSentence": "Repeat sentence",
+  "voiceAndSpeed": "Voice and speed",
+  "voice": "Voice",
+  "speed": "Speed",
+  "speedValue": "{rate}×",
+  "@speedValue": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "pitch": "Pitch",
+  "followSpeech": "Page follows the voice",
+  "voiceSettingsAndroid": "Android voice settings",
+  "voiceSettingsHint": "Install or change offline voices.",
+  "openTtsManually": "Open Android settings and search for “text-to-speech”.",
+  "practiseAloud": "Practise aloud",
+  "practiseThisParagraph": "Practise this paragraph aloud",
+  "hearExample": "Hear example",
+  "exampleNote": "The voice is an example, not the only correct pronunciation.",
+  "record": "Record",
+  "recordAgain": "Record again",
+  "recording": "Recording…",
+  "yourRecording": "Your recording",
+  "stopRecording": "Stop recording",
+  "replay": "Play recording",
+  "analyze": "Get feedback",
+  "analyzing": "Listening back on this phone…",
+  "analysisFailed": "Feedback failed. Your recording is still here. Try a shorter one, or import the model again.",
+  "micTitle": "Use the microphone?",
+  "micBody": "ReadZen records only while you see the recording indicator. Audio stays on this phone and is deleted when you leave, unless you save it.",
+  "agree": "Agree",
+  "micDenied": "Without microphone access you cannot record. You can allow it in Android’s app settings. Reading works without it.",
+  "lowStorage": "There is not enough free space on your phone.",
+  "recordingFailed": "The recording could not be made or played.",
+  "recordingSaved": "Saved on this phone.",
+  "notSavedNote": "Not saved. It is deleted when you leave this screen.",
+  "noModelFor": "Feedback needs a speech model for this language ({language}). You can import one in settings.",
+  "@noModelFor": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "languageNotSupported": "Feedback works for English and Dutch only, not for this language ({language}).",
+  "@languageNotSupported": {
+    "placeholders": {
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "readingEstimate": "Reading accuracy and fluency estimate",
+  "wordsRecognized": "Words recognized as written",
+  "completion": "Text read",
+  "paceLabel": "Pace",
+  "pauses": "Pauses",
+  "pausesValue": "{count}, longest {seconds} s",
+  "@pausesValue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "repetitions": "Repeated words",
+  "assessmentNote": "This compares what the speech model heard with the text. Accent, noise and model errors affect it, so it is not a judgement of your pronunciation.",
+  "legendDifferent": "Heard differently",
+  "legendMissing": "Not heard",
+  "legendUncertain": "Uncertain",
+  "wordHeardAs": "“{word}” was heard as “{heard}”",
+  "@wordHeardAs": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      },
+      "heard": {
+        "type": "String"
+      }
+    }
+  },
+  "wordNotHeard": "“{word}” was not heard",
+  "@wordNotHeard": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "limitNoSpeech": "No speech was recognized.",
+  "limitShort": "This is very short, so the estimate is unreliable.",
+  "limitNoise": "There is background noise, so the estimate is unreliable.",
+  "general": "General",
+  "appLanguage": "App language",
+  "systemDefault": "Same as phone",
+  "appTheme": "App theme",
+  "dark": "Dark",
+  "light": "Light",
+  "alertAndTraining": "Alert and Training",
+  "keepAlertness": "Keep my alertness ratings",
+  "keepAlertnessHint": "Stored only on this phone.",
+  "remindAfter": "Remind me after",
+  "keepBreaks": "Keep a break history",
+  "keepBreaksHint": "Stored only on this phone.",
+  "keepRecordings": "Keep saved recordings",
+  "untilDeleted": "Until I delete them",
+  "daysCount": "{count} days",
+  "@daysCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "savedRecordings": "Saved recordings ({count})",
+  "@savedRecordings": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "deleteAllRecordings": "Delete all recordings",
+  "cannotUndo": "This cannot be undone.",
+  "importModel": "Import speech model",
+  "importModelHint": "A Whisper model for sherpa-onnx, as a .tar.bz2 or .zip file on this phone. Multilingual models support English and Dutch.",
+  "checkingModel": "Unpacking and checking the model. This can take a few minutes.",
+  "installModel": "Install {name}?",
+  "@installModel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "install": "Install",
+  "modelDetails": "Size: {size}\nLanguages: {languages}\nVersion: {version}\nLicence: {license}\n\nSHA-256 of the file:\n{hash}\n\nCompare this with the value from the publisher.",
+  "@modelDetails": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "languages": {
+        "type": "String"
+      },
+      "version": {
+        "type": "String"
+      },
+      "license": {
+        "type": "String"
+      },
+      "hash": {
+        "type": "String"
+      }
+    }
+  },
+  "unknownLicence": "not stated, check the source",
+  "modelUnsupported": "Choose a .tar.bz2 or .zip file.",
+  "modelIncomplete": "This file does not contain a Whisper encoder, decoder and tokens file.",
+  "modelDamaged": "This file is damaged and could not be unpacked.",
+  "removeModel": "Remove model",
+  "removeModelBody": "Remove {name}? You can import it again later.",
+  "@removeModelBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "privacyAndData": "Privacy and data",
+  "privacyText": "Books, notes, recordings and statistics stay on this phone. ReadZen has no internet permission, account or tracking.",
+  "deleteHistory": "Delete reading history",
+  "deleteHistoryHint": "Books, bookmarks and notes stay.",
+  "deleteHistoryBody": "Daily totals, streak, sessions, recall answers, alertness ratings and breaks are removed. This cannot be undone.",
+  "deleteEverything": "Delete everything",
+  "deleteEverythingHint": "Returns the app to how it was when installed.",
+  "deleteEverythingBody": "All books, notes, recordings, speech models, statistics and settings are removed. This cannot be undone.",
+  "about": "About",
+  "wellnessNote": "ReadZen is a reading aid. Breaks and alertness questions are not medical advice, and rest is the answer to real tiredness.",
+  "licences": "Open-source licences"
+}

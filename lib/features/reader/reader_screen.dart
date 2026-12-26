@@ -1,0 +1,535 @@
+import 'dart:async';
+
+import 'package:drift/drift.dart' show Value;
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../core/database/database.dart';
+import '../../core/providers.dart';
+import '../../core/settings/prefs.dart';
+import '../../core/text/blocks.dart';
+import '../../core/theme/app_theme.dart';
+import '../alert/sprint.dart';
+import '../narration/narration_bar.dart';
+import '../narration/narration_controller.dart';
+import '../zen/break_screen.dart';
+import 'reader_controller.dart';
+import 'reader_sheets.dart';
+import 'reader_view.dart';
+
+String formatDuration(Duration d) {
+  final s = d.inSeconds < 0 ? 0 : d.inSeconds;
+  return '${(s ~/ 60).toString().padLeft(2, '0')}:${(s % 60).toString().padLeft(2, '0')}';
+}
+
+class ReaderScreen extends ConsumerStatefulWidget {
+  const ReaderScreen({super.key, required this.bookId});
+  final int bookId;
+  @override
+  ConsumerState<ReaderScreen> createState() => _ReaderScreenState();
+}
+
+class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBindingObserver {
+  late final ReaderController c;
+  late final NarrationController narration;
+  bool _ready = false;
+  bool _missing = false;
+  bool _controls = true;
+  bool _wasSpeaking = false;
+  bool _warned = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    final prefs = ref.read(prefsProvider.notifier);
+    final db = ref.read(dbProvider);
+    c = ReaderController(db: db, prefs: () => ref.read(prefsProvider), putPref: prefs.put, now: ref.read(nowProvider));
+    narration = NarrationController(
+      tts: ref.read(ttsProvider),
+      focus: ref.read(audioFocusProvider),
+      prefs: () => ref.read(prefsProvider).narration(_language),
+      onSpeech: c.onSpeech,
+      nextChapter: () async {
+        if (!c.hasNext) return null;
+        await c.goTo(c.chapter!.index + 1, 0);
+        return NarrationText(c.chapter!.text, c.chapter!.sentences);
+      },
+      onListened: (at, seconds) => db
+          .into(db.listeningSessions)
+          .insert(ListeningSessionsCompanion.insert(bookId: Value(widget.bookId), startedAt: at, seconds: seconds)),
+    )..addListener(_narrationChanged);
+    c.load(widget.bookId).then((ok) {
+      if (!mounted) return;
+      setState(() => ok ? _ready = true : _missing = true);
+    });
+  }
+
+  /// Speech needs a language; without one in the book, use the app's.
+  String get _language => c.book.language.isEmpty ? Localizations.localeOf(context).languageCode : c.book.language;
+
+  void _narrationChanged() {
+    if (narration.speaking != _wasSpeaking) {
+      _wasSpeaking = narration.speaking;
+      // Listening time is recorded separately from reading time.
+      _wasSpeaking ? c.suspend('narration') : c.unsuspend('narration');
+    }
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (!_ready) return;
+    if (state == AppLifecycleState.resumed) {
+      c.unsuspend('background');
+    } else if (state == AppLifecycleState.hidden || state == AppLifecycleState.paused) {
+      narration.pause(); // speech is foreground only
+      c.suspend('background');
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    narration
+      ..removeListener(_narrationChanged)
+      ..dispose();
+    c.dispose();
+    super.dispose();
+  }
+
+  Future<T?> _sheet<T>(String title, Widget child) async {
+    c.suspend('sheet');
+    final r = await showAppSheet<T>(context, title: title, children: [child]);
+    if (mounted) c.unsuspend('sheet');
+    return r;
+  }
+
+  void _listen([int? offset]) => narration.start(NarrationText(c.chapter!.text, c.chapter!.sentences), offset ?? c.offset, _language);
+
+  Future<void> _bookmark(int offset, {bool withNote = false}) async {
+    final db = ref.read(dbProvider);
+    final text = c.chapter!.text;
+    var end = offset + 120 > text.length ? text.length : offset + 120;
+    if (end < text.length && (text.codeUnitAt(end) & 0xFC00) == 0xDC00) end--;
+    final row = await db
+        .into(db.bookmarks)
+        .insertReturning(
+          BookmarksCompanion.insert(
+            bookId: c.book.id,
+            chapter: c.chapter!.index,
+            textOffset: offset,
+            excerpt: text.substring(offset, end).replaceAll('\n', ' ').trim(),
+            createdAt: DateTime.now(),
+          ),
+        );
+    if (!mounted) return;
+    withNote ? await editNote(context, db, row) : toast(context, context.l.bookmarkAdded);
+  }
+
+  void _blockMenu(TextBlock block, int offset) {
+    final l = context.l;
+    Widget item(IconData icon, String label, VoidCallback run) => ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: Icon(icon),
+      title: Text(label),
+      onTap: () {
+        Navigator.pop(context);
+        run();
+      },
+    );
+    _sheet<void>(
+      l.paragraphOptions,
+      Column(
+        children: [
+          item(Icons.headphones, l.listenFromHere, () => _listen(offset)),
+          item(Icons.record_voice_over_outlined, l.practiseAloud, () => _speak(block)),
+          item(Icons.bookmark_add_outlined, l.addBookmark, () => _bookmark(offset)),
+          item(Icons.edit_note, l.addNote, () => _bookmark(offset, withNote: true)),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _speak(TextBlock b) async {
+    await narration.stop();
+    if (!mounted) return;
+    c.suspend('speak');
+    await context.push('/speak/${c.book.id}/${c.chapter!.index}/${b.start}/${b.end}');
+    if (mounted) c.unsuspend('speak');
+  }
+
+  Future<void> _takeBreak(String path) async {
+    narration.pause();
+    c.suspend('break');
+    final completed = await context.push<bool>(path) ?? false;
+    if (!mounted) return;
+    c.unsuspend('break');
+    if (completed) c.reminder.completed(c.clock.elapsed);
+  }
+
+  Future<void> _breakMenu() async {
+    final path = await _sheet<String>(context.l.takeBreak, const BreakChoices());
+    if (path != null && mounted) await _takeBreak(path);
+  }
+
+  Future<void> _sprintSetup() async {
+    final r = await _sheet<({int? minutes, int? words})>(context.l.startSprint, const SprintPanel());
+    c.applyPrefs();
+    if (r != null) c.startSprint(time: r.minutes == null ? null : Duration(minutes: r.minutes!), words: r.words);
+  }
+
+  Future<void> _mode() async {
+    final m = await _sheet<ReadingMode>(context.l.readingMode, ModePanel(current: c.mode));
+    if (m == null || !mounted) return;
+    await c.setMode(m);
+    if (m == ReadingMode.alert && !c.sprint.isOpen && mounted) await _sprintSetup();
+  }
+
+  Future<void> _alertness() async {
+    final l = context.l;
+    final rating = await _sheet<int>(l.howAlert, const AlertnessPanel());
+    if (rating == null || !mounted) return;
+    final db = ref.read(dbProvider);
+    if (ref.read(prefsProvider).trackAlertness) {
+      await db
+          .into(db.alertnessChecks)
+          .insert(AlertnessChecksCompanion.insert(bookId: Value(c.book.id), rating: rating, mode: c.mode.name, createdAt: DateTime.now()));
+    }
+    if (rating < 3 || !mounted) return;
+    final very = rating == 4;
+    final choice = await _sheet<String>(
+      very ? l.timeToRest : l.takeItEasy,
+      Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 8,
+          children: [
+            Text(very ? l.timeToRestHint : l.takeItEasyHint),
+            if (very) FilledButton(onPressed: () => Navigator.pop(context, 'stop'), child: Text(l.stopReading)),
+            FilledButton.tonal(onPressed: () => Navigator.pop(context, 'break'), child: Text(l.movementBreak)),
+            if (!very) FilledButton.tonal(onPressed: () => Navigator.pop(context, 'short'), child: Text(l.shorterSprint)),
+            if (!very) OutlinedButton(onPressed: () => Navigator.pop(context, 'stop'), child: Text(l.stopReading)),
+            TextButton(onPressed: () => Navigator.pop(context), child: Text(l.keepReading)),
+          ],
+        ),
+      ),
+    );
+    if (!mounted) return;
+    switch (choice) {
+      case 'stop':
+        context.pop();
+      case 'break':
+        await _takeBreak('/break/movement');
+      case 'short':
+        c.startSprint(time: const Duration(minutes: 3));
+    }
+  }
+
+  Future<void> _checkpoint() async {
+    final chapter = c.chapter!.index, offset = c.offset;
+    final r = await _sheet<({String status, String note})>(context.l.checkpoint, const CheckpointPanel());
+    c.closeNotice(ReaderNotice.checkpoint);
+    if (r == null) return; // skipped questions are not recorded
+    final db = ref.read(dbProvider);
+    await db
+        .into(db.checkpoints)
+        .insert(
+          CheckpointsCompanion.insert(
+            bookId: c.book.id,
+            chapter: chapter,
+            textOffset: offset,
+            status: r.status,
+            note: Value(r.note),
+            createdAt: DateTime.now(),
+          ),
+        );
+  }
+
+  void _step(int delta) {
+    c.touch();
+    if (c.move(delta) && ref.read(prefsProvider).reader(widget.bookId).haptics) HapticFeedback.selectionClick();
+  }
+
+  void _more() {
+    final l = context.l;
+    Widget item(IconData icon, String label, VoidCallback run) => ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: Icon(icon),
+      title: Text(label),
+      onTap: () {
+        Navigator.pop(context);
+        run();
+      },
+    );
+    _sheet<void>(
+      c.book.title,
+      Column(
+        children: [
+          item(modeIcon(c.mode), '${l.readingMode}: ${modeName(context, c.mode)}', _mode),
+          item(Icons.timer_outlined, l.startSprint, _sprintSetup),
+          item(Icons.spa_outlined, l.takeBreak, _breakMenu),
+          item(Icons.bolt_outlined, l.howAlert, _alertness),
+          item(Icons.record_voice_over_outlined, l.practiseThisParagraph, () {
+            final b = c.chapter!.blocks.where((b) => b.end > b.start && b.end >= c.offset).firstOrNull;
+            if (b != null) _speak(b);
+          }),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    if (!_ready) {
+      return Scaffold(
+        appBar: AppBar(),
+        body: Center(child: _missing ? Text(l.bookMissing) : const CircularProgressIndicator()),
+      );
+    }
+    ref.listen(prefsProvider, (_, _) => c.applyPrefs());
+    final settings = ref.watch(prefsProvider).reader(widget.bookId);
+    final palette = ReaderPalette.of(settings.palette);
+    final base = appTheme(palette.brightness);
+    final theme = base.copyWith(
+      scaffoldBackgroundColor: palette.background,
+      appBarTheme: base.appBarTheme.copyWith(backgroundColor: palette.background, foregroundColor: palette.text, scrolledUnderElevation: 0),
+    );
+    return ListenableBuilder(
+      listenable: c,
+      builder: (context, _) {
+        if (c.saveFailed && !_warned) {
+          _warned = true;
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) toast(context, l.saveFailed);
+          });
+        }
+        // Hidden controls would be unreachable with a screen reader.
+        final show = _controls || MediaQuery.accessibleNavigationOf(context);
+        final chapter = c.chapter!;
+        return Theme(
+          data: theme,
+          child: Scaffold(
+            appBar: !show
+                ? null
+                : AppBar(
+                    title: Text(c.chapters[chapter.index].title ?? l.chapterN(chapter.index + 1), style: theme.textTheme.titleMedium?.copyWith(color: palette.text)),
+                    actions: [
+                      IconButton(tooltip: l.listen, icon: const Icon(Icons.headphones), onPressed: () => _listen()),
+                      IconButton(tooltip: l.contents, icon: const Icon(Icons.toc), onPressed: () => _sheet<void>(l.contents, ContentsPanel(controller: c))),
+                      IconButton(
+                        tooltip: l.appearance,
+                        icon: const Icon(Icons.text_format),
+                        onPressed: () => _sheet<void>(l.appearance, ReaderSettingsPanel(bookId: widget.bookId, onLens: c.setLens)),
+                      ),
+                      IconButton(tooltip: l.moreOptions, icon: const Icon(Icons.more_vert), onPressed: _more),
+                    ],
+                  ),
+            body: SafeArea(
+              child: Column(
+                children: [
+                  Expanded(
+                    child: ReaderView(
+                      controller: c,
+                      settings: settings,
+                      imagePath: (n) => ref.read(bookRepositoryProvider).imagePath(c.book, n),
+                      onToggleControls: () => setState(() => _controls = !_controls),
+                      onBlockMenu: _blockMenu,
+                    ),
+                  ),
+                  if (show || c.notice != null || narration.active) _bottom(theme, settings, show),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _bottom(ThemeData theme, ReaderSettings settings, bool show) => Theme(
+    data: theme,
+    child: Builder(
+      builder: (context) => ConstrainedBox(
+        // Large text may need scrolling, but must leave room for the page.
+        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.45),
+        child: Material(
+          color: context.colors.surfaceContainer,
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 6,
+              children: [
+                if (c.notice case final n?) _notice(context, n),
+                if (narration.active) NarrationBar(controller: narration, language: _language, onPlay: _listen),
+                if (show) ...[
+                  if (c.sprint.isOpen) _sprint(context),
+                  if (settings.lens && !narration.active) _lens(context, settings),
+                  _status(context),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+
+  Widget _status(BuildContext context) => ListenableBuilder(
+    listenable: c.ticker,
+    builder: (context, _) => Row(
+      children: [
+        Icon(modeIcon(c.mode), size: 18, semanticLabel: modeName(context, c.mode)),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            [
+              context.l.chapterOf(c.chapter!.index + 1, c.chapters.length),
+              context.l.percentRead((c.progress * 100).round()),
+              if (c.mode == ReadingMode.training && c.clock.elapsed.inSeconds >= 60)
+                context.l.wpm((c.sessionWords * 60 / c.clock.elapsed.inSeconds).round()),
+            ].join(' · '),
+            style: context.type.bodySmall,
+          ),
+        ),
+        IconButton(tooltip: context.l.addBookmark, icon: const Icon(Icons.bookmark_add_outlined), onPressed: () => _bookmark(c.offset)),
+      ],
+    ),
+  );
+
+  Widget _lens(BuildContext context, ReaderSettings settings) {
+    final l = context.l;
+    final line = c.lensLine;
+    final layout = c.layout;
+    final text = line < 0 || layout == null ? '' : layout.text.substring(layout.lines[line].start, layout.lines[line].end).trim();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (settings.enlarge)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Text(text, style: TextStyle(fontSize: settings.fontSize * 1.4, fontFamily: settings.serif ? 'serif' : null)),
+          ),
+        Row(
+          children: [
+            IconButton.filledTonal(tooltip: l.previousLine, onPressed: () => _step(-1), icon: const Icon(Icons.keyboard_arrow_up)),
+            Expanded(
+              child: Semantics(
+                liveRegion: true,
+                label: text,
+                excludeSemantics: true,
+                child: Text(l.lineOf(line + 1, layout?.lines.length ?? 0), textAlign: TextAlign.center, style: context.type.bodyMedium),
+              ),
+            ),
+            IconButton.filledTonal(tooltip: l.nextLine, onPressed: () => _step(1), icon: const Icon(Icons.keyboard_arrow_down)),
+            const SizedBox(width: 8),
+            IconButton(
+              tooltip: c.autoAdvance ? l.stopAuto : l.startAuto,
+              isSelected: c.autoAdvance,
+              onPressed: c.toggleAuto,
+              icon: const Icon(Icons.slow_motion_video),
+              selectedIcon: const Icon(Icons.stop_circle_outlined),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _sprint(BuildContext context) => ListenableBuilder(
+    listenable: c.ticker,
+    builder: (context, _) {
+      final s = c.sprint;
+      final paused = s.state == SprintState.paused;
+      return Row(
+        children: [
+          const Icon(Icons.timer_outlined, size: 20),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              '${s.targetTime != null ? context.l.timeRemaining(formatDuration(s.remaining)) : context.l.sprintWords(s.words, s.targetWords!)}'
+              '${paused ? ' · ${context.l.paused}' : ''}',
+            ),
+          ),
+          IconButton(
+            tooltip: paused ? context.l.resumeSprint : context.l.pauseSprint,
+            onPressed: paused ? c.resumeSprint : c.pauseSprint,
+            icon: Icon(paused ? Icons.play_arrow : Icons.pause),
+          ),
+          IconButton(tooltip: context.l.endSprint, onPressed: c.stopSprint, icon: const Icon(Icons.stop)),
+        ],
+      );
+    },
+  );
+
+  Widget _notice(BuildContext context, ReaderNotice n) {
+    final l = context.l;
+    final (icon, text, actions) = switch (n) {
+      ReaderNotice.sprintDone => (
+        Icons.flag_outlined,
+        l.sprintDone(formatDuration(c.sprint.elapsed), c.sprint.words),
+        [
+          FilledButton.tonal(
+            onPressed: () {
+              c.closeNotice(n);
+              _alertness();
+            },
+            child: Text(l.howAlert),
+          ),
+          TextButton(onPressed: () => c.closeNotice(n), child: Text(l.close)),
+        ],
+      ),
+      ReaderNotice.breakDue => (
+        Icons.remove_red_eye_outlined,
+        l.breakDue,
+        [
+          FilledButton.tonal(
+            onPressed: () {
+              c.reminder.dismiss(c.clock.elapsed);
+              c.closeNotice(n);
+              _takeBreak('/break/eyeRest');
+            },
+            child: Text(l.restEyes),
+          ),
+          TextButton(
+            onPressed: () {
+              c.reminder.snooze(c.clock.elapsed);
+              c.closeNotice(n);
+            },
+            child: Text(l.snooze),
+          ),
+          TextButton(
+            onPressed: () {
+              c.reminder.dismiss(c.clock.elapsed);
+              c.closeNotice(n);
+            },
+            child: Text(l.skip),
+          ),
+        ],
+      ),
+      ReaderNotice.checkpoint => (
+        Icons.lightbulb_outline,
+        l.checkpointReady,
+        [
+          FilledButton.tonal(onPressed: _checkpoint, child: Text(l.recall)),
+          TextButton(onPressed: () => c.closeNotice(n), child: Text(l.skip)),
+        ],
+      ),
+    };
+    return Semantics(
+      liveRegion: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [Icon(icon, color: context.colors.secondary), const SizedBox(width: 10), Expanded(child: Text(text))]),
+          Wrap(spacing: 8, children: actions),
+        ],
+      ),
+    );
+  }
+}
