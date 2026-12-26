@@ -74,7 +74,7 @@ class _EpubReader {
     for (final path in spine) {
       final source = text(path);
       if (source == null) continue;
-      final b = ChapterBuilder(path, files, images)..build(html.parse(source));
+      final b = ChapterBuilder(path, files, images)..build(parsePage(source));
       builders.add(b);
     }
     final chapters = assemble(builders, titles: titles);

@@ -31,6 +31,11 @@ void main() {
     expect(b.chapters[1].blocks.single.spans.single.link, '0:0');
   });
 
+  test('reads line breaks and empty tags written as XML', () {
+    final c = parseEpub(buildEpub(['<title/><script src="x.js"/><h1>One<br></br>Two</h1><p>Text.</p>'])).chapters.single;
+    expect(c.text, 'One\nTwo\nText.');
+  });
+
   test('blocks survive a JSON round trip', () {
     final c = parseEpub(buildEpub(['<h2>T</h2><p>a <b>b</b></p><hr/>'])).chapters.single;
     expect(encodeBlocks(decodeBlocks(encodeBlocks(c.blocks))), encodeBlocks(c.blocks));

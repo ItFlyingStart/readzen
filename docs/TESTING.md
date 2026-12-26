@@ -1,11 +1,11 @@
-# Test report, version 1.4.0
+# Test report, version 1.4.1
 
 Date: 26 December 2026. Device: Android 16 emulator (x86_64, 1280×2856). No physical phone was available.
 
 ## Passed
 
 - `flutter analyze`: no issues.
-- `flutter test`: 138 tests for parsing, layout, reading statistics, goals, streaks, sprints,
+- `flutter test`: 139 tests for parsing, layout, reading statistics, goals, streaks, sprints,
   narration, folder import, categories, strategies, speech model import, recordings, database and screens. Every screen fits in
   English and Dutch, at 200% text and in landscape. Colour contrast, button sizes and button
   names are checked in the dark and light theme. To save a picture of every screen, set
@@ -20,6 +20,8 @@ Date: 26 December 2026. Device: Android 16 emulator (x86_64, 1280×2856). No phy
   damaged file, using a strategy, a retreat whose controls hide by themselves, recording and its automatic
   deletion, retreat with sound, Dutch at 130% text, a folder with MOBI, PRC, AZW, AZW3, FB2 and
   HTML files, and a link inside a MOBI book.
+- One public-domain novel from Project Gutenberg as MOBI and as AZW3. Both gave the same
+  words, all chapter names, the cover, and links that lead to the right place.
 - Release APKs request `RECORD_AUDIO` but neither `INTERNET` nor `ACCESS_NETWORK_STATE`.
   Logs contained no book text.
 
@@ -31,7 +33,8 @@ Date: 26 December 2026. Device: Android 16 emulator (x86_64, 1280×2856). No phy
 - A physical phone: speed on slow devices, sound quality, vibration, calls and headsets.
 - Android 7 to 15, and a manual pass with TalkBack.
 - A Dutch voice. The emulator had none, so only the missing-voice message applies there.
-- Books from stores and converters. Tests use generated books in every format, and no real
-  Kindle or FB2 file has been tried yet.
+- Books from stores and converters. Apart from the novel above, tests use
+  generated books. No real FB2 file, and no real Kindle file with Huffman compression or
+  with pictures in the text, has been tried yet.
 - Folders with hundreds of books, and folders in cloud storage apps.
 - Database migration. Version 1 has nothing to migrate from.

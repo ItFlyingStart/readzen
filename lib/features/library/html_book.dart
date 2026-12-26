@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 import 'package:html/dom.dart' as dom;
+import 'package:html/parser.dart' as html;
 import 'package:path/path.dart' as p;
 
 import '../../core/text/blocks.dart';
@@ -285,6 +286,18 @@ class ChapterBuilder {
     _level = savedLevel;
   }
 }
+
+/// Parses a page of a book. Books are often written as XML, where `<br></br>` is
+/// one line break and `<title/>` is complete. HTML rules would read two breaks,
+/// and take the rest of the page for the title.
+dom.Document parsePage(String source) => html.parse(
+  source
+      .replaceAll(RegExp(r'</br\s*>', caseSensitive: false), '')
+      .replaceAllMapped(
+        RegExp(r'<(title|script|style|textarea|iframe)\b([^<>]*)/>', caseSensitive: false),
+        (m) => '<${m[1]}${m[2]}></${m[1]}>',
+      ),
+);
 
 /// A piece of a parsed document that becomes one chapter.
 class _Section {
