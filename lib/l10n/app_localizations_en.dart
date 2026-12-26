@@ -231,9 +231,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editRating => 'Change rating';
 
   @override
-  String get importBook => 'Import book';
-
-  @override
   String get importing => 'Importing book…';
 
   @override
@@ -1056,4 +1053,297 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get licences => 'Open-source licences';
+
+  @override
+  String get importTitle => 'Import';
+
+  @override
+  String get importOne => 'One book';
+
+  @override
+  String get importOneHint => 'Choose an EPUB or TXT file.';
+
+  @override
+  String get importFolder => 'Whole folder';
+
+  @override
+  String get importFolderHint =>
+      'Finds all EPUB and TXT files, also in subfolders, and sorts them into categories.';
+
+  @override
+  String get folderFailed =>
+      'This folder could not be read. Choose another folder.';
+
+  @override
+  String get folderEmpty => 'There are no EPUB or TXT files in this folder.';
+
+  @override
+  String get folderHint => 'Clear files that are not books.';
+
+  @override
+  String filesFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files found',
+      one: '1 file found',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Import $count books',
+      one: 'Import 1 book',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importingOf(int number, int total) {
+    return 'Book $number of $total';
+  }
+
+  @override
+  String get stoppingImport => 'Stopping after this book…';
+
+  @override
+  String get importDone => 'Import finished';
+
+  @override
+  String importedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count new books',
+      one: '1 new book',
+      zero: 'No new books',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String duplicatesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count books were already in your library.',
+      one: '1 book was already in your library.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String failedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files could not be imported',
+      one: '1 file could not be imported',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewHint =>
+      'Tap a book for its reading strategy, or the pencil to change its category.';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get useAllStrategies => 'Use all strategies';
+
+  @override
+  String get strategiesUsed =>
+      'Strategies set. You can change the reading mode at any time.';
+
+  @override
+  String get strategyInUse => 'Strategy in use';
+
+  @override
+  String get categories => 'Categories';
+
+  @override
+  String get noCategories =>
+      'There are no categories yet. They appear when you import books.';
+
+  @override
+  String booksCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count books',
+      one: '1 book',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get renameCategory => 'Rename category';
+
+  @override
+  String get renameCategoryHint =>
+      'Use the name of another category to merge them.';
+
+  @override
+  String get deleteCategory => 'Delete category';
+
+  @override
+  String get deleteCategoryBody =>
+      'The books stay in your library without a category.';
+
+  @override
+  String get categoryOther => 'Other';
+
+  @override
+  String get strategy => 'Reading strategy';
+
+  @override
+  String get strategyNone =>
+      'This book is too short to plan, or you have almost finished it.';
+
+  @override
+  String strategySummary(String mode, int sessions, int minutes, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days days',
+      one: '1 day',
+    );
+    return '$mode, $sessions × $minutes min a day, about $_temp0';
+  }
+
+  @override
+  String strategySessions(int sessions, int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      sessions,
+      locale: localeName,
+      other: '$sessions sessions',
+      one: '1 session',
+    );
+    return '$_temp0 of $minutes minutes a day';
+  }
+
+  @override
+  String strategyWords(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'About $countString words a day';
+  }
+
+  @override
+  String strategyDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Finished in about $days days',
+      one: 'Finished in about 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get strategyWhyStudy =>
+      'This looks like a book to learn from. Short sessions with recall questions help you remember it.';
+
+  @override
+  String get strategyWhyDemanding =>
+      'The sentences are demanding. Short sessions with recall questions help you keep hold of the text.';
+
+  @override
+  String get strategyWhyLong =>
+      'This is a long book. Short sprints make steady progress easier.';
+
+  @override
+  String get strategyWhyZen => 'This book suits calm reading without prompts.';
+
+  @override
+  String get difficultyEasy => 'Easy sentences';
+
+  @override
+  String get difficultyAverage => 'Average sentences';
+
+  @override
+  String get difficultyDemanding => 'Demanding sentences';
+
+  @override
+  String get strategyNote =>
+      'An estimate from the length, sentences and category of the book, and your own pace once known. Your daily goal does not change.';
+
+  @override
+  String get useStrategy => 'Use this strategy';
+
+  @override
+  String get notNow => 'Not now';
+
+  @override
+  String suggestedMinutes(int count) {
+    return '$count min, suggested';
+  }
+
+  @override
+  String get genreScienceFiction => 'Science fiction';
+
+  @override
+  String get genreFantasy => 'Fantasy';
+
+  @override
+  String get genreMystery => 'Mystery and thrillers';
+
+  @override
+  String get genreRomance => 'Romance';
+
+  @override
+  String get genreChildren => 'Children and youth';
+
+  @override
+  String get genrePoetry => 'Poetry';
+
+  @override
+  String get genreFiction => 'Fiction';
+
+  @override
+  String get genreBiography => 'Biography';
+
+  @override
+  String get genreHistory => 'History';
+
+  @override
+  String get genrePhilosophy => 'Philosophy';
+
+  @override
+  String get genreReligion => 'Religion';
+
+  @override
+  String get genreHealth => 'Health';
+
+  @override
+  String get genreSelfHelp => 'Self-help';
+
+  @override
+  String get genreBusiness => 'Business';
+
+  @override
+  String get genreTechnology => 'Technology';
+
+  @override
+  String get genreScience => 'Science';
+
+  @override
+  String get genreCooking => 'Cooking';
+
+  @override
+  String get genreTravel => 'Travel';
+
+  @override
+  String get genreLanguages => 'Language learning';
+
+  @override
+  String get genreArt => 'Art and music';
 }

@@ -12,6 +12,7 @@ import '../../core/settings/prefs.dart';
 import '../../core/text/blocks.dart';
 import '../../core/theme/app_theme.dart';
 import '../alert/sprint.dart';
+import '../library/strategy_sheet.dart';
 import '../narration/narration_bar.dart';
 import '../narration/narration_controller.dart';
 import '../zen/break_screen.dart';
@@ -178,7 +179,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
   }
 
   Future<void> _sprintSetup() async {
-    final r = await _sheet<({int? minutes, int? words})>(context.l.startSprint, const SprintPanel());
+    final r = await _sheet<({int? minutes, int? words})>(context.l.startSprint, SprintPanel(suggested: ref.read(prefsProvider).strategyMinutes(widget.bookId)));
     c.applyPrefs();
     if (r != null) c.startSprint(time: r.minutes == null ? null : Duration(minutes: r.minutes!), words: r.words);
   }
@@ -188,6 +189,15 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
     if (m == null || !mounted) return;
     await c.setMode(m);
     if (m == ReadingMode.alert && !c.sprint.isOpen && mounted) await _sprintSetup();
+  }
+
+  Future<void> _strategy() async {
+    c.suspend('sheet');
+    try {
+      await showStrategy(context, widget.bookId, onUse: c.setMode);
+    } finally {
+      if (mounted) c.unsuspend('sheet');
+    }
   }
 
   Future<void> _alertness() async {
@@ -271,6 +281,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
       Column(
         children: [
           item(modeIcon(c.mode), '${l.readingMode}: ${modeName(context, c.mode)}', _mode),
+          item(Icons.route_outlined, l.strategy, _strategy),
           item(Icons.timer_outlined, l.startSprint, _sprintSetup),
           item(Icons.spa_outlined, l.takeBreak, _breakMenu),
           item(Icons.bolt_outlined, l.howAlert, _alertness),

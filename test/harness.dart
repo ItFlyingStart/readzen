@@ -23,6 +23,7 @@ class Harness {
   final tts = FakeTts();
   final recorder = FakeRecorder();
   final recognizer = FakeRecognizer();
+  final folders = FakeFolders();
 
   static Future<Harness> start(
     WidgetTester tester, {
@@ -65,6 +66,7 @@ class Harness {
         soundPlayerProvider.overrideWith((_) => FakePlayer.new),
         recorderProvider.overrideWith((_) => h.recorder),
         recognizerProvider.overrideWith((_) => h.recognizer),
+        folderAccessProvider.overrideWith((_) => h.folders),
       ],
     );
     h = Harness(tester, db, storage, container);

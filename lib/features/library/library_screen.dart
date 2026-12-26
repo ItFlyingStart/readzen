@@ -10,6 +10,10 @@ import '../../core/providers.dart';
 import '../../core/text/blocks.dart';
 import '../../core/theme/app_theme.dart';
 import 'book_cover.dart';
+import 'categories.dart';
+import 'category_manager.dart';
+import 'folder_import_screen.dart';
+import 'strategy_sheet.dart';
 
 String importErrorText(BuildContext context, ImportError e) => switch (e) {
   ImportError.unsupported => context.l.errUnsupported,
@@ -50,6 +54,37 @@ Future<void> showProblem(BuildContext context, String title, String body) => sho
   ),
 );
 
+/// Asks whether to import one book or a whole folder.
+Future<void> importMenu(BuildContext context, WidgetRef ref) async {
+  final l = context.l;
+  final folder = await showAppSheet<bool>(
+    context,
+    title: l.importTitle,
+    children: [
+      Builder(
+        builder: (context) => Column(
+          children: [
+            ListTile(
+              leading: const Icon(Icons.menu_book_outlined),
+              title: Text(l.importOne),
+              subtitle: Text(l.importOneHint),
+              onTap: () => Navigator.pop(context, false),
+            ),
+            ListTile(
+              leading: const Icon(Icons.folder_open_outlined),
+              title: Text(l.importFolder),
+              subtitle: Text(l.importFolderHint),
+              onTap: () => Navigator.pop(context, true),
+            ),
+          ],
+        ),
+      ),
+    ],
+  );
+  if (folder == null || !context.mounted) return;
+  await (folder ? importFolder(context, ref) : importBook(context, ref));
+}
+
 Future<void> importBook(BuildContext context, WidgetRef ref) async {
   final file = await FilePicker.pickFile();
   if (file == null || !context.mounted) return;
@@ -62,8 +97,16 @@ Future<void> importBook(BuildContext context, WidgetRef ref) async {
     if (!context.mounted) return;
     if (r.duplicate) return toast(context, context.l.alreadyInLibrary);
     final db = ref.read(dbProvider);
+    final category = suggestCategory(
+      title: r.title,
+      author: r.author,
+      subjects: r.subjects,
+      genreName: (g) => genreLabel(context, g),
+    );
+    if (category != null) await db.assignCategory(r.bookId, category);
     final book = await (db.select(db.books)..where((b) => b.id.equals(r.bookId))).getSingle();
     if (context.mounted) await editBook(context, ref, book);
+    if (context.mounted) await showStrategy(context, r.bookId);
   } catch (e) {
     if (!context.mounted) return;
     await showProblem(
@@ -105,8 +148,7 @@ class _BookFormState extends ConsumerState<_BookForm> {
     var category = _categoryId;
     final name = _category.text.trim();
     if (name.isNotEmpty) {
-      final found = await (db.select(db.categories)..where((c) => c.name.equals(name))).getSingleOrNull();
-      category = found?.id ?? await db.into(db.categories).insert(CategoriesCompanion.insert(name: name));
+      category = await db.categoryNamed(name);
     }
     final title = _title.text.trim();
     await (db.update(db.books)..where((b) => b.id.equals(widget.book.id))).write(
@@ -183,6 +225,14 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         },
       ),
       ListTile(
+        leading: const Icon(Icons.route_outlined),
+        title: Text(context.l.strategy),
+        onTap: () {
+          Navigator.of(context, rootNavigator: false).pop();
+          showStrategy(context, book.id);
+        },
+      ),
+      ListTile(
         leading: const Icon(Icons.delete_outline),
         title: Text(context.l.deleteBook),
         onTap: () async {
@@ -215,11 +265,16 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     ];
     final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.5);
     return Scaffold(
-      appBar: AppBar(title: Text(l.library)),
+      appBar: AppBar(
+        title: Text(l.library),
+        actions: [
+          IconButton(tooltip: l.categories, icon: const Icon(Icons.label_outline), onPressed: () => manageCategories(context)),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => importBook(context, ref),
+        onPressed: () => importMenu(context, ref),
         icon: const Icon(Icons.add),
-        label: Text(l.importBook),
+        label: Text(l.importTitle),
       ),
       body: books == null
           ? const Center(child: CircularProgressIndicator())

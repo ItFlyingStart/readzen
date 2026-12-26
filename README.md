@@ -9,6 +9,9 @@ permission. Books, notes, recordings and statistics stay on the phone.
 ## Features
 
 - Import EPUB 2, EPUB 3 and TXT files without DRM.
+- Import a whole folder with its subfolders. Books get a category from the subfolder, or
+  from the genre in the file. Categories can be renamed, merged and deleted later.
+- A suggested reading strategy for each book: reading mode, session length and days needed.
 - A focus lens that highlights one line, moved by tapping, dragging, the step
   buttons or automatically. It never changes the page layout.
 - Five reading palettes, text size up to 200%, spacing, margins, notes and bookmarks.
@@ -29,6 +32,10 @@ Compare the SHA-256 value shown during import with the publisher's.
 ## Limitations
 
 - No PDF, MOBI or AZW, no books with DRM, and no publisher styling.
+- Android does not let apps read the top level of the storage or the Download folder itself.
+  Put the books in a folder inside it, such as `Download/Books`.
+- TXT files hold no genre, so their category comes from the folder, or is "Other".
+- A strategy is an estimate from length, sentence difficulty (LIX), category and pace.
 - Words and pace are estimates from the lines moved through, not proof of reading.
 - Feedback is a reading accuracy and fluency estimate. It does not judge pronunciation.
 - ReadZen gives no medical advice and does not measure alertness.

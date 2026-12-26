@@ -7,6 +7,7 @@ import '../engines/sound_player.dart';
 import '../engines/tts/local_tts.dart';
 import '../features/goals/goal_rules.dart';
 import '../features/library/book_repository.dart';
+import '../features/library/folder_import.dart';
 import '../features/speak/recorder.dart';
 import 'database/database.dart';
 import 'settings/prefs.dart';
@@ -27,6 +28,8 @@ final recognizerProvider = Provider<SpeechRecognizer>((ref) => WhisperRecognizer
 final nowProvider = Provider<DateTime Function()>((_) => DateTime.now);
 
 final bookRepositoryProvider = Provider((ref) => BookRepository(ref.watch(dbProvider), ref.watch(storageProvider)));
+
+final folderAccessProvider = Provider<FolderAccess>((_) => AndroidFolderAccess());
 
 final booksProvider = StreamProvider<List<Book>>((ref) {
   final db = ref.watch(dbProvider);

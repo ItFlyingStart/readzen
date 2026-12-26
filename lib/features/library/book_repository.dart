@@ -14,9 +14,12 @@ import 'epub_parser.dart';
 import 'txt_parser.dart';
 
 class ImportResult {
-  const ImportResult(this.bookId, {required this.duplicate});
+  const ImportResult(this.bookId, {required this.duplicate, this.title = '', this.author = '', this.subjects = const []});
   final int bookId;
   final bool duplicate;
+  final String title;
+  final String author;
+  final List<String> subjects;
 }
 
 class BookRepository {
@@ -24,7 +27,7 @@ class BookRepository {
   final AppDatabase db;
   final AppStorage storage;
 
-  static const _maxFile = 150 * 1024 * 1024;
+  static const maxFile = 150 * 1024 * 1024;
 
   /// Imports a book from [source]. Either everything is stored or nothing is.
   Future<ImportResult> import(String fileName, Stream<List<int>> source) async {
@@ -33,7 +36,7 @@ class BookRepository {
     final builder = BytesBuilder(copy: false);
     await for (final c in source) {
       builder.add(c);
-      if (builder.length > _maxFile) throw const ImportException(ImportError.tooLarge);
+      if (builder.length > maxFile) throw const ImportException(ImportError.tooLarge);
     }
     final bytes = builder.takeBytes();
     final title = p.basenameWithoutExtension(fileName).replaceAll('_', ' ').trim();
@@ -83,7 +86,7 @@ class BookRepository {
         );
         return id;
       });
-      return ImportResult(id, duplicate: false);
+      return ImportResult(id, duplicate: false, title: book.title, author: book.author, subjects: book.subjects);
     } catch (_) {
       for (final d in [staged, target]) {
         if (await d.exists()) await d.delete(recursive: true);
@@ -105,7 +108,7 @@ class BookRepository {
     final audio = await (db.select(db.recordings)..where((r) => r.bookId.equals(book.id))).get();
     await db.transaction(() async {
       // Daily totals are kept; everything tied to the book goes.
-      await (db.delete(db.preferences)..where((x) => x.key.isIn(['reader:${book.id}', 'sprint:${book.id}']))).go();
+      await (db.delete(db.preferences)..where((x) => x.key.isIn(['reader:${book.id}', 'sprint:${book.id}', 'strategy:${book.id}']))).go();
       await (db.delete(db.books)..where((b) => b.id.equals(book.id))).go();
     });
     final dir = Directory(p.join(storage.books.path, book.folder));

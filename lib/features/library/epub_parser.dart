@@ -186,6 +186,10 @@ class _EpubReader {
       title: title.isEmpty ? fallbackTitle : title,
       author: _named(opf, 'creator').map((e) => e.innerText.trim()).where((s) => s.isNotEmpty).join(', '),
       language: meta('language').toLowerCase().split(RegExp('[-_]')).first,
+      subjects: [
+        for (final e in _named(opf, 'subject').take(30))
+          if (e.innerText.trim() case final s when s.isNotEmpty) s,
+      ],
       format: 'epub',
       chapters: chapters,
       images: images,

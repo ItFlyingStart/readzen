@@ -256,7 +256,10 @@ String modeName(BuildContext context, ReadingMode m) => switch (m) {
 
 /// Pops with minutes or words to read.
 class SprintPanel extends ConsumerWidget {
-  const SprintPanel({super.key});
+  const SprintPanel({super.key, this.suggested});
+
+  /// Minutes from the reading strategy in use.
+  final int? suggested;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
@@ -273,8 +276,9 @@ class SprintPanel extends ConsumerWidget {
           children: [
             for (final m in [3, 5, 10, 15, 20, 30])
               FilledButton.tonal(
+                style: m == suggested ? FilledButton.styleFrom(side: BorderSide(color: context.colors.primary, width: 2)) : null,
                 onPressed: () => Navigator.pop(context, (minutes: m as int?, words: null as int?)),
-                child: Text(l.minutesShort(m)),
+                child: Text(m == suggested ? l.suggestedMinutes(m) : l.minutesShort(m)),
               ),
           ],
         ),

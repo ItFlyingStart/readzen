@@ -66,9 +66,9 @@ class HomeScreen extends ConsumerWidget {
         Text(empty ? context.l.welcome : context.l.pickABook, style: context.type.titleLarge),
         Text(empty ? context.l.emptyLibraryHint : context.l.pickABookHint),
         FilledButton.icon(
-          onPressed: () => empty ? importBook(context, ref) : context.go('/library'),
+          onPressed: () => empty ? importMenu(context, ref) : context.go('/library'),
           icon: Icon(empty ? Icons.add : Icons.menu_book),
-          label: Text(empty ? context.l.importBook : context.l.library),
+          label: Text(empty ? context.l.importTitle : context.l.library),
         ),
       ],
     ),

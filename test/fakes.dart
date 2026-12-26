@@ -9,6 +9,7 @@ import 'package:readzen/engines/assessment/reading_assessment.dart';
 import 'package:readzen/engines/audio_focus.dart';
 import 'package:readzen/engines/sound_player.dart';
 import 'package:readzen/engines/tts/local_tts.dart';
+import 'package:readzen/features/library/folder_import.dart';
 import 'package:readzen/features/speak/recorder.dart';
 
 AppDatabase memoryDb() {
@@ -113,4 +114,21 @@ class FakeRecognizer implements SpeechRecognizer {
       Transcription(text, const SpeechActivity(Duration(seconds: 6), [(0.2, 3), (3.8, 6)], [0.8], false));
   @override
   void cancel() {}
+}
+
+class FakeFolders implements FolderAccess {
+  PickedFolder? folder;
+  final contents = <String, List<int>>{};
+
+  void add(String path, List<int> bytes) {
+    final parts = path.split('/');
+    contents[path] = bytes;
+    final file = FolderFile(uri: path, name: parts.last, size: bytes.length, folders: parts.sublist(0, parts.length - 1));
+    folder = PickedFolder(folder?.name ?? 'Download', [...?folder?.files, file]);
+  }
+
+  @override
+  Future<PickedFolder?> pick() async => folder;
+  @override
+  Future<void> copy(FolderFile file, String path) => File(path).writeAsBytes(contents[file.uri]!);
 }

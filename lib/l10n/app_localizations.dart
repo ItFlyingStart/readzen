@@ -479,12 +479,6 @@ abstract class AppLocalizations {
   /// **'Change rating'**
   String get editRating;
 
-  /// No description provided for @importBook.
-  ///
-  /// In en, this message translates to:
-  /// **'Import book'**
-  String get importBook;
-
   /// No description provided for @importing.
   ///
   /// In en, this message translates to:
@@ -1942,6 +1936,402 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open-source licences'**
   String get licences;
+
+  /// No description provided for @importTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get importTitle;
+
+  /// No description provided for @importOne.
+  ///
+  /// In en, this message translates to:
+  /// **'One book'**
+  String get importOne;
+
+  /// No description provided for @importOneHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an EPUB or TXT file.'**
+  String get importOneHint;
+
+  /// No description provided for @importFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole folder'**
+  String get importFolder;
+
+  /// No description provided for @importFolderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Finds all EPUB and TXT files, also in subfolders, and sorts them into categories.'**
+  String get importFolderHint;
+
+  /// No description provided for @folderFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder could not be read. Choose another folder.'**
+  String get folderFailed;
+
+  /// No description provided for @folderEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no EPUB or TXT files in this folder.'**
+  String get folderEmpty;
+
+  /// No description provided for @folderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear files that are not books.'**
+  String get folderHint;
+
+  /// No description provided for @filesFound.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 file found} other{{count} files found}}'**
+  String filesFound(int count);
+
+  /// No description provided for @importCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Import 1 book} other{Import {count} books}}'**
+  String importCount(int count);
+
+  /// No description provided for @importingOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Book {number} of {total}'**
+  String importingOf(int number, int total);
+
+  /// No description provided for @stoppingImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopping after this book…'**
+  String get stoppingImport;
+
+  /// No description provided for @importDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Import finished'**
+  String get importDone;
+
+  /// No description provided for @importedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No new books} =1{1 new book} other{{count} new books}}'**
+  String importedCount(int count);
+
+  /// No description provided for @duplicatesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 book was already in your library.} other{{count} books were already in your library.}}'**
+  String duplicatesCount(int count);
+
+  /// No description provided for @failedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 file could not be imported} other{{count} files could not be imported}}'**
+  String failedCount(int count);
+
+  /// No description provided for @reviewHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a book for its reading strategy, or the pencil to change its category.'**
+  String get reviewHint;
+
+  /// No description provided for @done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get done;
+
+  /// No description provided for @useAllStrategies.
+  ///
+  /// In en, this message translates to:
+  /// **'Use all strategies'**
+  String get useAllStrategies;
+
+  /// No description provided for @strategiesUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Strategies set. You can change the reading mode at any time.'**
+  String get strategiesUsed;
+
+  /// No description provided for @strategyInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Strategy in use'**
+  String get strategyInUse;
+
+  /// No description provided for @categories.
+  ///
+  /// In en, this message translates to:
+  /// **'Categories'**
+  String get categories;
+
+  /// No description provided for @noCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no categories yet. They appear when you import books.'**
+  String get noCategories;
+
+  /// No description provided for @booksCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 book} other{{count} books}}'**
+  String booksCount(int count);
+
+  /// No description provided for @renameCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename category'**
+  String get renameCategory;
+
+  /// No description provided for @renameCategoryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the name of another category to merge them.'**
+  String get renameCategoryHint;
+
+  /// No description provided for @deleteCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete category'**
+  String get deleteCategory;
+
+  /// No description provided for @deleteCategoryBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The books stay in your library without a category.'**
+  String get deleteCategoryBody;
+
+  /// No description provided for @categoryOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get categoryOther;
+
+  /// No description provided for @strategy.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading strategy'**
+  String get strategy;
+
+  /// No description provided for @strategyNone.
+  ///
+  /// In en, this message translates to:
+  /// **'This book is too short to plan, or you have almost finished it.'**
+  String get strategyNone;
+
+  /// No description provided for @strategySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{mode}, {sessions} × {minutes} min a day, about {days, plural, =1{1 day} other{{days} days}}'**
+  String strategySummary(String mode, int sessions, int minutes, int days);
+
+  /// No description provided for @strategySessions.
+  ///
+  /// In en, this message translates to:
+  /// **'{sessions, plural, =1{1 session} other{{sessions} sessions}} of {minutes} minutes a day'**
+  String strategySessions(int sessions, int minutes);
+
+  /// No description provided for @strategyWords.
+  ///
+  /// In en, this message translates to:
+  /// **'About {count} words a day'**
+  String strategyWords(int count);
+
+  /// No description provided for @strategyDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{days, plural, =1{Finished in about 1 day} other{Finished in about {days} days}}'**
+  String strategyDays(int days);
+
+  /// No description provided for @strategyWhyStudy.
+  ///
+  /// In en, this message translates to:
+  /// **'This looks like a book to learn from. Short sessions with recall questions help you remember it.'**
+  String get strategyWhyStudy;
+
+  /// No description provided for @strategyWhyDemanding.
+  ///
+  /// In en, this message translates to:
+  /// **'The sentences are demanding. Short sessions with recall questions help you keep hold of the text.'**
+  String get strategyWhyDemanding;
+
+  /// No description provided for @strategyWhyLong.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a long book. Short sprints make steady progress easier.'**
+  String get strategyWhyLong;
+
+  /// No description provided for @strategyWhyZen.
+  ///
+  /// In en, this message translates to:
+  /// **'This book suits calm reading without prompts.'**
+  String get strategyWhyZen;
+
+  /// No description provided for @difficultyEasy.
+  ///
+  /// In en, this message translates to:
+  /// **'Easy sentences'**
+  String get difficultyEasy;
+
+  /// No description provided for @difficultyAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Average sentences'**
+  String get difficultyAverage;
+
+  /// No description provided for @difficultyDemanding.
+  ///
+  /// In en, this message translates to:
+  /// **'Demanding sentences'**
+  String get difficultyDemanding;
+
+  /// No description provided for @strategyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'An estimate from the length, sentences and category of the book, and your own pace once known. Your daily goal does not change.'**
+  String get strategyNote;
+
+  /// No description provided for @useStrategy.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this strategy'**
+  String get useStrategy;
+
+  /// No description provided for @notNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Not now'**
+  String get notNow;
+
+  /// No description provided for @suggestedMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} min, suggested'**
+  String suggestedMinutes(int count);
+
+  /// No description provided for @genreScienceFiction.
+  ///
+  /// In en, this message translates to:
+  /// **'Science fiction'**
+  String get genreScienceFiction;
+
+  /// No description provided for @genreFantasy.
+  ///
+  /// In en, this message translates to:
+  /// **'Fantasy'**
+  String get genreFantasy;
+
+  /// No description provided for @genreMystery.
+  ///
+  /// In en, this message translates to:
+  /// **'Mystery and thrillers'**
+  String get genreMystery;
+
+  /// No description provided for @genreRomance.
+  ///
+  /// In en, this message translates to:
+  /// **'Romance'**
+  String get genreRomance;
+
+  /// No description provided for @genreChildren.
+  ///
+  /// In en, this message translates to:
+  /// **'Children and youth'**
+  String get genreChildren;
+
+  /// No description provided for @genrePoetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Poetry'**
+  String get genrePoetry;
+
+  /// No description provided for @genreFiction.
+  ///
+  /// In en, this message translates to:
+  /// **'Fiction'**
+  String get genreFiction;
+
+  /// No description provided for @genreBiography.
+  ///
+  /// In en, this message translates to:
+  /// **'Biography'**
+  String get genreBiography;
+
+  /// No description provided for @genreHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get genreHistory;
+
+  /// No description provided for @genrePhilosophy.
+  ///
+  /// In en, this message translates to:
+  /// **'Philosophy'**
+  String get genrePhilosophy;
+
+  /// No description provided for @genreReligion.
+  ///
+  /// In en, this message translates to:
+  /// **'Religion'**
+  String get genreReligion;
+
+  /// No description provided for @genreHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Health'**
+  String get genreHealth;
+
+  /// No description provided for @genreSelfHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Self-help'**
+  String get genreSelfHelp;
+
+  /// No description provided for @genreBusiness.
+  ///
+  /// In en, this message translates to:
+  /// **'Business'**
+  String get genreBusiness;
+
+  /// No description provided for @genreTechnology.
+  ///
+  /// In en, this message translates to:
+  /// **'Technology'**
+  String get genreTechnology;
+
+  /// No description provided for @genreScience.
+  ///
+  /// In en, this message translates to:
+  /// **'Science'**
+  String get genreScience;
+
+  /// No description provided for @genreCooking.
+  ///
+  /// In en, this message translates to:
+  /// **'Cooking'**
+  String get genreCooking;
+
+  /// No description provided for @genreTravel.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel'**
+  String get genreTravel;
+
+  /// No description provided for @genreLanguages.
+  ///
+  /// In en, this message translates to:
+  /// **'Language learning'**
+  String get genreLanguages;
+
+  /// No description provided for @genreArt.
+  ///
+  /// In en, this message translates to:
+  /// **'Art and music'**
+  String get genreArt;
 }
 
 class _AppLocalizationsDelegate

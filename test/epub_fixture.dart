@@ -8,7 +8,7 @@ const _container =
     '<rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>';
 
 /// Builds a small EPUB from chapter bodies. All text is written for this test.
-Uint8List buildEpub(List<String> bodies, {String title = 'The Quiet Path', String language = 'en', Map<String, String> extra = const {}}) {
+Uint8List buildEpub(List<String> bodies, {String title = 'The Quiet Path', String language = 'en', List<String> subjects = const [], Map<String, String> extra = const {}}) {
   final a = Archive();
   void add(String name, String content) => a.addFile(ArchiveFile.bytes(name, utf8.encode(content)));
   add('mimetype', 'application/epub+zip');
@@ -16,7 +16,8 @@ Uint8List buildEpub(List<String> bodies, {String title = 'The Quiet Path', Strin
   add(
     'OEBPS/content.opf',
     '<?xml version="1.0"?><package xmlns="http://www.idpf.org/2007/opf" xmlns:dc="http://purl.org/dc/elements/1.1/" version="3.0">'
-        '<metadata><dc:title>$title</dc:title><dc:creator>A. Writer</dc:creator><dc:language>$language</dc:language></metadata><manifest>'
+        '<metadata><dc:title>$title</dc:title><dc:creator>A. Writer</dc:creator><dc:language>$language</dc:language>'
+        '${[for (final s in subjects) '<dc:subject>$s</dc:subject>'].join()}</metadata><manifest>'
         '<item id="nav" href="nav.xhtml" properties="nav" media-type="application/xhtml+xml"/>'
         '${[for (var i = 0; i < bodies.length; i++) '<item id="c$i" href="text/c$i.xhtml" media-type="application/xhtml+xml"/>'].join()}'
         '</manifest><spine>${[for (var i = 0; i < bodies.length; i++) '<itemref idref="c$i"/>'].join()}</spine></package>',

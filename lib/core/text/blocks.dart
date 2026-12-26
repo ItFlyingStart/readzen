@@ -88,6 +88,7 @@ class ParsedBook {
     required this.title,
     this.author = '',
     this.language = '',
+    this.subjects = const [],
     required this.format,
     required this.chapters,
     this.images = const {},
@@ -98,6 +99,9 @@ class ParsedBook {
 
   /// Primary language subtag such as `en`, or empty when unknown.
   final String language;
+
+  /// Genres and topics stated in the file.
+  final List<String> subjects;
   final String format;
   final List<ParsedChapter> chapters;
   final Map<String, List<int>> images;

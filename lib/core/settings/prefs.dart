@@ -101,6 +101,9 @@ class Prefs {
     return own == null ? const ReaderSettings() : ReaderSettings.fromJson((own as Map).cast<String, dynamic>());
   }
 
+  /// Session length of the reading strategy the user chose for a book.
+  int? strategyMinutes(int bookId) => values['strategy:$bookId'] as int?;
+
   bool hasOwnReader(int bookId) => values['reader:$bookId'] != null;
 }
 

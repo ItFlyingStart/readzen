@@ -112,7 +112,6 @@
   "alertnessNote": "These are averages of your own ratings. They show what went together, not what caused it.",
   "yourRatings": "Your ratings",
   "editRating": "Change rating",
-  "importBook": "Import book",
   "importing": "Importing book…",
   "importFailed": "Import failed",
   "alreadyInLibrary": "This book is already in your library.",
@@ -565,5 +564,171 @@
   "deleteEverythingBody": "All books, notes, recordings, speech models, statistics and settings are removed. This cannot be undone.",
   "about": "About",
   "wellnessNote": "ReadZen is a reading aid. Breaks and alertness questions are not medical advice, and rest is the answer to real tiredness.",
-  "licences": "Open-source licences"
+  "licences": "Open-source licences",
+  "importTitle": "Import",
+  "importOne": "One book",
+  "importOneHint": "Choose an EPUB or TXT file.",
+  "importFolder": "Whole folder",
+  "importFolderHint": "Finds all EPUB and TXT files, also in subfolders, and sorts them into categories.",
+  "folderFailed": "This folder could not be read. Choose another folder.",
+  "folderEmpty": "There are no EPUB or TXT files in this folder.",
+  "folderHint": "Clear files that are not books.",
+  "filesFound": "{count, plural, =1{1 file found} other{{count} files found}}",
+  "@filesFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importCount": "{count, plural, =1{Import 1 book} other{Import {count} books}}",
+  "@importCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importingOf": "Book {number} of {total}",
+  "@importingOf": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "stoppingImport": "Stopping after this book…",
+  "importDone": "Import finished",
+  "importedCount": "{count, plural, =0{No new books} =1{1 new book} other{{count} new books}}",
+  "@importedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "duplicatesCount": "{count, plural, =1{1 book was already in your library.} other{{count} books were already in your library.}}",
+  "@duplicatesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "failedCount": "{count, plural, =1{1 file could not be imported} other{{count} files could not be imported}}",
+  "@failedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "reviewHint": "Tap a book for its reading strategy, or the pencil to change its category.",
+  "done": "Done",
+  "useAllStrategies": "Use all strategies",
+  "strategiesUsed": "Strategies set. You can change the reading mode at any time.",
+  "strategyInUse": "Strategy in use",
+  "categories": "Categories",
+  "noCategories": "There are no categories yet. They appear when you import books.",
+  "booksCount": "{count, plural, =1{1 book} other{{count} books}}",
+  "@booksCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "renameCategory": "Rename category",
+  "renameCategoryHint": "Use the name of another category to merge them.",
+  "deleteCategory": "Delete category",
+  "deleteCategoryBody": "The books stay in your library without a category.",
+  "categoryOther": "Other",
+  "strategy": "Reading strategy",
+  "strategyNone": "This book is too short to plan, or you have almost finished it.",
+  "strategySummary": "{mode}, {sessions} × {minutes} min a day, about {days, plural, =1{1 day} other{{days} days}}",
+  "@strategySummary": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      },
+      "sessions": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "strategySessions": "{sessions, plural, =1{1 session} other{{sessions} sessions}} of {minutes} minutes a day",
+  "@strategySessions": {
+    "placeholders": {
+      "sessions": {
+        "type": "int"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "strategyWords": "About {count} words a day",
+  "@strategyWords": {
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "strategyDays": "{days, plural, =1{Finished in about 1 day} other{Finished in about {days} days}}",
+  "@strategyDays": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "strategyWhyStudy": "This looks like a book to learn from. Short sessions with recall questions help you remember it.",
+  "strategyWhyDemanding": "The sentences are demanding. Short sessions with recall questions help you keep hold of the text.",
+  "strategyWhyLong": "This is a long book. Short sprints make steady progress easier.",
+  "strategyWhyZen": "This book suits calm reading without prompts.",
+  "difficultyEasy": "Easy sentences",
+  "difficultyAverage": "Average sentences",
+  "difficultyDemanding": "Demanding sentences",
+  "strategyNote": "An estimate from the length, sentences and category of the book, and your own pace once known. Your daily goal does not change.",
+  "useStrategy": "Use this strategy",
+  "notNow": "Not now",
+  "suggestedMinutes": "{count} min, suggested",
+  "@suggestedMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "genreScienceFiction": "Science fiction",
+  "genreFantasy": "Fantasy",
+  "genreMystery": "Mystery and thrillers",
+  "genreRomance": "Romance",
+  "genreChildren": "Children and youth",
+  "genrePoetry": "Poetry",
+  "genreFiction": "Fiction",
+  "genreBiography": "Biography",
+  "genreHistory": "History",
+  "genrePhilosophy": "Philosophy",
+  "genreReligion": "Religion",
+  "genreHealth": "Health",
+  "genreSelfHelp": "Self-help",
+  "genreBusiness": "Business",
+  "genreTechnology": "Technology",
+  "genreScience": "Science",
+  "genreCooking": "Cooking",
+  "genreTravel": "Travel",
+  "genreLanguages": "Language learning",
+  "genreArt": "Art and music"
 }

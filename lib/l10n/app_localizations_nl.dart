@@ -231,9 +231,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get editRating => 'Beoordeling wijzigen';
 
   @override
-  String get importBook => 'Boek importeren';
-
-  @override
   String get importing => 'Boek importeren…';
 
   @override
@@ -1061,4 +1058,297 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get licences => 'Opensourcelicenties';
+
+  @override
+  String get importTitle => 'Importeren';
+
+  @override
+  String get importOne => 'Eén boek';
+
+  @override
+  String get importOneHint => 'Kies een EPUB- of TXT-bestand.';
+
+  @override
+  String get importFolder => 'Hele map';
+
+  @override
+  String get importFolderHint =>
+      'Vindt alle EPUB- en TXT-bestanden, ook in submappen, en verdeelt ze over categorieën.';
+
+  @override
+  String get folderFailed =>
+      'Deze map kon niet worden gelezen. Kies een andere map.';
+
+  @override
+  String get folderEmpty => 'Er staan geen EPUB- of TXT-bestanden in deze map.';
+
+  @override
+  String get folderHint => 'Vink bestanden uit die geen boek zijn.';
+
+  @override
+  String filesFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bestanden gevonden',
+      one: '1 bestand gevonden',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count boeken importeren',
+      one: '1 boek importeren',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String importingOf(int number, int total) {
+    return 'Boek $number van $total';
+  }
+
+  @override
+  String get stoppingImport => 'Stopt na dit boek…';
+
+  @override
+  String get importDone => 'Importeren klaar';
+
+  @override
+  String importedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nieuwe boeken',
+      one: '1 nieuw boek',
+      zero: 'Geen nieuwe boeken',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String duplicatesCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count boeken stonden al in je bibliotheek.',
+      one: '1 boek stond al in je bibliotheek.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String failedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bestanden konden niet worden geïmporteerd',
+      one: '1 bestand kon niet worden geïmporteerd',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get reviewHint =>
+      'Tik op een boek voor de leesstrategie, of op het potlood om de categorie te wijzigen.';
+
+  @override
+  String get done => 'Klaar';
+
+  @override
+  String get useAllStrategies => 'Alle strategieën gebruiken';
+
+  @override
+  String get strategiesUsed =>
+      'Strategieën ingesteld. Je kunt de leesmodus altijd wijzigen.';
+
+  @override
+  String get strategyInUse => 'Strategie in gebruik';
+
+  @override
+  String get categories => 'Categorieën';
+
+  @override
+  String get noCategories =>
+      'Er zijn nog geen categorieën. Ze verschijnen als je boeken importeert.';
+
+  @override
+  String booksCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count boeken',
+      one: '1 boek',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get renameCategory => 'Categorie hernoemen';
+
+  @override
+  String get renameCategoryHint =>
+      'Gebruik de naam van een andere categorie om ze samen te voegen.';
+
+  @override
+  String get deleteCategory => 'Categorie verwijderen';
+
+  @override
+  String get deleteCategoryBody =>
+      'De boeken blijven zonder categorie in je bibliotheek.';
+
+  @override
+  String get categoryOther => 'Overig';
+
+  @override
+  String get strategy => 'Leesstrategie';
+
+  @override
+  String get strategyNone =>
+      'Dit boek is te kort om te plannen, of je hebt het bijna uit.';
+
+  @override
+  String strategySummary(String mode, int sessions, int minutes, int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days dagen',
+      one: '1 dag',
+    );
+    return '$mode, $sessions × $minutes min per dag, ongeveer $_temp0';
+  }
+
+  @override
+  String strategySessions(int sessions, int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      sessions,
+      locale: localeName,
+      other: '$sessions sessies',
+      one: '1 sessie',
+    );
+    return '$_temp0 van $minutes minuten per dag';
+  }
+
+  @override
+  String strategyWords(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Ongeveer $countString woorden per dag';
+  }
+
+  @override
+  String strategyDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Uit in ongeveer $days dagen',
+      one: 'Uit in ongeveer 1 dag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get strategyWhyStudy =>
+      'Dit lijkt een boek om van te leren. Korte sessies met terugblikvragen helpen je het te onthouden.';
+
+  @override
+  String get strategyWhyDemanding =>
+      'De zinnen zijn pittig. Korte sessies met terugblikvragen helpen je de tekst vast te houden.';
+
+  @override
+  String get strategyWhyLong =>
+      'Dit is een lang boek. Korte sprints maken gestage voortgang makkelijker.';
+
+  @override
+  String get strategyWhyZen => 'Dit boek past bij rustig lezen zonder vragen.';
+
+  @override
+  String get difficultyEasy => 'Makkelijke zinnen';
+
+  @override
+  String get difficultyAverage => 'Gemiddelde zinnen';
+
+  @override
+  String get difficultyDemanding => 'Pittige zinnen';
+
+  @override
+  String get strategyNote =>
+      'Een schatting op basis van lengte, zinnen en categorie van het boek, en je eigen tempo zodra dat bekend is. Je dagdoel verandert niet.';
+
+  @override
+  String get useStrategy => 'Deze strategie gebruiken';
+
+  @override
+  String get notNow => 'Niet nu';
+
+  @override
+  String suggestedMinutes(int count) {
+    return '$count min, aanbevolen';
+  }
+
+  @override
+  String get genreScienceFiction => 'Sciencefiction';
+
+  @override
+  String get genreFantasy => 'Fantasy';
+
+  @override
+  String get genreMystery => 'Mysterie en thrillers';
+
+  @override
+  String get genreRomance => 'Romantiek';
+
+  @override
+  String get genreChildren => 'Kinder- en jeugdboeken';
+
+  @override
+  String get genrePoetry => 'Poëzie';
+
+  @override
+  String get genreFiction => 'Fictie';
+
+  @override
+  String get genreBiography => 'Biografie';
+
+  @override
+  String get genreHistory => 'Geschiedenis';
+
+  @override
+  String get genrePhilosophy => 'Filosofie';
+
+  @override
+  String get genreReligion => 'Religie';
+
+  @override
+  String get genreHealth => 'Gezondheid';
+
+  @override
+  String get genreSelfHelp => 'Zelfhulp';
+
+  @override
+  String get genreBusiness => 'Business';
+
+  @override
+  String get genreTechnology => 'Technologie';
+
+  @override
+  String get genreScience => 'Wetenschap';
+
+  @override
+  String get genreCooking => 'Koken';
+
+  @override
+  String get genreTravel => 'Reizen';
+
+  @override
+  String get genreLanguages => 'Taalcursus';
+
+  @override
+  String get genreArt => 'Kunst en muziek';
 }
