@@ -84,6 +84,8 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
     if (!_ready) return;
     if (state == AppLifecycleState.resumed) {
       c.unsuspend('background');
+    } else if (state == AppLifecycleState.inactive) {
+      c.flush();
     } else if (state == AppLifecycleState.hidden || state == AppLifecycleState.paused) {
       narration.pause(); // speech is foreground only
       c.suspend('background');

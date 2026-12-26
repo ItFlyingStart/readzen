@@ -85,6 +85,18 @@ void main() {
     again.dispose();
   });
 
+  test('a move is saved within a second, without closing the book', () async {
+    final c = await open();
+    pass(c, 1);
+    for (var i = 0; i < 3; i++) {
+      c.move(1);
+    }
+    pass(c, 1);
+    await pumpEventQueue();
+    expect((await db.select(db.readingPositions).getSingle()).textOffset, c.offset);
+    c.dispose();
+  });
+
   test('rereading does not raise the daily count, jumping counts nothing', () async {
     final c = await open();
     read(c, 5);

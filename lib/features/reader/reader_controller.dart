@@ -319,7 +319,8 @@ class ReaderController extends ChangeNotifier {
       notifyListeners();
     }
     ticker.value++;
-    if (ticker.value % 10 == 0) unawaited(flush());
+    // Save soon after moving, because Android may end the app without warning.
+    if (_savedAt != (chapter?.index, offset) || ticker.value % 10 == 0) unawaited(flush());
   }
 
   void _finishSprint() {
@@ -422,9 +423,12 @@ class ReaderController extends ChangeNotifier {
 
   Future<void> _savePosition() => db.savePosition(book.id, chapter!.index, offset, progress, now());
 
+  (int?, int)? _savedAt;
+
   /// Saves the position and any time not yet stored.
   Future<void> flush() {
     if (chapter == null) return _writes;
+    _savedAt = (chapter!.index, offset);
     final seconds = _unsavedTime.inSeconds;
     _unsavedTime -= Duration(seconds: seconds);
     _sessionTime += Duration(seconds: seconds);

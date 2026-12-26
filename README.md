@@ -1,17 +1,57 @@
-# readzen
+# ReadZen
 
-Offline ebook reader with focus lens
+An offline ebook reader for Android with a focus lens, daily reading goals, calm
+breaks, reading aloud and reading practice. English and Dutch.
 
-## Getting Started
+ReadZen has no account, adverts or tracking, and release builds have no internet
+permission. Books, notes, recordings and statistics stay on the phone.
 
-This project is a starting point for a Flutter application.
+## Features
 
-A few resources to get you started if this is your first Flutter project:
+- Import EPUB 2, EPUB 3 and TXT files without DRM.
+- A focus lens that highlights one line, moved by tapping, dragging, the step
+  buttons or automatically. It never changes the page layout.
+- Five reading palettes, text size up to 200%, spacing, margins, notes and bookmarks.
+- Daily goals in estimated words or active minutes, with streaks and history.
+- Alert and Training modes: voluntary sprints, recall questions and alertness ratings.
+- Eye rest, movement and breathing breaks, and six still retreats with ambient sound.
+- Reading aloud with voices installed on the phone. Online voices are never used.
+- Practise aloud: record a paragraph and compare it with the text on the phone.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Speech model for reading feedback
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Recording works immediately. Feedback needs a speech model, which is not included.
+Import a Whisper model prepared for [sherpa-onnx](https://k2-fsa.github.io/sherpa/onnx/pretrained_models/whisper/index.html)
+in Settings, as a `.tar.bz2` or `.zip` file. Multilingual models (such as tiny, base
+or small) support English and Dutch. Names ending in `.en` support English only.
+Compare the SHA-256 value shown during import with the publisher's.
+
+## Limitations
+
+- No PDF, MOBI or AZW, no books with DRM, and no publisher styling.
+- Words and pace are estimates from the lines moved through, not proof of reading.
+- Feedback is a reading accuracy and fluency estimate. It does not judge pronunciation.
+- ReadZen gives no medical advice and does not measure alertness.
+- Reading aloud pauses when the app goes to the background.
+
+## Build
+
+Flutter 3.50 or later and the Android SDK are needed. The minimum is Android 7.0 (API 24).
+
+```sh
+flutter pub get
+flutter analyze
+flutter test
+flutter test integration_test -d <device>
+flutter build apk --release --split-per-abi
+```
+
+After changing database tables, run `dart run build_runner build`. The database
+version must then be raised, with a migration and a test for it.
+
+To sign releases, create `android/key.properties` with `storeFile`, `storePassword`,
+`keyAlias` and `keyPassword`. It is ignored by Git. Without it, release builds use the
+debug key and must not be distributed.
+
+See [the plan](plan/IMPLEMENTATION.md), [the assets](docs/ASSETS.md) and
+[the test report](docs/TESTING.md).
