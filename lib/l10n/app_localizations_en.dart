@@ -426,22 +426,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get focusLens => 'Focus lens';
 
   @override
-  String get focusLensHint => 'Highlights one line and dims the rest.';
-
-  @override
-  String get clearLines => 'Clear lines around the lens';
+  String get focusLensHint => 'A calm guide that keeps your place.';
 
   @override
   String get dimming => 'Dimming';
-
-  @override
-  String get lensSize => 'Lens size';
-
-  @override
-  String get autoSpeed => 'Automatic speed';
-
-  @override
-  String get lensTint => 'Coloured lens';
 
   @override
   String get enlargeLine => 'Show the line enlarged below';
@@ -470,7 +458,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get startAuto => 'Move the lens automatically';
 
   @override
-  String get stopAuto => 'Stop automatic lens';
+  String get stopAuto => 'Pause the automatic lens';
 
   @override
   String get readingMode => 'Reading mode';
@@ -1465,4 +1453,97 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get practiceTrend => 'Words recognized, last practices';
+
+  @override
+  String get sceneMotion => 'Moving scenes';
+
+  @override
+  String get sceneMotionHint =>
+      'Soft movement in water, mist and light. Off saves battery.';
+
+  @override
+  String get showLens => 'Show the lens';
+
+  @override
+  String get focusLine => 'Line';
+
+  @override
+  String get focusWindow => 'Window';
+
+  @override
+  String get focusRuler => 'Ruler';
+
+  @override
+  String get focusRulerHint => 'Guide only';
+
+  @override
+  String lineCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count lines',
+      one: '1 line',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get windowSize => 'Window size';
+
+  @override
+  String dimLimited(int percent) {
+    return 'Limited to $percent% with these colours, so all text stays readable.';
+  }
+
+  @override
+  String get readingPace => 'Reading pace';
+
+  @override
+  String get autoMove => 'Auto advance';
+
+  @override
+  String get autoMoveHint =>
+      'Moves the lens at your reading pace. Start and pause it below the page.';
+
+  @override
+  String get pauseOnTouch => 'Pause on touch';
+
+  @override
+  String get sentencePause => 'Short pause after sentences';
+
+  @override
+  String get askNextChapter => 'Ask to continue after a chapter';
+
+  @override
+  String get askNextChapterHint => 'Otherwise the lens just stops.';
+
+  @override
+  String get focusPerBook =>
+      'The lens settings are kept for this book. Colours follow the reader appearance.';
+
+  @override
+  String get resetLens => 'Reset the lens for this book';
+
+  @override
+  String get readingSession => 'Reading session';
+
+  @override
+  String sessionTime(String time) {
+    return '$time active';
+  }
+
+  @override
+  String get showControls => 'Show reading controls';
+
+  @override
+  String get hideControls => 'Hide reading controls';
+
+  @override
+  String get chapterDone => 'End of this chapter. Continue with the next?';
+
+  @override
+  String get stayHere => 'Stay here';
+
+  @override
+  String get readWithLens => 'Read with the lens';
 }

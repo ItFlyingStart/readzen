@@ -215,12 +215,8 @@
   "lineSpacing": "Line spacing",
   "margins": "Margins",
   "focusLens": "Focus lens",
-  "focusLensHint": "Highlights one line and dims the rest.",
-  "clearLines": "Clear lines around the lens",
+  "focusLensHint": "A calm guide that keeps your place.",
   "dimming": "Dimming",
-  "lensSize": "Lens size",
-  "autoSpeed": "Automatic speed",
-  "lensTint": "Coloured lens",
   "enlargeLine": "Show the line enlarged below",
   "haptics": "Gentle vibration per line",
   "onlyThisBook": "Only for this book",
@@ -239,7 +235,7 @@
     }
   },
   "startAuto": "Move the lens automatically",
-  "stopAuto": "Stop automatic lens",
+  "stopAuto": "Pause the automatic lens",
   "readingMode": "Reading mode",
   "alertMode": "Alert",
   "trainingMode": "Training",
@@ -779,5 +775,52 @@
         "type": "int"
       }
     }
-  }
+  },
+  "sceneMotion": "Moving scenes",
+  "sceneMotionHint": "Soft movement in water, mist and light. Off saves battery.",
+  "showLens": "Show the lens",
+  "focusLine": "Line",
+  "focusWindow": "Window",
+  "focusRuler": "Ruler",
+  "focusRulerHint": "Guide only",
+  "lineCount": "{count, plural, =1{1 line} other{{count} lines}}",
+  "@lineCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "windowSize": "Window size",
+  "dimLimited": "Limited to {percent}% with these colours, so all text stays readable.",
+  "@dimLimited": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "readingPace": "Reading pace",
+  "autoMove": "Auto advance",
+  "autoMoveHint": "Moves the lens at your reading pace. Start and pause it below the page.",
+  "pauseOnTouch": "Pause on touch",
+  "sentencePause": "Short pause after sentences",
+  "askNextChapter": "Ask to continue after a chapter",
+  "askNextChapterHint": "Otherwise the lens just stops.",
+  "focusPerBook": "The lens settings are kept for this book. Colours follow the reader appearance.",
+  "resetLens": "Reset the lens for this book",
+  "readingSession": "Reading session",
+  "sessionTime": "{time} active",
+  "@sessionTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "showControls": "Show reading controls",
+  "hideControls": "Hide reading controls",
+  "chapterDone": "End of this chapter. Continue with the next?",
+  "stayHere": "Stay here",
+  "readWithLens": "Read with the lens"
 }

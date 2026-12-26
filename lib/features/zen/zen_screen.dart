@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
 import 'break_screen.dart';
+import 'moving_scene.dart';
 import 'retreats.dart';
 
 class ZenScreen extends ConsumerWidget {
@@ -26,7 +27,7 @@ class ZenScreen extends ConsumerWidget {
           Text(l.zenSubtitle, style: context.type.bodyMedium?.copyWith(color: context.colors.onSurfaceVariant)),
           const SizedBox(height: 20),
           PhotoHero(
-            asset: featured.card,
+            scene: MovingScene(featured, card: true),
             label: '${l.featuredRetreat}. ${retreatName(context, featured.id)}. ${retreatHint(context, featured.id)}',
             onTap: () => context.push('/retreat/${featured.id}'),
             child: Row(
@@ -125,7 +126,7 @@ class _RetreatCard extends StatelessWidget {
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(Radii.card),
-              child: AspectRatio(aspectRatio: 4 / 3, child: RetreatImage(retreat.card)),
+              child: AspectRatio(aspectRatio: 4 / 3, child: MovingScene(retreat, card: true)),
             ),
             const SizedBox(height: 8),
             Text(retreatName(context, retreat.id), style: context.type.titleSmall),

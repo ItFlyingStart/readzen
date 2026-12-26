@@ -7,17 +7,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:readzen/core/theme/app_theme.dart';
+import 'package:readzen/features/reader/reader_view.dart';
 import 'package:readzen/features/zen/retreats.dart';
+import 'package:readzen/l10n/app_localizations.dart';
 
 import '../harness.dart';
 
 /// Set SCREENSHOTS to a folder to also save every screen as a picture.
 final _folder = Platform.environment['SCREENSHOTS'];
-
-double _contrast(Color a, Color b) {
-  final x = a.computeLuminance(), y = b.computeLuminance();
-  return (x > y ? x + 0.05 : y + 0.05) / (x > y ? y + 0.05 : x + 0.05);
-}
 
 void main() {
   setUpAll(() async {
@@ -34,15 +31,18 @@ void main() {
       final c = appTheme(b).colorScheme;
       for (final back in [c.surface, c.surfaceContainer, c.surfaceContainerHighest]) {
         for (final front in [c.onSurface, c.onSurfaceVariant, c.primary, c.secondary]) {
-          expect(_contrast(front, back), greaterThan(4.5), reason: '$b $front on $back');
+          expect(contrast(front, back), greaterThan(4.5), reason: '$b $front on $back');
         }
       }
-      expect(_contrast(c.onPrimary, c.primary), greaterThan(4.5));
-      expect(_contrast(c.onPrimaryContainer, c.primaryContainer), greaterThan(4.5));
+      expect(contrast(c.onPrimary, c.primary), greaterThan(4.5));
+      expect(contrast(c.onPrimaryContainer, c.primaryContainer), greaterThan(4.5));
     }
     for (final p in ReaderPalette.all.values) {
-      expect(_contrast(p.text, p.background), greaterThan(7));
-      expect(_contrast(p.text, p.highlight), greaterThan(4.5));
+      expect(contrast(p.text, p.background), greaterThan(7));
+      expect(contrast(p.text, p.highlight), greaterThan(4.5));
+      expect(contrast(p.link, p.highlight), greaterThan(3));
+      expect(p.dimLimit, greaterThanOrEqualTo(0.25)); // the default is always allowed
+      expect(contrast(p.dimmed(p.text, p.dimLimit), p.background), greaterThanOrEqualTo(4.5));
     }
   });
 
@@ -120,6 +120,15 @@ void main() {
       await look('home_new');
       await h.go('/book/1');
       await look('reader');
+      final l = AppLocalizations.of(tester.element(find.byType(ReaderView)));
+      await h.tap(find.byTooltip(l.showControls));
+      await h.tap(find.text(l.readingSession));
+      await look('reader_controls');
+      await h.tap(find.text(l.focus));
+      await h.tap(find.text(l.autoMove));
+      await tester.ensureVisible(find.text(l.focusLens).last);
+      await look('focus_sheet');
+      await h.back();
       await h.back();
       await look('home');
       for (final s in ['library', 'zen', 'progress']) {

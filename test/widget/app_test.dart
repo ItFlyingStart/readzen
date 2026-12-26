@@ -20,6 +20,7 @@ void main() {
   testWidgets('the lens moves without moving the text, and the place is kept', (tester) async {
     final h = await Harness.start(tester);
     await h.go('/book/1');
+    await h.controls();
     expect(find.text('Line 1 of 46'), findsNothing); // total depends on the test font
     final list = find.descendant(of: find.byType(ReaderView), matching: find.byType(ListView));
     double scrolled() => tester.widget<ListView>(list).controller!.offset;
@@ -49,6 +50,7 @@ void main() {
     final handle = tester.ensureSemantics();
     final h = await Harness.start(tester);
     await h.go('/book/1');
+    await h.controls();
     expect(find.bySemanticsLabel(RegExp('^The morning sun')), findsWidgets);
     expect(find.byTooltip('Previous line'), findsOneWidget);
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
@@ -60,6 +62,7 @@ void main() {
   testWidgets('narration plays, follows and stops', (tester) async {
     final h = await Harness.start(tester);
     await h.go('/book/1');
+    await h.controls();
     await h.tap(find.text('Listen'));
     expect(find.textContaining('Offline voice'), findsOneWidget);
     expect(h.tts.spoken, ['One']);
@@ -75,6 +78,7 @@ void main() {
     final h = await Harness.start(tester);
     h.tts.voices = const [];
     await h.go('/book/1');
+    await h.controls();
     await h.tap(find.text('Listen'));
     expect(find.textContaining('No offline voice'), findsOneWidget);
     await h.end();

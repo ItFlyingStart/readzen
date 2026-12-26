@@ -44,7 +44,10 @@ class ReadingTracker {
   }
 
   /// Lens mode: a line counts when the lens leaves it for the next one.
-  void lensAt(TextSpanRange line, {required bool sequential}) {
+  ///
+  /// [slack] is how many words of time may be saved up; a lens of several lines
+  /// needs more, because its lines are left all at once.
+  void lensAt(TextSpanRange line, {required bool sequential, int slack = 40}) {
     final previous = _line;
     _visible = null;
     if (previous == line) return;
@@ -54,8 +57,7 @@ class ReadingTracker {
       _last = activeTime();
       return;
     }
-    // Allow a few lines of slack so short, uneven steps still count.
-    _credit(previous, 40);
+    _credit(previous, slack);
   }
 
   /// Free scrolling: text counts when it leaves through the top of the screen.

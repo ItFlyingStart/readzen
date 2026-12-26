@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../core/database/database.dart' hide Sprint;
+import '../../core/settings/focus_settings.dart';
 import '../../core/settings/prefs.dart';
 import '../../core/text/blocks.dart';
 import '../../core/text/segmentation.dart';
@@ -16,7 +18,7 @@ import 'chapter_layout.dart';
 
 enum ReadingMode { zen, alert, training }
 
-enum ReaderNotice { sprintDone, breakDue, checkpoint }
+enum ReaderNotice { sprintDone, breakDue, checkpoint, chapterEnd }
 
 /// What is highlighted, in canonical chapter offsets. Changing this only
 /// repaints; it never lays out text.
@@ -44,14 +46,9 @@ class OpenChapter {
 
 /// Runs one open book: position, lens, active time, goals, sprint and prompts.
 class ReaderController extends ChangeNotifier {
-  ReaderController({
-    required this.db,
-    required this.prefs,
-    required this.putPref,
-    DateTime Function()? now,
-    ActiveReadingClock? clock,
-  }) : now = now ?? DateTime.now,
-       clock = clock ?? ActiveReadingClock.system() {
+  ReaderController({required this.db, required this.prefs, required this.putPref, DateTime Function()? now, ActiveReadingClock? clock})
+    : now = now ?? DateTime.now,
+      clock = clock ?? ActiveReadingClock.system() {
     tracker = ReadingTracker(activeTime: () => this.clock.elapsed, onRead: _onRead);
   }
 
@@ -79,7 +76,13 @@ class ReaderController extends ChangeNotifier {
 
   /// Ticks once per second for timers, so the page itself is not rebuilt.
   final ticker = ValueNotifier(0);
+
+  /// The lens is moving by itself.
   bool autoAdvance = false;
+
+  /// A finger is on the page, so nothing may move under it.
+  bool holding = false;
+  bool _continueAuto = false;
   bool saveFailed = false;
   bool lensOn = true;
   int sessionWords = 0;
@@ -101,12 +104,14 @@ class ReaderController extends ChangeNotifier {
   Future<void> _writes = Future.value();
   bool _disposed = false;
 
+  FocusSettings get focus => prefs().focus(book.id);
+
   Future<bool> load(int bookId) async {
     final found = await (db.select(db.books)..where((b) => b.id.equals(bookId))).getSingleOrNull();
     if (found == null) return false;
     book = found;
     mode = ReadingMode.values.asNameMap()[book.mode] ?? ReadingMode.zen;
-    lensOn = prefs().reader(bookId).lens;
+    lensOn = focus.on;
     final c = db.chapters;
     final rows =
         await (db.selectOnly(c)
@@ -134,6 +139,7 @@ class ReaderController extends ChangeNotifier {
     reminder
       ..enabled = p.breakReminders
       ..interval = Duration(minutes: p.breakMinutes);
+    if (chapter != null && focus.on != lensOn) _setLens(focus.on);
   }
 
   Future<void> _open(int index, int at) async {
@@ -141,6 +147,7 @@ class ReaderController extends ChangeNotifier {
     final row = await (db.select(db.chapters)..where((c) => c.bookId.equals(book.id) & c.ordinal.equals(i))).getSingle();
     if (_disposed) return;
     layout = null;
+    _notices.remove(ReaderNotice.chapterEnd);
     chapter = OpenChapter(row);
     offset = at.clamp(0, chapter!.text.length);
     tracker.openChapter(chapter!.starts);
@@ -189,7 +196,7 @@ class ReaderController extends ChangeNotifier {
 
   int get lensLine => layout?.lineAtOffset(offset) ?? -1;
 
-  void setLens(bool on) {
+  void _setLens(bool on) {
     lensOn = on;
     if (!on) stopAuto();
     final line = lensLine;
@@ -199,7 +206,12 @@ class ReaderController extends ChangeNotifier {
   }
 
   /// Line numbers changed, for example after rotating.
-  void layoutChanged() => notifyListeners();
+  void layoutChanged() {
+    notifyListeners();
+    if (!_continueAuto) return;
+    _continueAuto = false;
+    startAuto();
+  }
 
   /// Called by the view after laying the chapter out for a new size.
   void attach(ChapterLayout l) {
@@ -223,9 +235,20 @@ class ReaderController extends ChangeNotifier {
     final from = lensLine;
     offset = l.lines[line].start;
     if (lensOn) {
-      tracker.lensAt(l.lines[line].range, sequential: !jump && line == from + 1);
+      final count = focus.count;
+      if (!jump && line > from && line <= from + count) {
+        // Moving on within the lens, or to just below it, passes every line.
+        final end = math.min(from + count, l.lines.length) - 1;
+        final slack = math.max(40, wordsInRange(chapter!.starts, l.lines[from].start, l.lines[end].end));
+        for (var i = from + 1; i <= line; i++) {
+          tracker.lensAt(l.lines[i].range, sequential: true, slack: slack);
+        }
+      } else {
+        tracker.lensAt(l.lines[line].range, sequential: false);
+      }
       marks.value = ReaderMarks(lens: offset, sentence: marks.value.sentence, word: marks.value.word);
     }
+    _notices.remove(ReaderNotice.chapterEnd);
     reveal?.call(line);
     if (autoAdvance) _scheduleAuto();
     notifyListeners();
@@ -238,8 +261,10 @@ class ReaderController extends ChangeNotifier {
     offset = range.start;
   }
 
-  void toggleAuto() {
-    if (autoAdvance) return stopAuto();
+  void toggleAuto() => autoAdvance ? stopAuto() : startAuto();
+
+  void startAuto() {
+    if (autoAdvance || !lensOn || lensLine < 0 || clock.isPaused) return;
     autoAdvance = true;
     touch();
     _scheduleAuto();
@@ -258,14 +283,28 @@ class ReaderController extends ChangeNotifier {
     final line = lensLine;
     if (line < 0) return stopAuto();
     final r = layout!.lines[line].range;
-    final words = wordsInRange(chapter!.starts, r.start, r.end);
-    final wpm = prefs().reader(book.id).wpm;
-    _auto = Timer(Duration(milliseconds: (words * 60000 / wpm).round().clamp(400, 60000)), () {
-      // Do not keep running for a reader who has put the phone down.
-      if (clock.elapsed - _lastTouch > const Duration(minutes: 10)) return stopAuto();
-      clock.activity();
-      if (!move(1)) stopAuto();
-    });
+    final ended = chapter!.sentences.any((s) => s.end > r.start && s.end <= r.end);
+    _auto = Timer(dwell(wordsInRange(chapter!.starts, r.start, r.end), focus, sentenceEnd: ended), _advance);
+  }
+
+  void _advance() {
+    if (holding) {
+      _auto = Timer(const Duration(milliseconds: 400), _advance);
+      return;
+    }
+    // Do not keep running for a reader who has put the phone down.
+    if (clock.elapsed - _lastTouch > const Duration(minutes: 10)) return stopAuto();
+    clock.activity();
+    if (move(1)) return;
+    stopAuto();
+    if (hasNext && focus.askNextChapter) _notices.add(ReaderNotice.chapterEnd);
+    notifyListeners();
+  }
+
+  /// Opens the next chapter and keeps the lens moving there.
+  Future<void> continueAuto() async {
+    await nextChapter();
+    layout == null ? _continueAuto = true : startAuto();
   }
 
   /// Any interaction with the page.
@@ -276,17 +315,21 @@ class ReaderController extends ChangeNotifier {
 
   // --- Speech -------------------------------------------------------------
 
+  /// Follows speech by word when the voice reports words, otherwise by sentence.
   void onSpeech(TextSpanRange? sentence, TextSpanRange? word) {
     if (_disposed) return;
-    if (sentence != null && sentence != marks.value.sentence) {
-      stopAuto();
-      final l = layout;
-      final line = l?.lineAtOffset(sentence.start) ?? -1;
-      if (prefs().followSpeech && line >= 0) {
-        offset = sentence.start;
+    final l = layout;
+    if (sentence != null) {
+      final started = sentence != marks.value.sentence;
+      if (started) stopAuto();
+      final at = word?.start ?? sentence.start;
+      final line = l?.lineAtOffset(at) ?? -1;
+      if (prefs().followSpeech && line >= 0 && (started || line != lensLine)) {
+        offset = at;
         // Listening is not reading: moving with speech earns no words.
         tracker.lensAt(l!.lines[line].range, sequential: false);
         reveal?.call(line);
+        notifyListeners();
       }
     }
     marks.value = ReaderMarks(lens: lensOn ? offset : null, sentence: sentence, word: word);

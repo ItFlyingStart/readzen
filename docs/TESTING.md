@@ -1,15 +1,18 @@
-# Test report, version 1.2.1
+# Test report, version 1.3.0
 
 Date: 26 December 2026. Device: Android 16 emulator (x86_64, 1280×2856). No physical phone was available.
 
 ## Passed
 
 - `flutter analyze`: no issues.
-- `flutter test`: 109 tests for parsing, layout, reading statistics, goals, streaks, sprints,
+- `flutter test`: 126 tests for parsing, layout, reading statistics, goals, streaks, sprints,
   narration, folder import, categories, strategies, speech model import, recordings, database and screens. Every screen fits in
   English and Dutch, at 200% text and in landscape. Colour contrast, button sizes and button
   names are checked in the dark and light theme. To save a picture of every screen, set
   `SCREENSHOTS` to an existing folder and run `test/widget/looks_test.dart`.
+  The lens is tested for its place, taps, dragging, timed movement, pausing, chapter ends,
+  speech and settings of older versions. The moving scenes are rendered to check that they
+  move, repeat without a jump and never flash. Set `SCENES` to a folder to save frames.
 - `integration_test`: import, read, restart and resume with a real database. Offline
   speech with word positions, looping sound, free space and microphone recording.
 - By hand on the emulator: import with the Android file picker, focus lens, forced stop and
@@ -23,6 +26,7 @@ Date: 26 December 2026. Device: Android 16 emulator (x86_64, 1280×2856). No phy
 
 - Speech recognition with a real model. Import and scoring are tested with small stand-in
   files and a fake recognizer. Accuracy, speed, memory and battery use are unknown.
+- Smoothness and battery use of the moving scenes on a phone.
 - A physical phone: speed on slow devices, sound quality, vibration, calls and headsets.
 - Android 7 to 15, and a manual pass with TalkBack.
 - A Dutch voice. The emulator had none, so only the missing-voice message applies there.

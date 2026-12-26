@@ -6,11 +6,18 @@ import '../../core/theme/app_theme.dart';
 
 /// The bundled retreats. Sources and licences are in docs/ASSETS.md.
 class Retreat {
-  const Retreat(this.id, this.sound);
+  const Retreat(this.id, this.sound, this.air, this._cardTop);
 
   /// Stored with finished breaks, so it must not change.
   final String id;
   final RetreatSound sound;
+
+  /// What the blue part of the mask moves.
+  final SceneAir air;
+
+  /// Where the card was cut from the scene, in pixels of its 1920.
+  final int _cardTop;
+  Rect get cardFrame => Rect.fromLTWH(0, _cardTop / 1920, 1, 810 / 1920);
 
   /// Portrait scene for the full screen.
   String get image => 'assets/retreats/$id.webp';
@@ -18,17 +25,23 @@ class Retreat {
   /// Landscape crop for cards.
   String get card => 'assets/retreats/${id}_card.webp';
 
+  /// Which parts of the scene move, made by tool/scene_masks.py.
+  String get mask => 'assets/retreats/${id}_mask.webp';
+
   static const all = [
-    Retreat('garden', RetreatSound.stream),
-    Retreat('beach', RetreatSound.waves),
-    Retreat('lake', RetreatSound.wind),
-    Retreat('waterfall', RetreatSound.stream),
-    Retreat('forest', RetreatSound.wind),
-    Retreat('observatory', RetreatSound.wind),
+    Retreat('garden', RetreatSound.stream, SceneAir.mist, 330),
+    Retreat('beach', RetreatSound.waves, SceneAir.mist, 230),
+    Retreat('lake', RetreatSound.wind, SceneAir.mist, 300),
+    Retreat('waterfall', RetreatSound.stream, SceneAir.mist, 160),
+    Retreat('forest', RetreatSound.wind, SceneAir.light, 230),
+    Retreat('observatory', RetreatSound.wind, SceneAir.stars, 430),
   ];
   static final featured = of('lake')!;
   static Retreat? of(String id) => all.where((r) => r.id == id).firstOrNull;
 }
+
+/// The order is known to shaders/scene.frag.
+enum SceneAir { mist, light, stars }
 
 enum RetreatSound {
   stream,
@@ -111,8 +124,8 @@ class Scrim extends StatelessWidget {
 /// A photo with a title and short text over its darkened lower edge. It grows
 /// with the text, so large type is never cut off.
 class PhotoHero extends StatelessWidget {
-  const PhotoHero({super.key, required this.asset, required this.child, this.onTap, this.label});
-  final String asset;
+  const PhotoHero({super.key, required this.scene, required this.child, this.onTap, this.label});
+  final Widget scene;
   final Widget child;
   final VoidCallback? onTap;
   final String? label;
@@ -132,7 +145,7 @@ class PhotoHero extends StatelessWidget {
           child: Stack(
             alignment: Alignment.bottomLeft,
             children: [
-              Positioned.fill(child: RetreatImage(asset)),
+              Positioned.fill(child: scene),
               // The shade grows with the text, so its first line is covered too.
               DecoratedBox(
                 decoration: BoxDecoration(

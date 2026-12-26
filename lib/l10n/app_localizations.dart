@@ -836,38 +836,14 @@ abstract class AppLocalizations {
   /// No description provided for @focusLensHint.
   ///
   /// In en, this message translates to:
-  /// **'Highlights one line and dims the rest.'**
+  /// **'A calm guide that keeps your place.'**
   String get focusLensHint;
-
-  /// No description provided for @clearLines.
-  ///
-  /// In en, this message translates to:
-  /// **'Clear lines around the lens'**
-  String get clearLines;
 
   /// No description provided for @dimming.
   ///
   /// In en, this message translates to:
   /// **'Dimming'**
   String get dimming;
-
-  /// No description provided for @lensSize.
-  ///
-  /// In en, this message translates to:
-  /// **'Lens size'**
-  String get lensSize;
-
-  /// No description provided for @autoSpeed.
-  ///
-  /// In en, this message translates to:
-  /// **'Automatic speed'**
-  String get autoSpeed;
-
-  /// No description provided for @lensTint.
-  ///
-  /// In en, this message translates to:
-  /// **'Coloured lens'**
-  String get lensTint;
 
   /// No description provided for @enlargeLine.
   ///
@@ -920,7 +896,7 @@ abstract class AppLocalizations {
   /// No description provided for @stopAuto.
   ///
   /// In en, this message translates to:
-  /// **'Stop automatic lens'**
+  /// **'Pause the automatic lens'**
   String get stopAuto;
 
   /// No description provided for @readingMode.
@@ -2566,6 +2542,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Words recognized, last practices'**
   String get practiceTrend;
+
+  /// No description provided for @sceneMotion.
+  ///
+  /// In en, this message translates to:
+  /// **'Moving scenes'**
+  String get sceneMotion;
+
+  /// No description provided for @sceneMotionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Soft movement in water, mist and light. Off saves battery.'**
+  String get sceneMotionHint;
+
+  /// No description provided for @showLens.
+  ///
+  /// In en, this message translates to:
+  /// **'Show the lens'**
+  String get showLens;
+
+  /// No description provided for @focusLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Line'**
+  String get focusLine;
+
+  /// No description provided for @focusWindow.
+  ///
+  /// In en, this message translates to:
+  /// **'Window'**
+  String get focusWindow;
+
+  /// No description provided for @focusRuler.
+  ///
+  /// In en, this message translates to:
+  /// **'Ruler'**
+  String get focusRuler;
+
+  /// No description provided for @focusRulerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Guide only'**
+  String get focusRulerHint;
+
+  /// No description provided for @lineCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 line} other{{count} lines}}'**
+  String lineCount(int count);
+
+  /// No description provided for @windowSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Window size'**
+  String get windowSize;
+
+  /// No description provided for @dimLimited.
+  ///
+  /// In en, this message translates to:
+  /// **'Limited to {percent}% with these colours, so all text stays readable.'**
+  String dimLimited(int percent);
+
+  /// No description provided for @readingPace.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading pace'**
+  String get readingPace;
+
+  /// No description provided for @autoMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto advance'**
+  String get autoMove;
+
+  /// No description provided for @autoMoveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Moves the lens at your reading pace. Start and pause it below the page.'**
+  String get autoMoveHint;
+
+  /// No description provided for @pauseOnTouch.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause on touch'**
+  String get pauseOnTouch;
+
+  /// No description provided for @sentencePause.
+  ///
+  /// In en, this message translates to:
+  /// **'Short pause after sentences'**
+  String get sentencePause;
+
+  /// No description provided for @askNextChapter.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask to continue after a chapter'**
+  String get askNextChapter;
+
+  /// No description provided for @askNextChapterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Otherwise the lens just stops.'**
+  String get askNextChapterHint;
+
+  /// No description provided for @focusPerBook.
+  ///
+  /// In en, this message translates to:
+  /// **'The lens settings are kept for this book. Colours follow the reader appearance.'**
+  String get focusPerBook;
+
+  /// No description provided for @resetLens.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset the lens for this book'**
+  String get resetLens;
+
+  /// No description provided for @readingSession.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading session'**
+  String get readingSession;
+
+  /// No description provided for @sessionTime.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} active'**
+  String sessionTime(String time);
+
+  /// No description provided for @showControls.
+  ///
+  /// In en, this message translates to:
+  /// **'Show reading controls'**
+  String get showControls;
+
+  /// No description provided for @hideControls.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide reading controls'**
+  String get hideControls;
+
+  /// No description provided for @chapterDone.
+  ///
+  /// In en, this message translates to:
+  /// **'End of this chapter. Continue with the next?'**
+  String get chapterDone;
+
+  /// No description provided for @stayHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay here'**
+  String get stayHere;
+
+  /// No description provided for @readWithLens.
+  ///
+  /// In en, this message translates to:
+  /// **'Read with the lens'**
+  String get readWithLens;
 }
 
 class _AppLocalizationsDelegate

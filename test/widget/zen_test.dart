@@ -54,17 +54,6 @@ void main() {
     await h.end();
   });
 
-  testWidgets('the focus button switches the lens', (tester) async {
-    final h = await Harness.start(tester);
-    await h.go('/book/1');
-    expect(find.byTooltip('Next line'), findsOneWidget);
-    await h.tap(find.text('Focus'));
-    expect(find.byTooltip('Next line'), findsNothing);
-    await h.tap(find.text('Focus'));
-    expect(find.byTooltip('Next line'), findsOneWidget);
-    await h.end();
-  });
-
   testWidgets('the library can be a list and sorted', (tester) async {
     final h = await Harness.start(tester);
     h.open('/library');

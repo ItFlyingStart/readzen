@@ -9,11 +9,46 @@ import '../narration/narration_bar.dart';
 import '../progress/progress_screen.dart';
 import 'reader_controller.dart';
 
-/// Typography, colours and focus lens.
-class ReaderSettingsPanel extends ConsumerWidget {
-  const ReaderSettingsPanel({super.key, required this.bookId, required this.onLens});
+/// Page colours. Applies to all books, unless this book has its own appearance.
+class PaletteChoice extends ConsumerWidget {
+  const PaletteChoice({super.key, required this.bookId});
   final int bookId;
-  final void Function(bool on) onLens;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    final prefs = ref.watch(prefsProvider);
+    final selected = prefs.reader(bookId).palette;
+    return Wrap(
+      spacing: 8,
+      children: [
+        for (final (key, name) in [
+          ('midnight', l.themeMidnight),
+          ('paper', l.themePaper),
+          ('bright', l.themeBright),
+          ('warm', l.themeWarm),
+          ('contrast', l.themeContrast),
+        ])
+          ChoiceChip(
+            avatar: CircleAvatar(
+              backgroundColor: ReaderPalette.of(key).background,
+              child: Text('A', style: TextStyle(color: ReaderPalette.of(key).text, fontSize: 12)),
+            ),
+            label: Text(name),
+            selected: selected == key,
+            onSelected: (_) => ref.read(prefsProvider.notifier).put(prefs.hasOwnReader(bookId) ? 'reader:$bookId' : 'reader', {
+              ...prefs.readerJson(bookId),
+              'palette': key,
+            }),
+          ),
+      ],
+    );
+  }
+}
+
+/// Typography and colours.
+class ReaderSettingsPanel extends ConsumerWidget {
+  const ReaderSettingsPanel({super.key, required this.bookId});
+  final int bookId;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = context.l;
@@ -21,14 +56,7 @@ class ReaderSettingsPanel extends ConsumerWidget {
     final notifier = ref.read(prefsProvider.notifier);
     final s = prefs.reader(bookId);
     final own = prefs.hasOwnReader(bookId);
-    void set(String key, Object value) => notifier.put(own ? 'reader:$bookId' : 'reader', s.change(key, value).toJson());
-    final names = {
-      'midnight': l.themeMidnight,
-      'paper': l.themePaper,
-      'bright': l.themeBright,
-      'warm': l.themeWarm,
-      'contrast': l.themeContrast,
-    };
+    void set(String key, Object value) => notifier.put(own ? 'reader:$bookId' : 'reader', {...prefs.readerJson(bookId), key: value});
     Widget toggle(String label, bool value, ValueChanged<bool> on, [String? hint]) => SwitchListTile(
       contentPadding: EdgeInsets.zero,
       title: Text(label),
@@ -39,21 +67,7 @@ class ReaderSettingsPanel extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Wrap(
-          spacing: 8,
-          children: [
-            for (final e in names.entries)
-              ChoiceChip(
-                avatar: CircleAvatar(
-                  backgroundColor: ReaderPalette.of(e.key).background,
-                  child: Text('A', style: TextStyle(color: ReaderPalette.of(e.key).text, fontSize: 12)),
-                ),
-                label: Text(e.value),
-                selected: s.palette == e.key,
-                onSelected: (_) => set('palette', e.key),
-              ),
-          ],
-        ),
+        PaletteChoice(bookId: bookId),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,
@@ -64,45 +78,34 @@ class ReaderSettingsPanel extends ConsumerWidget {
         ),
         const SizedBox(height: 8),
         LabeledSlider(
-          label: l.fontSize, value: s.fontSize, min: 12, max: 40, divisions: 28, //
-          format: (v) => '${v.round()}', onChanged: (v) => set('fontSize', v),
+          label: l.fontSize,
+          value: s.fontSize,
+          min: 12,
+          max: 40,
+          divisions: 28, //
+          format: (v) => '${v.round()}',
+          onChanged: (v) => set('fontSize', v),
         ),
         LabeledSlider(
-          label: l.lineSpacing, value: s.lineHeight, min: 1.2, max: 2.4, divisions: 12, //
-          format: (v) => v.toStringAsFixed(1), onChanged: (v) => set('lineHeight', v),
+          label: l.lineSpacing,
+          value: s.lineHeight,
+          min: 1.2,
+          max: 2.4,
+          divisions: 12, //
+          format: (v) => v.toStringAsFixed(1),
+          onChanged: (v) => set('lineHeight', v),
         ),
         LabeledSlider(
-          label: l.margins, value: s.margin, min: 12, max: 60, divisions: 12, //
-          format: (v) => '${v.round()}', onChanged: (v) => set('margin', v),
+          label: l.margins,
+          value: s.margin,
+          min: 12,
+          max: 60,
+          divisions: 12, //
+          format: (v) => '${v.round()}',
+          onChanged: (v) => set('margin', v),
         ),
         const Divider(),
-        toggle(l.focusLens, s.lens, (v) {
-          set('lens', v);
-          onLens(v);
-        }, l.focusLensHint),
-        if (s.lens) ...[
-          LabeledSlider(
-            label: l.clearLines, value: s.radius.toDouble(), min: 0, max: 3, divisions: 3, //
-            format: (v) => '${v.round()}', onChanged: (v) => set('radius', v.round()),
-          ),
-          LabeledSlider(
-            label: l.dimming, value: s.dimming, min: 0, max: 0.8, divisions: 8, //
-            format: (v) => '${(v * 100).round()}%', onChanged: (v) => set('dimming', v),
-          ),
-          LabeledSlider(
-            label: l.lensSize, value: s.lensPadding, min: 0, max: 8, divisions: 8, //
-            format: (v) => '${v.round()}', onChanged: (v) => set('lensPadding', v),
-          ),
-          LabeledSlider(
-            label: l.autoSpeed, value: s.wpm.toDouble(), min: 60, max: 500, divisions: 44, //
-            format: (v) => l.wpm(v.round()), onChanged: (v) => set('wpm', v.round()),
-          ),
-          toggle(l.lensTint, s.tint, (v) => set('tint', v)),
-          toggle(l.enlargeLine, s.enlarge, (v) => set('enlarge', v)),
-          toggle(l.haptics, s.haptics, (v) => set('haptics', v)),
-        ],
-        const Divider(),
-        toggle(l.onlyThisBook, own, (v) => notifier.put('reader:$bookId', v ? s.toJson() : null), l.onlyThisBookHint),
+        toggle(l.onlyThisBook, own, (v) => notifier.put('reader:$bookId', v ? {...prefs.readerJson(bookId)} : null), l.onlyThisBookHint),
       ],
     );
   }
@@ -339,7 +342,12 @@ class _CheckpointPanelState extends State<CheckpointPanel> {
     spacing: 12,
     children: [
       Text(context.l.checkpointPrompt),
-      TextField(controller: _note, minLines: 2, maxLines: 5, decoration: InputDecoration(labelText: context.l.noteOptional)),
+      TextField(
+        controller: _note,
+        minLines: 2,
+        maxLines: 5,
+        decoration: InputDecoration(labelText: context.l.noteOptional),
+      ),
       Wrap(
         spacing: 8,
         children: [

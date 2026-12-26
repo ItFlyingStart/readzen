@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:readzen/core/database/database.dart' hide Sprint;
 import 'package:readzen/core/settings/prefs.dart';
 import 'package:readzen/core/storage.dart';
+import 'package:readzen/core/text/segmentation.dart';
 import 'package:readzen/features/alert/sprint.dart';
 import 'package:readzen/features/goals/active_reading_clock.dart';
 import 'package:readzen/features/library/book_repository.dart';
@@ -189,6 +190,19 @@ void main() {
     expect(c.notice, ReaderNotice.checkpoint);
     c.closeNotice(ReaderNotice.checkpoint);
     expect(c.notice, isNull);
+    c.dispose();
+  });
+
+  test('moving on by a whole window counts all its lines, further jumps do not', () async {
+    final c = await open();
+    final lines = c.layout!.lines;
+    pass(c, 12);
+    c.select(3);
+    expect(c.sessionWords, wordsInRange(c.chapter!.starts, 0, lines[3].start));
+    final words = c.sessionWords;
+    pass(c, 12);
+    c.select(12);
+    expect(c.sessionWords, words);
     c.dispose();
   });
 

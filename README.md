@@ -12,14 +12,15 @@ permission. Books, notes, recordings and statistics stay on the phone.
 - Import a whole folder with its subfolders. Books get a category from the subfolder, or
   from the genre in the file. Categories can be renamed, merged and deleted later.
 - A suggested reading strategy for each book: reading mode, session length and days needed.
-- A focus lens that highlights one line, moved by tapping, dragging, the step
-  buttons or automatically. It never changes the page layout.
+- A focus lens as a soft window of 1 to 7 lines, a single line or a ruler. It moves by
+  tapping, dragging, the step buttons, reading aloud or at a set pace. Its settings are
+  kept for each book, and it never changes the page layout.
 - Five reading palettes, text size up to 200%, spacing, margins, notes and bookmarks.
 - A library as covers or a list, sorted by last read, title, author or progress.
 - Daily goals in estimated words or active minutes, with streaks and history.
 - Alert and Training modes: voluntary sprints, recall questions and alertness ratings.
 - Eye rest, movement and breathing breaks, and six full-screen nature retreats with
-  optional ambient sound.
+  softly moving water, mist, light or stars and optional ambient sound.
 - Reading aloud with voices installed on the phone. Online voices are never used.
 - Practise aloud: record a paragraph and compare it with the text on the phone.
 

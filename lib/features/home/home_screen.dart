@@ -70,7 +70,7 @@ class HomeScreen extends ConsumerWidget {
   }
 
   Widget _start(BuildContext context, WidgetRef ref, bool empty) => PhotoHero(
-    asset: Retreat.featured.card,
+    scene: RetreatImage(Retreat.featured.card),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 8,

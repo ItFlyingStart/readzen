@@ -95,11 +95,10 @@ class BookRepository {
     }
   }
 
-  static Future<(String, ParsedBook, List<int>)> _parseInBackground(Uint8List bytes, String ext, String title) =>
-      Isolate.run(() {
-        final book = ext == '.epub' ? parseEpub(bytes, fallbackTitle: title) : parseTxt(bytes, fallbackTitle: title);
-        return (sha256.convert(bytes).toString(), book, [for (final c in book.chapters) countWords(c.text)]);
-      });
+  static Future<(String, ParsedBook, List<int>)> _parseInBackground(Uint8List bytes, String ext, String title) => Isolate.run(() {
+    final book = ext == '.epub' ? parseEpub(bytes, fallbackTitle: title) : parseTxt(bytes, fallbackTitle: title);
+    return (sha256.convert(bytes).toString(), book, [for (final c in book.chapters) countWords(c.text)]);
+  });
 
   File coverFile(Book b) => File(p.join(storage.books.path, b.folder, 'cover'));
   String imagePath(Book b, String name) => p.join(storage.books.path, b.folder, 'images', name);
@@ -108,7 +107,9 @@ class BookRepository {
     final audio = await (db.select(db.recordings)..where((r) => r.bookId.equals(book.id))).get();
     await db.transaction(() async {
       // Daily totals are kept; everything tied to the book goes.
-      await (db.delete(db.preferences)..where((x) => x.key.isIn(['reader:${book.id}', 'sprint:${book.id}', 'strategy:${book.id}']))).go();
+      await (db.delete(
+        db.preferences,
+      )..where((x) => x.key.isIn(['reader:${book.id}', 'focus:${book.id}', 'sprint:${book.id}', 'strategy:${book.id}']))).go();
       await (db.delete(db.books)..where((b) => b.id.equals(book.id))).go();
     });
     final dir = Directory(p.join(storage.books.path, book.folder));

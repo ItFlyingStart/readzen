@@ -46,14 +46,30 @@ class ReaderPalette {
   final Color link;
   Brightness get brightness => ThemeData.estimateBrightnessForColor(background);
 
+  /// The strongest dimming that keeps text and links readable on this page.
+  double get dimLimit {
+    for (var i = 80; i > 0; i--) {
+      if (contrast(dimmed(text, i / 100), background) >= 4.5 && contrast(dimmed(link, i / 100), background) >= 3) return i / 100;
+    }
+    return 0;
+  }
+
+  Color dimmed(Color color, double by) => Color.lerp(color, background, by)!;
+
   static const all = {
-    'midnight': ReaderPalette(Tokens.background, Tokens.text, Tokens.selected, Tokens.primary, Tokens.primary),
-    'paper': ReaderPalette(Color(0xFFF4F0E5), Color(0xFF26362F), Tokens.lightSelected, Tokens.lightPrimary, Tokens.lightPrimary),
+    'midnight': ReaderPalette(Tokens.background, Tokens.text, Color(0xFF23433F), Tokens.primary, Tokens.primary),
+    'paper': ReaderPalette(Tokens.lightBackground, Tokens.lightText, Color(0xFFE2D3AF), Tokens.lightPrimary, Tokens.lightPrimary),
     'bright': ReaderPalette(Colors.white, Color(0xFF101418), Color(0xFFFFE9B8), Color(0xFF8A5A00), Color(0xFF0B5FA5)),
     'warm': ReaderPalette(Color(0xFF2A2017), Color(0xFFF7E6CC), Color(0xFF5A4224), Tokens.accent, Tokens.accent),
     'contrast': ReaderPalette(Colors.black, Colors.white, Color(0xFF004A40), Color(0xFFFFE54A), Color(0xFFFFE54A)),
   };
   static ReaderPalette of(String name) => all[name] ?? all['midnight']!;
+}
+
+/// Contrast ratio as defined by WCAG, from 1 to 21.
+double contrast(Color a, Color b) {
+  final x = a.computeLuminance() + 0.05, y = b.computeLuminance() + 0.05;
+  return x > y ? x / y : y / x;
 }
 
 ThemeData appTheme(Brightness brightness) {
@@ -109,7 +125,9 @@ ThemeData appTheme(Brightness brightness) {
   final pill = ButtonStyle(
     minimumSize: const WidgetStatePropertyAll(tap),
     padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 20, vertical: 10)),
-    textStyle: WidgetStatePropertyAll(TextStyle(fontFamily: Fonts.ui, fontSize: button.fontSize, height: button.height, fontWeight: button.fontWeight)),
+    textStyle: WidgetStatePropertyAll(
+      TextStyle(fontFamily: Fonts.ui, fontSize: button.fontSize, height: button.height, fontWeight: button.fontWeight),
+    ),
   );
   // Keeps a floating label inside the filled box.
   final field = UnderlineInputBorder(borderRadius: BorderRadius.circular(Radii.control), borderSide: BorderSide.none);
@@ -159,11 +177,7 @@ ThemeData appTheme(Brightness brightness) {
       enabledBorder: field,
       focusedBorder: field.copyWith(borderSide: BorderSide(color: primary, width: 2)),
     ),
-    listTileTheme: ListTileThemeData(
-      iconColor: quiet,
-      titleTextStyle: type.bodyLarge,
-      subtitleTextStyle: type.bodySmall,
-    ),
+    listTileTheme: ListTileThemeData(iconColor: quiet, titleTextStyle: type.bodyLarge, subtitleTextStyle: type.bodySmall),
     dividerTheme: DividerThemeData(color: line, space: 24),
     progressIndicatorTheme: ProgressIndicatorThemeData(color: primary, linearTrackColor: line, circularTrackColor: Colors.transparent),
     bottomSheetTheme: BottomSheetThemeData(
@@ -174,7 +188,9 @@ ThemeData appTheme(Brightness brightness) {
     dialogTheme: DialogThemeData(backgroundColor: surface, titleTextStyle: type.titleLarge, contentTextStyle: type.bodyMedium),
     snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating),
     filledButtonTheme: FilledButtonThemeData(style: pill),
-    outlinedButtonTheme: OutlinedButtonThemeData(style: pill.copyWith(side: WidgetStatePropertyAll(BorderSide(color: line, width: 1.5)))),
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: pill.copyWith(side: WidgetStatePropertyAll(BorderSide(color: line, width: 1.5))),
+    ),
     textButtonTheme: TextButtonThemeData(style: pill),
   );
 }
@@ -187,26 +203,25 @@ extension L10n on BuildContext {
 }
 
 /// Scrollable bottom sheet that stays usable with very large text.
-Future<T?> showAppSheet<T>(BuildContext context, {required String title, required List<Widget> children}) =>
-    showModalBottomSheet<T>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (context) => SafeArea(
-        child: SingleChildScrollView(
-          padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Semantics(header: true, child: Text(title, style: context.type.titleLarge)),
-              const SizedBox(height: 12),
-              ...children,
-            ],
-          ),
-        ),
+Future<T?> showAppSheet<T>(BuildContext context, {required String title, required List<Widget> children}) => showModalBottomSheet<T>(
+  context: context,
+  isScrollControlled: true,
+  useSafeArea: true,
+  builder: (context) => SafeArea(
+    child: SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Semantics(header: true, child: Text(title, style: context.type.titleLarge)),
+          const SizedBox(height: 12),
+          ...children,
+        ],
       ),
-    );
+    ),
+  ),
+);
 
 /// A headline, already large, that grows less than other text so that single
 /// words are not split over two lines.
@@ -246,7 +261,10 @@ AppBar mainAppBar(BuildContext context, String title, {List<Widget>? actions}) =
   toolbarHeight: 68,
   titleSpacing: 20,
   // Shrinks rather than losing letters when large text meets several buttons.
-  title: FittedBox(fit: BoxFit.scaleDown, child: Text(title, style: context.type.headlineMedium)),
+  title: FittedBox(
+    fit: BoxFit.scaleDown,
+    child: Text(title, style: context.type.headlineMedium),
+  ),
   actions: actions == null ? null : [...actions, const SizedBox(width: 8)],
 );
 

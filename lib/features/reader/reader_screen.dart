@@ -8,10 +8,12 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/database/database.dart';
 import '../../core/providers.dart';
+import '../../core/settings/focus_settings.dart';
 import '../../core/settings/prefs.dart';
 import '../../core/text/blocks.dart';
 import '../../core/theme/app_theme.dart';
 import '../alert/sprint.dart';
+import '../focus_lens/focus_sheet.dart';
 import '../home/home_screen.dart' show goalText;
 import '../library/strategy_sheet.dart';
 import '../narration/narration_bar.dart';
@@ -41,7 +43,8 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
   late final NarrationController narration;
   bool _ready = false;
   bool _missing = false;
-  bool _controls = true;
+  bool _controls = false;
+  bool _details = false;
   bool _wasSpeaking = false;
   bool _warned = false;
 
@@ -174,10 +177,14 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
     if (b != null && mounted) _speak(b);
   }
 
-  void _toggleLens(ReaderSettings s) {
-    final key = ref.read(prefsProvider).hasOwnReader(widget.bookId) ? 'reader:${widget.bookId}' : 'reader';
-    ref.read(prefsProvider.notifier).put(key, s.change('lens', !s.lens).toJson());
-    c.setLens(!s.lens);
+  Future<void> _focusSheet() async {
+    final before = ref.read(prefsProvider).focus(widget.bookId);
+    setState(() => _controls = false); // show the page with the new lens
+    await _sheet<void>(context.l.focusLens, FocusPanel(bookId: widget.bookId));
+    if (!mounted) return;
+    final now = ref.read(prefsProvider).focus(widget.bookId);
+    // Switching it on is asking for it. Later on it waits for the play button.
+    if (now.auto && !before.auto && !narration.active) c.startAuto();
   }
 
   Future<void> _takeBreak(String path) async {
@@ -285,7 +292,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
 
   void _step(int delta) {
     c.touch();
-    if (c.move(delta) && ref.read(prefsProvider).reader(widget.bookId).haptics) HapticFeedback.selectionClick();
+    if (c.move(delta) && ref.read(prefsProvider).focus(widget.bookId).haptics) HapticFeedback.selectionClick();
   }
 
   void _contents() => _sheet<void>(context.l.contents, ContentsPanel(controller: c));
@@ -328,6 +335,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
     }
     ref.listen(prefsProvider, (_, _) => c.applyPrefs());
     final settings = ref.watch(prefsProvider).reader(widget.bookId);
+    final focus = ref.watch(prefsProvider).focus(widget.bookId);
     final palette = ReaderPalette.of(settings.palette);
     final base = appTheme(palette.brightness);
     final theme = base.copyWith(
@@ -344,36 +352,46 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
           });
         }
         // Hidden controls would be unreachable with a screen reader.
-        final show = _controls || MediaQuery.accessibleNavigationOf(context);
+        final always = MediaQuery.accessibleNavigationOf(context);
+        final show = _controls || always;
         return Theme(
           data: theme,
           child: Scaffold(
-            appBar: !show
-                ? null
-                : AppBar(
-                    title: Text(c.book.title, style: theme.textTheme.titleMedium?.copyWith(color: palette.text)),
-                    actions: [
-                      IconButton(
-                        tooltip: l.appearance,
-                        icon: const Icon(Icons.text_format),
-                        onPressed: () => _sheet<void>(l.appearance, ReaderSettingsPanel(bookId: widget.bookId, onLens: c.setLens)),
-                      ),
-                      IconButton(tooltip: l.moreOptions, icon: const Icon(Icons.more_vert), onPressed: _more),
-                    ],
-                  ),
+            appBar: AppBar(
+              title: Text(c.book.title, style: theme.textTheme.titleMedium?.copyWith(color: palette.text)),
+              actions: [
+                IconButton(
+                  tooltip: l.appearance,
+                  icon: const Icon(Icons.text_format),
+                  onPressed: () => _sheet<void>(l.appearance, ReaderSettingsPanel(bookId: widget.bookId)),
+                ),
+                IconButton(tooltip: l.moreOptions, icon: const Icon(Icons.more_vert), onPressed: _more),
+              ],
+            ),
             body: SafeArea(
               child: Column(
                 children: [
                   Expanded(
-                    child: ReaderView(
-                      controller: c,
-                      settings: settings,
-                      imagePath: (n) => ref.read(bookRepositoryProvider).imagePath(c.book, n),
-                      onToggleControls: () => setState(() => _controls = !_controls),
-                      onBlockMenu: _blockMenu,
+                    child: Stack(
+                      children: [
+                        Positioned.fill(
+                          child: ReaderView(
+                            controller: c,
+                            settings: settings,
+                            focus: focus,
+                            controlsShown: _controls,
+                            imagePath: (n) => ref.read(bookRepositoryProvider).imagePath(c.book, n),
+                            onToggleControls: () => setState(() => _controls = !_controls),
+                            onBlockMenu: _blockMenu,
+                          ),
+                        ),
+                        // Lies over the page, so showing it does not move the text.
+                        if (show && !always) Positioned(left: 8, right: 8, bottom: 8, child: _panel(theme, focus, always)),
+                      ],
                     ),
                   ),
-                  if (show || c.notice != null || narration.active) _bottom(theme, settings, show),
+                  if (always) _panel(theme, focus, always),
+                  _bottom(theme, settings, focus),
                 ],
               ),
             ),
@@ -383,70 +401,178 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
     );
   }
 
-  Widget _bottom(ThemeData theme, ReaderSettings settings, bool show) => Theme(
+  /// Large text may need scrolling, but must leave room for the page.
+  Widget _limited(Widget child) => ConstrainedBox(
+    constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.45),
+    child: SingleChildScrollView(child: child),
+  );
+
+  /// Reading controls, shown after a tap.
+  Widget _panel(ThemeData theme, FocusSettings focus, bool always) => Theme(
     data: theme,
     child: Builder(
-      builder: (context) => ConstrainedBox(
-        // Large text may need scrolling, but must leave room for the page.
-        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.45),
-        child: Material(
+      builder: (context) {
+        final open = _details || always;
+        return Material(
           color: context.colors.surfaceContainer,
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
-            child: Column(
+          elevation: 3,
+          borderRadius: BorderRadius.circular(Radii.card),
+          clipBehavior: Clip.antiAlias,
+          child: _limited(
+            Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 6,
               children: [
-                if (c.notice case final n?) _notice(context, n),
-                if (narration.active) NarrationBar(controller: narration, language: _language, onPlay: _listen),
-                if (show) ...[
-                  if (c.sprint.isOpen) _sprint(context),
-                  if (settings.lens && !narration.active) _lens(context, settings),
-                  _status(context),
-                  _toolbar(context, settings),
-                ],
+                if (!always)
+                  Semantics(
+                    button: true,
+                    expanded: open,
+                    child: InkWell(
+                      onTap: () => setState(() => _details = !_details),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                        child: Row(
+                          children: [
+                            Expanded(child: Text(context.l.readingSession, style: context.type.titleSmall)),
+                            Icon(open ? Icons.expand_more : Icons.expand_less, size: 24),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 6,
+                    children: [
+                      // First, so it stays in sight when the rest must scroll.
+                      _toolbar(context, focus),
+                      if (open) ...[
+                        _session(context),
+                        if (c.sprint.isOpen) _sprint(context),
+                        if (focus.on && !narration.active) _steps(context),
+                      ],
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
-        ),
+        );
+      },
+    ),
+  );
+
+  /// Always there: the place in the book, and whatever is running.
+  Widget _bottom(ThemeData theme, ReaderSettings settings, FocusSettings focus) => Theme(
+    data: theme,
+    child: Builder(
+      builder: (context) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (c.notice != null || narration.active || (focus.on && focus.enlarge))
+            _limited(
+              ColoredBox(
+                color: context.colors.surfaceContainer,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 6,
+                    children: [
+                      if (c.notice case final n?) _notice(context, n),
+                      if (focus.on && focus.enlarge)
+                        ExcludeSemantics(
+                          child: Text(
+                            _lineText(),
+                            style: TextStyle(fontSize: settings.fontSize * 1.4, fontFamily: settings.serif ? Fonts.book : Fonts.ui),
+                          ),
+                        ),
+                      if (narration.active) NarrationBar(controller: narration, language: _language, onPlay: _listen),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          _place(context, focus),
+        ],
       ),
     ),
   );
 
-  Widget _status(BuildContext context) => ListenableBuilder(
-    listenable: c.ticker,
-    builder: (context, _) => Column(
+  Widget _place(BuildContext context, FocusSettings focus) => Padding(
+    padding: const EdgeInsets.fromLTRB(20, 0, 8, 4),
+    child: Row(
       children: [
-        Row(
-          children: [
-            Icon(modeIcon(c.mode), size: 18, semanticLabel: modeName(context, c.mode)),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                [
-                  c.chapters[c.chapter!.index].title ?? context.l.chapterOf(c.chapter!.index + 1, c.chapters.length),
-                  context.l.percentRead((c.progress * 100).round()),
-                  if (c.mode == ReadingMode.training && c.clock.elapsed.inSeconds >= 60)
-                    context.l.wpm((c.sessionWords * 60 / c.clock.elapsed.inSeconds).round()),
-                ].join(' · '),
-                style: context.type.bodySmall,
-              ),
+        Expanded(
+          child: ListenableBuilder(
+            listenable: Listenable.merge([c.ticker, c.marks]),
+            builder: (context, _) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 6,
+              children: [
+                Text(
+                  '${c.chapters[c.chapter!.index].title ?? context.l.chapterOf(c.chapter!.index + 1, c.chapters.length)}'
+                  ' · ${context.l.percentRead((c.progress * 100).round())}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.type.labelSmall,
+                ),
+                ExcludeSemantics(
+                  child: LinearProgressIndicator(value: c.progress, minHeight: 3, borderRadius: BorderRadius.circular(2)),
+                ),
+              ],
             ),
-            IconButton(tooltip: context.l.contents, icon: const Icon(Icons.toc), onPressed: _contents),
-          ],
+          ),
         ),
-        ExcludeSemantics(
-          child: LinearProgressIndicator(value: c.progress, minHeight: 4, borderRadius: BorderRadius.circular(2)),
-        ),
+        const SizedBox(width: 8),
+        if (focus.on && (focus.auto || c.autoAdvance) && !narration.active)
+          IconButton(
+            tooltip: c.autoAdvance ? context.l.stopAuto : context.l.startAuto,
+            onPressed: c.toggleAuto,
+            icon: Icon(c.autoAdvance ? Icons.pause_circle_outline : Icons.play_circle_outline),
+          ),
+        if (!MediaQuery.accessibleNavigationOf(context))
+          IconButton(
+            tooltip: _controls ? context.l.hideControls : context.l.showControls,
+            onPressed: () => setState(() => _controls = !_controls),
+            icon: Icon(_controls ? Icons.expand_more : Icons.expand_less),
+          ),
       ],
     ),
   );
 
-  Widget _toolbar(BuildContext context, ReaderSettings settings) {
+  Widget _session(BuildContext context) => ListenableBuilder(
+    listenable: c.ticker,
+    builder: (context, _) {
+      final elapsed = c.clock.elapsed;
+      return Row(
+        children: [
+          const SizedBox(width: 8),
+          Icon(modeIcon(c.mode), size: 18, semanticLabel: modeName(context, c.mode)),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              [
+                context.l.sessionTime(formatDuration(elapsed)),
+                // Too early to say anything about pace in the first minute.
+                if (elapsed.inSeconds >= 60) context.l.wpm((c.sessionWords * 60 / elapsed.inSeconds).round()),
+              ].join(' · '),
+              style: context.type.bodySmall,
+            ),
+          ),
+          IconButton(tooltip: context.l.contents, icon: const Icon(Icons.toc), onPressed: _contents),
+        ],
+      );
+    },
+  );
+
+  Widget _toolbar(BuildContext context, FocusSettings focus) {
     final l = context.l;
     return Row(
       children: [
-        _Tool(Icons.center_focus_strong_outlined, l.focus, () => _toggleLens(settings), selected: settings.lens),
+        _Tool(Icons.center_focus_strong_outlined, l.focus, _focusSheet, selected: focus.on),
         _Tool(Icons.headphones, l.listen, () => narration.active ? narration.stop() : _listen(), selected: narration.active),
         _Tool(Icons.record_voice_over_outlined, l.speak, _speakHere),
         _Tool(Icons.bookmark_add_outlined, l.bookmark, () => _bookmark(c.offset)),
@@ -454,44 +580,26 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
     );
   }
 
-  Widget _lens(BuildContext context, ReaderSettings settings) {
-    final l = context.l;
+  String _lineText() {
     final line = c.lensLine;
     final layout = c.layout;
-    final text = line < 0 || layout == null ? '' : layout.text.substring(layout.lines[line].start, layout.lines[line].end).trim();
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    return line < 0 || layout == null ? '' : layout.text.substring(layout.lines[line].start, layout.lines[line].end).trim();
+  }
+
+  Widget _steps(BuildContext context) {
+    final l = context.l;
+    return Row(
       children: [
-        if (settings.enlarge)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 4),
-            child: Text(
-              text,
-              style: TextStyle(fontSize: settings.fontSize * 1.4, fontFamily: settings.serif ? Fonts.book : Fonts.ui),
-            ),
+        IconButton.filledTonal(tooltip: l.previousLine, onPressed: () => _step(-1), icon: const Icon(Icons.keyboard_arrow_up)),
+        Expanded(
+          child: Semantics(
+            liveRegion: true,
+            label: _lineText(),
+            excludeSemantics: true,
+            child: Text(l.lineOf(c.lensLine + 1, c.layout?.lines.length ?? 0), textAlign: TextAlign.center, style: context.type.bodyMedium),
           ),
-        Row(
-          children: [
-            IconButton.filledTonal(tooltip: l.previousLine, onPressed: () => _step(-1), icon: const Icon(Icons.keyboard_arrow_up)),
-            Expanded(
-              child: Semantics(
-                liveRegion: true,
-                label: text,
-                excludeSemantics: true,
-                child: Text(l.lineOf(line + 1, layout?.lines.length ?? 0), textAlign: TextAlign.center, style: context.type.bodyMedium),
-              ),
-            ),
-            IconButton.filledTonal(tooltip: l.nextLine, onPressed: () => _step(1), icon: const Icon(Icons.keyboard_arrow_down)),
-            const SizedBox(width: 8),
-            IconButton(
-              tooltip: c.autoAdvance ? l.stopAuto : l.startAuto,
-              isSelected: c.autoAdvance,
-              onPressed: c.toggleAuto,
-              icon: const Icon(Icons.slow_motion_video),
-              selectedIcon: const Icon(Icons.stop_circle_outlined),
-            ),
-          ],
         ),
+        IconButton.filledTonal(tooltip: l.nextLine, onPressed: () => _step(1), icon: const Icon(Icons.keyboard_arrow_down)),
       ],
     );
   }
@@ -573,6 +681,14 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
         [
           FilledButton.tonal(onPressed: _checkpoint, child: Text(l.recall)),
           TextButton(onPressed: () => c.closeNotice(n), child: Text(l.skip)),
+        ],
+      ),
+      ReaderNotice.chapterEnd => (
+        Icons.auto_stories_outlined,
+        l.chapterDone,
+        [
+          FilledButton.tonal(onPressed: c.continueAuto, child: Text(l.nextChapter)),
+          TextButton(onPressed: () => c.closeNotice(n), child: Text(l.stayHere)),
         ],
       ),
     };

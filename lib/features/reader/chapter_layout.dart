@@ -83,10 +83,7 @@ class ChapterLayout {
         case BlockType.paragraph || BlockType.heading || BlockType.quote || BlockType.listItem || BlockType.preformatted:
           final indent = b.type == BlockType.quote ? 22.0 : (b.type == BlockType.listItem ? 14.0 : 0.0);
           final painter = _painter(b)..layout(maxWidth: (width - 2 * typography.margin - indent).clamp(40, double.infinity));
-          final offset = Offset(
-            typography.margin + (painter.textDirection == TextDirection.ltr ? indent : 0),
-            gap,
-          );
+          final offset = Offset(typography.margin + (painter.textDirection == TextDirection.ltr ? indent : 0), gap);
           final first = lines.length;
           _addLines(i, b, painter, y + offset.dy);
           blocks.add(BlockLayout(b, y, painter.height + gap * 2, offset, painter, first, lines.length - first));
@@ -108,17 +105,28 @@ class ChapterLayout {
     final heading = b.type == BlockType.heading;
     final base = TextStyle(
       fontFamily: b.type == BlockType.preformatted ? 'monospace' : t.fontFamily,
-      fontSize: t.fontSize * (heading ? (b.level <= 1 ? 1.5 : b.level == 2 ? 1.3 : 1.12) : 1),
+      fontSize:
+          t.fontSize *
+          (heading
+              ? (b.level <= 1
+                    ? 1.5
+                    : b.level == 2
+                    ? 1.3
+                    : 1.12)
+              : 1),
       height: heading ? 1.3 : t.lineHeight,
       fontWeight: heading ? FontWeight.w600 : null,
       fontStyle: b.type == BlockType.quote ? FontStyle.italic : null,
       color: t.color,
     );
     // Cut the text wherever any style starts or ends, then combine styles.
-    final cuts = {b.start, b.end, for (final s in b.spans) ...[s.start, s.end]}.toList()..sort();
+    final cuts = {
+      b.start,
+      b.end,
+      for (final s in b.spans) ...[s.start, s.end],
+    }.toList()..sort();
     final children = <painting.TextSpan>[
-      for (var i = 0; i + 1 < cuts.length; i++)
-        painting.TextSpan(text: text.substring(cuts[i], cuts[i + 1]), style: _style(b, cuts[i])),
+      for (var i = 0; i + 1 < cuts.length; i++) painting.TextSpan(text: text.substring(cuts[i], cuts[i + 1]), style: _style(b, cuts[i])),
     ];
     final content = text.substring(b.start, b.end);
     return TextPainter(

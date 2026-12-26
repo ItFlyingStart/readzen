@@ -80,6 +80,7 @@ class SettingsScreen extends ConsumerWidget {
             choice<int>(l.remindAfter, prefs.breakMinutes, {
               for (final m in [10, 15, 20, 30, 45, 60]) m: l.minutesShort(m),
             }, (v) => put('breakMinutes', v)),
+            toggle(l.sceneMotion, l.sceneMotionHint, 'sceneMotion', prefs.sceneMotion),
             toggle(l.keepBreaks, l.keepBreaksHint, 'trackBreaks', prefs.trackBreaks),
           ]),
           section(l.narration, [

@@ -6,43 +6,17 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../database/database.dart';
 import '../providers.dart';
+import 'focus_settings.dart';
 
-/// Reader appearance and focus lens options.
+/// Reader appearance.
 @immutable
 class ReaderSettings {
-  const ReaderSettings({
-    this.serif = true,
-    this.fontSize = 18,
-    this.lineHeight = 1.6,
-    this.margin = 20,
-    this.palette = 'midnight',
-    this.lens = true,
-    this.radius = 1,
-    this.dimming = 0.6,
-    this.lensPadding = 2,
-    this.tint = true,
-    this.enlarge = false,
-    this.wpm = 180,
-    this.haptics = false,
-  });
+  const ReaderSettings({this.serif = true, this.fontSize = 18, this.lineHeight = 1.6, this.margin = 20, this.palette = 'midnight'});
   final bool serif;
   final double fontSize;
   final double lineHeight;
   final double margin;
   final String palette;
-  final bool lens;
-  final int radius;
-  final double dimming;
-  final double lensPadding;
-  final bool tint;
-  final bool enlarge;
-  final int wpm;
-  final bool haptics;
-
-  Map<String, Object?> toJson() => {
-    'serif': serif, 'fontSize': fontSize, 'lineHeight': lineHeight, 'margin': margin, 'palette': palette, 'lens': lens, //
-    'radius': radius, 'dimming': dimming, 'lensPadding': lensPadding, 'tint': tint, 'enlarge': enlarge, 'wpm': wpm, 'haptics': haptics,
-  };
 
   factory ReaderSettings.fromJson(Map<String, dynamic> j) {
     const d = ReaderSettings();
@@ -53,18 +27,8 @@ class ReaderSettings {
       lineHeight: n('lineHeight', d.lineHeight),
       margin: n('margin', d.margin),
       palette: j['palette'] as String? ?? d.palette,
-      lens: j['lens'] as bool? ?? d.lens,
-      radius: j['radius'] as int? ?? d.radius,
-      dimming: n('dimming', d.dimming),
-      lensPadding: n('lensPadding', d.lensPadding),
-      tint: j['tint'] as bool? ?? d.tint,
-      enlarge: j['enlarge'] as bool? ?? d.enlarge,
-      wpm: j['wpm'] as int? ?? d.wpm,
-      haptics: j['haptics'] as bool? ?? d.haptics,
     );
   }
-
-  ReaderSettings change(String key, Object value) => ReaderSettings.fromJson({...toJson(), key: value});
 }
 
 enum LibrarySort { recent, title, author, progress }
@@ -89,6 +53,7 @@ class Prefs {
   bool get breakReminders => _get('breakReminders', false);
   int get breakMinutes => _get('breakMinutes', 20);
   bool get trackBreaks => _get('trackBreaks', true);
+  bool get sceneMotion => _get('sceneMotion', true);
   bool get breakSound => _get('breakSound', false);
   double get breakVolume => (values['breakVolume'] as num?)?.toDouble() ?? 0.5;
 
@@ -101,10 +66,17 @@ class Prefs {
   /// Days to keep saved recordings; zero keeps them until deleted.
   int get keepRecordingsDays => _get('keepRecordingsDays', 0);
 
-  ReaderSettings reader(int bookId) {
-    final own = values['reader:$bookId'] ?? values['reader'];
-    return own == null ? const ReaderSettings() : ReaderSettings.fromJson((own as Map).cast<String, dynamic>());
-  }
+  /// Stored appearance of a book. Keep unknown keys when writing it back: they
+  /// hold the lens options of older versions.
+  Map<String, dynamic> readerJson(int bookId) =>
+      ((values['reader:$bookId'] ?? values['reader']) as Map?)?.cast<String, dynamic>() ?? const {};
+
+  ReaderSettings reader(int bookId) => ReaderSettings.fromJson(readerJson(bookId));
+
+  FocusSettings focus(int bookId) => switch (values['focus:$bookId']) {
+    final Map own => FocusSettings.fromJson(own.cast()),
+    _ => FocusSettings.fromReader(readerJson(bookId)),
+  };
 
   /// Session length of the reading strategy the user chose for a book.
   int? strategyMinutes(int bookId) => values['strategy:$bookId'] as int?;

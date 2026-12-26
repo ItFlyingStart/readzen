@@ -33,7 +33,9 @@ class NarrationBar extends ConsumerWidget {
           children: [
             const Icon(Icons.headphones, size: 20),
             const SizedBox(width: 8),
-            Expanded(child: Semantics(liveRegion: true, child: Text(status, style: context.type.bodySmall))),
+            Expanded(
+              child: Semantics(liveRegion: true, child: Text(status, style: context.type.bodySmall)),
+            ),
             IconButton(tooltip: l.stopNarration, onPressed: c.stop, icon: const Icon(Icons.close)),
           ],
         ),
@@ -49,6 +51,7 @@ class NarrationBar extends ConsumerWidget {
                 child: Text(l.voiceSettingsAndroid),
               ),
               TextButton(onPressed: onPlay, child: Text(l.tryAgain)),
+              TextButton(onPressed: c.stop, child: Text(l.readWithLens)),
             ],
           )
         else
@@ -92,12 +95,8 @@ class _VoiceSettings extends ConsumerWidget {
     final prefs = ref.watch(prefsProvider);
     final p = prefs.narration(language);
     Future<void> put(NarrationPrefs v) => ref.read(prefsProvider.notifier).put('narration:$language', v.toJson());
-    NarrationPrefs copy({String? voice, double? rate, double? pitch, double? volume}) => NarrationPrefs(
-      voice: voice ?? p.voice,
-      rate: rate ?? p.rate,
-      pitch: pitch ?? p.pitch,
-      volume: volume ?? p.volume,
-    );
+    NarrationPrefs copy({String? voice, double? rate, double? pitch, double? volume}) =>
+        NarrationPrefs(voice: voice ?? p.voice, rate: rate ?? p.rate, pitch: pitch ?? p.pitch, volume: volume ?? p.volume);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

@@ -52,6 +52,10 @@ void main() {
       await _frames(tester);
       container.read(routerProvider).push('/book/1');
       await _frames(tester);
+      await tester.tap(find.byTooltip('Show reading controls'));
+      await _frames(tester);
+      await tester.tap(find.text('Reading session'));
+      await _frames(tester);
       return (db, container);
     }
 

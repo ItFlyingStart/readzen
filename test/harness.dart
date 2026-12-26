@@ -102,6 +102,12 @@ class Harness {
     await settle();
   }
 
+  /// Shows the reading controls with the step buttons.
+  Future<void> controls() async {
+    await tap(find.byTooltip('Show reading controls'));
+    if (find.text('Reading session').evaluate().isNotEmpty) await tap(find.text('Reading session'));
+  }
+
   Future<void> end() async {
     await tester.pumpWidget(const SizedBox());
     await settle();

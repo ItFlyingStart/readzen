@@ -9,6 +9,7 @@ import '../reader/reader_screen.dart' show formatDuration;
 import 'ambience.dart';
 import 'break_reminder.dart';
 import 'break_screen.dart';
+import 'moving_scene.dart';
 import 'retreats.dart';
 
 class RetreatScreen extends ConsumerStatefulWidget {
@@ -131,8 +132,8 @@ class _RetreatScreenState extends ConsumerState<RetreatScreen> with WidgetsBindi
                 GestureDetector(
                   excludeFromSemantics: true,
                   onTap: () => setState(() => _controls ? _controls = false : _show()),
-                  child: RetreatImage(
-                    _retreat.image,
+                  child: MovingScene(
+                    _retreat,
                     // The subject sits in the upper half of the portrait scenes.
                     alignment: MediaQuery.orientationOf(context) == Orientation.landscape ? const Alignment(0, -0.6) : Alignment.center,
                   ),

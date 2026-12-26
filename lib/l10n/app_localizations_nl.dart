@@ -426,22 +426,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get focusLens => 'Focuslens';
 
   @override
-  String get focusLensHint => 'Licht één regel uit en dimt de rest.';
-
-  @override
-  String get clearLines => 'Heldere regels rond de lens';
+  String get focusLensHint => 'Een rustige gids die je plek bewaart.';
 
   @override
   String get dimming => 'Dimmen';
-
-  @override
-  String get lensSize => 'Lensgrootte';
-
-  @override
-  String get autoSpeed => 'Automatisch tempo';
-
-  @override
-  String get lensTint => 'Gekleurde lens';
 
   @override
   String get enlargeLine => 'Regel onderaan vergroot tonen';
@@ -470,7 +458,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get startAuto => 'Lens automatisch bewegen';
 
   @override
-  String get stopAuto => 'Automatische lens stoppen';
+  String get stopAuto => 'Automatische lens pauzeren';
 
   @override
   String get readingMode => 'Leesmodus';
@@ -1471,4 +1459,97 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get practiceTrend => 'Woorden herkend, laatste oefeningen';
+
+  @override
+  String get sceneMotion => 'Bewegende taferelen';
+
+  @override
+  String get sceneMotionHint =>
+      'Zachte beweging in water, mist en licht. Uit spaart de batterij.';
+
+  @override
+  String get showLens => 'Lens tonen';
+
+  @override
+  String get focusLine => 'Regel';
+
+  @override
+  String get focusWindow => 'Venster';
+
+  @override
+  String get focusRuler => 'Liniaal';
+
+  @override
+  String get focusRulerHint => 'Alleen een lijn';
+
+  @override
+  String lineCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count regels',
+      one: '1 regel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get windowSize => 'Venstergrootte';
+
+  @override
+  String dimLimited(int percent) {
+    return 'Met deze kleuren beperkt tot $percent%, zodat alle tekst leesbaar blijft.';
+  }
+
+  @override
+  String get readingPace => 'Leestempo';
+
+  @override
+  String get autoMove => 'Automatisch verder';
+
+  @override
+  String get autoMoveHint =>
+      'Beweegt de lens in je leestempo. Start en pauzeer onder de pagina.';
+
+  @override
+  String get pauseOnTouch => 'Pauzeren bij aanraken';
+
+  @override
+  String get sentencePause => 'Korte pauze na zinnen';
+
+  @override
+  String get askNextChapter => 'Vragen om verder te gaan na een hoofdstuk';
+
+  @override
+  String get askNextChapterHint => 'Anders stopt de lens gewoon.';
+
+  @override
+  String get focusPerBook =>
+      'De lensinstellingen gelden voor dit boek. Kleuren volgen de weergave van de lezer.';
+
+  @override
+  String get resetLens => 'Lens voor dit boek herstellen';
+
+  @override
+  String get readingSession => 'Leessessie';
+
+  @override
+  String sessionTime(String time) {
+    return '$time actief';
+  }
+
+  @override
+  String get showControls => 'Leesknoppen tonen';
+
+  @override
+  String get hideControls => 'Leesknoppen verbergen';
+
+  @override
+  String get chapterDone => 'Einde van dit hoofdstuk. Verder met het volgende?';
+
+  @override
+  String get stayHere => 'Hier blijven';
+
+  @override
+  String get readWithLens => 'Lezen met de lens';
 }
