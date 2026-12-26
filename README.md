@@ -46,6 +46,8 @@ flutter test integration_test -d <device>
 flutter build apk --release --split-per-abi
 ```
 
+Do not run tests and a release build at the same time, as both write to `build/`.
+
 After changing database tables, run `dart run build_runner build`. The database
 version must then be raised, with a migration and a test for it.
 
