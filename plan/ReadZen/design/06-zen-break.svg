@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="760" viewBox="0 0 390 760">
+<rect width="390" height="760" rx="24" fill="#101B2B"/>
+<text x="24" y="50" fill="#F3F4F1" font-family="sans-serif" font-size="25">Zen Break</text>
+<rect x="20" y="80" width="350" height="82" rx="14" fill="#1B2B3F"/>
+<circle cx="48" cy="120" r="10" fill="#52D6BE"/>
+<text x="70" y="126" fill="#F3F4F1" font-family="sans-serif" font-size="17">Eye rest · 20 seconds</text>
+<rect x="20" y="180" width="350" height="82" rx="14" fill="#1B2B3F"/>
+<circle cx="48" cy="220" r="10" fill="#52D6BE"/>
+<text x="70" y="226" fill="#F3F4F1" font-family="sans-serif" font-size="17">Look at a distant object</text>
+<rect x="20" y="280" width="350" height="82" rx="14" fill="#1B2B3F"/>
+<circle cx="48" cy="320" r="10" fill="#52D6BE"/>
+<text x="70" y="326" fill="#F3F4F1" font-family="sans-serif" font-size="17">00:20</text>
+<rect x="20" y="380" width="350" height="82" rx="14" fill="#1B2B3F"/>
+<circle cx="48" cy="420" r="10" fill="#52D6BE"/>
+<text x="70" y="426" fill="#F3F4F1" font-family="sans-serif" font-size="17">Pause     Skip</text>
+<rect x="20" y="480" width="350" height="82" rx="14" fill="#1B2B3F"/>
+<circle cx="48" cy="520" r="10" fill="#52D6BE"/>
+<text x="70" y="526" fill="#F3F4F1" font-family="sans-serif" font-size="17">Virtual retreat · 3 minutes</text>
+</svg>
