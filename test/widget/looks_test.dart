@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -23,6 +24,7 @@ void main() {
     for (final f in [Fonts.ui, Fonts.book]) {
       await (FontLoader(f)..addFont(rootBundle.load('assets/fonts/$f.ttf'))).load();
     }
+    await (FontLoader(Fonts.book)..addFont(rootBundle.load('assets/fonts/Lora-Italic.ttf'))).load();
     final icons = File('${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
     if (icons.existsSync()) await (FontLoader('MaterialIcons')..addFont(icons.readAsBytes().then(ByteData.sublistView))).load();
   });
@@ -42,6 +44,30 @@ void main() {
       expect(_contrast(p.text, p.background), greaterThan(7));
       expect(_contrast(p.text, p.highlight), greaterThan(4.5));
     }
+  });
+
+  test('books use real italic letters', () async {
+    final fonts = jsonDecode(await rootBundle.loadString('FontManifest.json')) as List;
+    final book = fonts.singleWhere((f) => f['family'] == Fonts.book)['fonts'] as List;
+    expect(book, containsOnce(equals({'asset': 'assets/fonts/Lora-Italic.ttf', 'style': 'italic'})));
+
+    // Slanted upright letters keep their width. Real italic letters do not.
+    double width(FontStyle style, FontWeight weight) {
+      final p = TextPainter(
+        text: TextSpan(
+          text: 'The quiet lake',
+          style: TextStyle(fontFamily: Fonts.book, fontSize: 40, fontStyle: style, fontWeight: weight),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      addTearDown(p.dispose);
+      return p.width;
+    }
+
+    for (final w in [FontWeight.w400, FontWeight.w700]) {
+      expect(width(FontStyle.italic, w), isNot(closeTo(width(FontStyle.normal, w), 1)));
+    }
+    expect(width(FontStyle.italic, FontWeight.w700), greaterThan(width(FontStyle.italic, FontWeight.w400)));
   });
 
   test('every retreat has both pictures and its sound', () {

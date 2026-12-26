@@ -1,11 +1,11 @@
-# Test report, version 1.2.0
+# Test report, version 1.2.1
 
 Date: 26 December 2026. Device: Android 16 emulator (x86_64, 1280×2856). No physical phone was available.
 
 ## Passed
 
 - `flutter analyze`: no issues.
-- `flutter test`: 108 tests for parsing, layout, reading statistics, goals, streaks, sprints,
+- `flutter test`: 109 tests for parsing, layout, reading statistics, goals, streaks, sprints,
   narration, folder import, categories, strategies, speech model import, recordings, database and screens. Every screen fits in
   English and Dutch, at 200% text and in landscape. Colour contrast, button sizes and button
   names are checked in the dark and light theme. To save a picture of every screen, set
@@ -28,5 +28,4 @@ Date: 26 December 2026. Device: Android 16 emulator (x86_64, 1280×2856). No phy
 - A Dutch voice. The emulator had none, so only the missing-voice message applies there.
 - A wide range of commercial EPUB files. Tests use generated books.
 - Folders with hundreds of books, and folders in cloud storage apps.
-- Real italic letters in books. Lora is bundled upright, so italics are slanted by the phone.
 - Database migration. Version 1 has nothing to migrate from.
