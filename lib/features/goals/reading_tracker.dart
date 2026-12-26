@@ -1,0 +1,84 @@
+import 'dart:math' as math;
+
+import '../../core/text/segmentation.dart';
+
+/// Decides which text counts as read.
+///
+/// Text is only credited when enough active time has passed to have read it at
+/// [maxWordsPerMinute]. This makes flinging through a chapter count for nothing.
+class ReadingTracker {
+  ReadingTracker({required this.activeTime, required this.onRead, this.maxWordsPerMinute = 600});
+
+  final Duration Function() activeTime;
+  final void Function(TextSpanRange range, int words) onRead;
+  final int maxWordsPerMinute;
+
+  List<int> _starts = const [];
+  double _allowance = 0;
+  Duration _last = Duration.zero;
+  TextSpanRange? _visible;
+  TextSpanRange? _line;
+
+  void openChapter(List<int> starts) {
+    _starts = starts;
+    _visible = _line = null;
+    _allowance = 0;
+    _last = activeTime();
+  }
+
+  int _words(TextSpanRange r) => wordsInRange(_starts, r.start, r.end);
+
+  void _accrue(int cap) {
+    final now = activeTime();
+    _allowance = math.min(cap.toDouble(), _allowance + (now - _last).inMicroseconds * maxWordsPerMinute / 6e7);
+    _last = now;
+  }
+
+  bool _credit(TextSpanRange r, int cap) {
+    _accrue(math.max(cap, _words(r)));
+    final n = _words(r);
+    if (n == 0 || _allowance < n) return false;
+    _allowance -= n;
+    onRead(r, n);
+    return true;
+  }
+
+  /// Lens mode: a line counts when the lens leaves it for the next one.
+  void lensAt(TextSpanRange line, {required bool sequential}) {
+    final previous = _line;
+    _visible = null;
+    if (previous == line) return;
+    _line = line;
+    if (previous == null || !sequential) {
+      _allowance = 0;
+      _last = activeTime();
+      return;
+    }
+    // Allow a few lines of slack so short, uneven steps still count.
+    _credit(previous, 40);
+  }
+
+  /// Free scrolling: text counts when it leaves through the top of the screen.
+  void visible(TextSpanRange range) {
+    final previous = _visible;
+    _line = null;
+    if (previous == range) return;
+    _visible = range;
+    if (previous == null || range.start >= previous.end || range.end <= previous.start) {
+      if (previous != null && range.start >= previous.end) _credit(previous, _words(previous));
+      _allowance = 0;
+      _last = activeTime();
+      return;
+    }
+    if (range.start > previous.start) {
+      _credit(TextSpanRange(previous.start, range.start), _words(previous));
+    }
+  }
+
+  /// The reader finished the chapter: credit what is still on screen.
+  void finish() {
+    final rest = _line ?? _visible;
+    if (rest != null) _credit(rest, _words(rest));
+    _line = _visible = null;
+  }
+}
