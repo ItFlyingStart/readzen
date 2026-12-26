@@ -11,6 +11,8 @@ import '../../core/storage.dart';
 import '../../core/text/blocks.dart';
 import '../../core/text/segmentation.dart';
 import 'epub_parser.dart';
+import 'markup_parsers.dart';
+import 'mobi_parser.dart';
 import 'txt_parser.dart';
 
 class ImportResult {
@@ -22,6 +24,25 @@ class ImportResult {
   final List<String> subjects;
 }
 
+typedef _Parser = ParsedBook Function(Uint8List bytes, String title);
+
+ParsedBook _epub(Uint8List b, String title) => parseEpub(b, fallbackTitle: title);
+ParsedBook _mobi(Uint8List b, String title) => parseMobi(b, fallbackTitle: title);
+ParsedBook _fb2(Uint8List b, String title) => parseFb2(b, fallbackTitle: title);
+ParsedBook _html(Uint8List b, String title) => parseHtml(b, fallbackTitle: title);
+ParsedBook _txt(Uint8List b, String title) => parseTxt(b, fallbackTitle: title);
+
+/// Endings of files that can be imported. FolderAccess.kt has the same list.
+const _parsers = <String, _Parser>{
+  '.epub': _epub, '.mobi': _mobi, '.azw': _mobi, '.azw3': _mobi, '.prc': _mobi, //
+  '.fb2': _fb2, '.fb2.zip': _fb2, '.fbz': _fb2, '.html': _html, '.htm': _html, '.xhtml': _html, '.txt': _txt,
+};
+
+_Parser? _parserFor(String fileName) {
+  final name = fileName.toLowerCase();
+  return _parsers.entries.where((e) => name.endsWith(e.key)).firstOrNull?.value;
+}
+
 class BookRepository {
   BookRepository(this.db, this.storage);
   final AppDatabase db;
@@ -31,16 +52,19 @@ class BookRepository {
 
   /// Imports a book from [source]. Either everything is stored or nothing is.
   Future<ImportResult> import(String fileName, Stream<List<int>> source) async {
-    final ext = p.extension(fileName).toLowerCase();
-    if (ext != '.epub' && ext != '.txt') throw const ImportException(ImportError.unsupported);
+    final parse = _parserFor(fileName);
+    if (parse == null) throw const ImportException(ImportError.unsupported);
     final builder = BytesBuilder(copy: false);
     await for (final c in source) {
       builder.add(c);
       if (builder.length > maxFile) throw const ImportException(ImportError.tooLarge);
     }
     final bytes = builder.takeBytes();
-    final title = p.basenameWithoutExtension(fileName).replaceAll('_', ' ').trim();
-    final (hash, book, counts) = await _parseInBackground(bytes, ext, title);
+    final title = p
+        .basenameWithoutExtension(fileName.replaceFirst(RegExp(r'\.zip$', caseSensitive: false), ''))
+        .replaceAll('_', ' ')
+        .trim();
+    final (hash, book, counts) = await _parseInBackground(bytes, parse, title);
 
     final existing = await (db.select(db.books)..where((b) => b.contentHash.equals(hash))).getSingleOrNull();
     if (existing != null) return ImportResult(existing.id, duplicate: true);
@@ -95,8 +119,8 @@ class BookRepository {
     }
   }
 
-  static Future<(String, ParsedBook, List<int>)> _parseInBackground(Uint8List bytes, String ext, String title) => Isolate.run(() {
-    final book = ext == '.epub' ? parseEpub(bytes, fallbackTitle: title) : parseTxt(bytes, fallbackTitle: title);
+  static Future<(String, ParsedBook, List<int>)> _parseInBackground(Uint8List bytes, _Parser parse, String title) => Isolate.run(() {
+    final book = parse(bytes, title);
     return (sha256.convert(bytes).toString(), book, [for (final c in book.chapters) countWords(c.text)]);
   });
 

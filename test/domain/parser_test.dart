@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:readzen/core/text/blocks.dart';
 import 'package:readzen/features/library/epub_parser.dart';
+import 'package:readzen/features/library/html_book.dart';
 import 'package:readzen/features/library/txt_parser.dart';
 
 import '../epub_fixture.dart';

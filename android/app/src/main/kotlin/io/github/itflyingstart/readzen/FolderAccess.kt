@@ -80,7 +80,7 @@ class FolderAccess(private val activity: Activity) {
                     val name = c.getString(1) ?: continue
                     if (c.getString(2) == DocumentsContract.Document.MIME_TYPE_DIR) {
                         if (folders.size < MAX_DEPTH && !name.startsWith(".") && seen.add(child)) waiting.add(child to folders + name)
-                    } else if (name.endsWith(".epub", true) || name.endsWith(".txt", true)) {
+                    } else if (BOOKS.any { name.endsWith(it, true) }) {
                         files.add(
                             mapOf(
                                 "uri" to DocumentsContract.buildDocumentUriUsingTree(tree, child).toString(),
@@ -100,6 +100,9 @@ class FolderAccess(private val activity: Activity) {
 
     private companion object {
         const val REQUEST = 0x525A
+
+        /** The same list is in book_repository.dart. */
+        val BOOKS = listOf(".epub", ".mobi", ".azw", ".azw3", ".prc", ".fb2", ".fb2.zip", ".fbz", ".html", ".htm", ".xhtml", ".txt")
         const val MAX_FILES = 2000
         const val MAX_DEPTH = 8
         val COLUMNS = arrayOf(

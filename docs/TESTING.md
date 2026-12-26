@@ -1,11 +1,11 @@
-# Test report, version 1.3.0
+# Test report, version 1.4.0
 
 Date: 26 December 2026. Device: Android 16 emulator (x86_64, 1280×2856). No physical phone was available.
 
 ## Passed
 
 - `flutter analyze`: no issues.
-- `flutter test`: 126 tests for parsing, layout, reading statistics, goals, streaks, sprints,
+- `flutter test`: 138 tests for parsing, layout, reading statistics, goals, streaks, sprints,
   narration, folder import, categories, strategies, speech model import, recordings, database and screens. Every screen fits in
   English and Dutch, at 200% text and in landscape. Colour contrast, button sizes and button
   names are checked in the dark and light theme. To save a picture of every screen, set
@@ -18,7 +18,8 @@ Date: 26 December 2026. Device: Android 16 emulator (x86_64, 1280×2856). No phy
 - By hand on the emulator: import with the Android file picker, focus lens, forced stop and
   resume at the same line, narration pausing in the background, folder import with subfolders and a
   damaged file, using a strategy, a retreat whose controls hide by themselves, recording and its automatic
-  deletion, retreat with sound, Dutch at 130% text.
+  deletion, retreat with sound, Dutch at 130% text, a folder with MOBI, PRC, AZW, AZW3, FB2 and
+  HTML files, and a link inside a MOBI book.
 - Release APKs request `RECORD_AUDIO` but neither `INTERNET` nor `ACCESS_NETWORK_STATE`.
   Logs contained no book text.
 
@@ -30,6 +31,7 @@ Date: 26 December 2026. Device: Android 16 emulator (x86_64, 1280×2856). No phy
 - A physical phone: speed on slow devices, sound quality, vibration, calls and headsets.
 - Android 7 to 15, and a manual pass with TalkBack.
 - A Dutch voice. The emulator had none, so only the missing-voice message applies there.
-- A wide range of commercial EPUB files. Tests use generated books.
+- Books from stores and converters. Tests use generated books in every format, and no real
+  Kindle or FB2 file has been tried yet.
 - Folders with hundreds of books, and folders in cloud storage apps.
 - Database migration. Version 1 has nothing to migrate from.

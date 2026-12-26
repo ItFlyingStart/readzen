@@ -9,7 +9,10 @@ const _cp1252 = [
 ];
 
 /// Decodes UTF-8 or UTF-16 with BOM, then strict UTF-8, then Windows-1252.
-String decodeText(Uint8List b) {
+///
+/// With [windows] the text is known to be Windows-1252.
+String decodeText(Uint8List b, {bool windows = false}) {
+  if (windows) return _windows1252(b);
   if (b.length >= 2 && ((b[0] == 0xFF && b[1] == 0xFE) || (b[0] == 0xFE && b[1] == 0xFF))) {
     final big = b[0] == 0xFE;
     return String.fromCharCodes([
@@ -20,9 +23,11 @@ String decodeText(Uint8List b) {
     final s = utf8.decode(b);
     return s.startsWith('\uFEFF') ? s.substring(1) : s;
   } on FormatException {
-    return String.fromCharCodes([for (final c in b) c >= 0x80 && c < 0xA0 ? _cp1252[c - 0x80] : c]);
+    return _windows1252(b);
   }
 }
+
+String _windows1252(Uint8List b) => String.fromCharCodes([for (final c in b) c >= 0x80 && c < 0xA0 ? _cp1252[c - 0x80] : c]);
 
 final _chapterHeading = RegExp(
   r'^(?:chapter|hoofdstuk|part|deel|book|boek|prologue|proloog|epilogue|epiloog)\b[^\n]{0,60}$',

@@ -241,11 +241,11 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get errUnsupported =>
-      'Dit bestandstype wordt niet ondersteund. Kies een EPUB- of TXT-bestand.';
+      'Dit bestandstype wordt niet ondersteund. Kies een EPUB-, MOBI-, AZW3-, FB2-, HTML- of TXT-bestand.';
 
   @override
   String get errMalformed =>
-      'Dit bestand is beschadigd of geen geldige EPUB. Probeer het opnieuw te downloaden.';
+      'Dit bestand is beschadigd of geen geldig e-book. Probeer het opnieuw te downloaden.';
 
   @override
   String get errDrm =>
@@ -324,7 +324,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get emptyLibraryHint =>
-      'Importeer een EPUB- of TXT-bestand. Boeken blijven op deze telefoon.';
+      'Importeer een EPUB, MOBI of ander e-book. Boeken blijven op deze telefoon.';
 
   @override
   String bookSemantics(String title, String author, int percent) {
@@ -1054,21 +1054,22 @@ class AppLocalizationsNl extends AppLocalizations {
   String get importOne => 'Eén boek';
 
   @override
-  String get importOneHint => 'Kies een EPUB- of TXT-bestand.';
+  String get importOneHint =>
+      'Kies een EPUB-, MOBI-, AZW3-, FB2-, HTML- of TXT-bestand.';
 
   @override
   String get importFolder => 'Hele map';
 
   @override
   String get importFolderHint =>
-      'Vindt alle EPUB- en TXT-bestanden, ook in submappen, en verdeelt ze over categorieën.';
+      'Vindt alle e-books, ook in submappen, en verdeelt ze over categorieën.';
 
   @override
   String get folderFailed =>
       'Deze map kon niet worden gelezen. Kies een andere map.';
 
   @override
-  String get folderEmpty => 'Er staan geen EPUB- of TXT-bestanden in deze map.';
+  String get folderEmpty => 'Er staan geen e-books in deze map.';
 
   @override
   String get folderHint => 'Vink bestanden uit die geen boek zijn.';

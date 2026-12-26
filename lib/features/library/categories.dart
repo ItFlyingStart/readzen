@@ -53,7 +53,7 @@ Genre? genreOfTitle(String title) {
 }
 
 const _genericFolders = {
-  'download', 'downloads', 'documents', 'documenten', 'books', 'book', 'boeken', 'ebooks', 'ebook', 'e-books', 'epub', 'epubs', //
+  'download', 'downloads', 'documents', 'documenten', 'books', 'book', 'boeken', 'ebooks', 'ebook', 'e-books', 'epub', 'epubs', 'kindle', 'mobi', 'azw3', 'fb2', //
   'txt', 'text', 'library', 'bibliotheek', 'calibre', 'calibre library', 'new folder', 'nieuwe map', 'files', 'bestanden', 'readzen',
 };
 

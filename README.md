@@ -8,7 +8,7 @@ permission. Books, notes, recordings and statistics stay on the phone.
 
 ## Features
 
-- Import EPUB 2, EPUB 3 and TXT files without DRM.
+- Import books without DRM: EPUB 2 and 3, Kindle (MOBI, PRC, AZW and AZW3), FB2, HTML and TXT.
 - Import a whole folder with its subfolders. Books get a category from the subfolder, or
   from the genre in the file. Categories can be renamed, merged and deleted later.
 - A suggested reading strategy for each book: reading mode, session length and days needed.
@@ -34,7 +34,8 @@ Compare the SHA-256 value shown during import with the publisher's.
 
 ## Limitations
 
-- No PDF, MOBI or AZW, no books with DRM, and no publisher styling.
+- No PDF or KFX (the newest Kindle format), no books with DRM, and no publisher styling.
+- Pictures next to an HTML file are not imported.
 - Android does not let apps read the top level of the storage or the Download folder itself.
   Put the books in a folder inside it, such as `Download/Books`.
 - TXT files hold no genre, so their category comes from the folder, or is "Other".

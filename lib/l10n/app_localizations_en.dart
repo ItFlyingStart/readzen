@@ -241,11 +241,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errUnsupported =>
-      'This file type is not supported. Choose an EPUB or TXT file.';
+      'This file type is not supported. Choose an EPUB, MOBI, AZW3, FB2, HTML or TXT file.';
 
   @override
   String get errMalformed =>
-      'This file is damaged or is not a valid EPUB. Try downloading it again.';
+      'This file is damaged or is not a valid ebook. Try downloading it again.';
 
   @override
   String get errDrm =>
@@ -324,7 +324,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get emptyLibraryHint =>
-      'Import an EPUB or TXT file. Books stay on this phone.';
+      'Import an EPUB, MOBI or other ebook. Books stay on this phone.';
 
   @override
   String bookSemantics(String title, String author, int percent) {
@@ -1049,21 +1049,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importOne => 'One book';
 
   @override
-  String get importOneHint => 'Choose an EPUB or TXT file.';
+  String get importOneHint =>
+      'Choose an EPUB, MOBI, AZW3, FB2, HTML or TXT file.';
 
   @override
   String get importFolder => 'Whole folder';
 
   @override
   String get importFolderHint =>
-      'Finds all EPUB and TXT files, also in subfolders, and sorts them into categories.';
+      'Finds all ebooks, also in subfolders, and sorts them into categories.';
 
   @override
   String get folderFailed =>
       'This folder could not be read. Choose another folder.';
 
   @override
-  String get folderEmpty => 'There are no EPUB or TXT files in this folder.';
+  String get folderEmpty => 'There are no ebooks in this folder.';
 
   @override
   String get folderHint => 'Clear files that are not books.';
