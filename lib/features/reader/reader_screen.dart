@@ -639,29 +639,6 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
                 ),
               ),
             ),
-          if (c.canReturn)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 0, 8, 0),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: TextButton.icon(
-                        onPressed: c.goBack,
-                        icon: const Icon(Icons.undo),
-                        label: Text(
-                          context.l.backTo(c.chapters[c.returnChapter].title ?? context.l.chapterN(c.returnChapter + 1)),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ),
-                  ),
-                  IconButton(tooltip: context.l.stayHere, onPressed: c.forgetReturn, icon: const Icon(Icons.close)),
-                ],
-              ),
-            ),
           _place(context, focus, pace),
         ],
       ),
@@ -672,43 +649,61 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
     padding: const EdgeInsets.fromLTRB(20, 0, 8, 4),
     child: Row(
       children: [
-        Expanded(
-          child: ListenableBuilder(
-            listenable: Listenable.merge([c.ticker, c.marks]),
-            builder: (context, _) => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 6,
-              children: [
-                Row(
-                  spacing: 12,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        c.chapters[c.chapter!.index].title ?? context.l.chapterOf(c.chapter!.index + 1, c.chapters.length),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: context.type.labelSmall,
-                      ),
-                    ),
-                    Flexible(
-                      child: Text(
-                        '${context.l.chapterLeft((c.wordsLeftInChapter / pace).ceil())} · ${(c.progress * 100).round()}%',
-                        semanticsLabel:
-                            '${context.l.chapterLeft((c.wordsLeftInChapter / pace).ceil())}, ${context.l.percentRead((c.progress * 100).round())}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: context.type.labelSmall,
-                      ),
-                    ),
-                  ],
+        // Takes no extra room, so the pages stay as they are.
+        if (c.canReturn) ...[
+          Expanded(
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                onPressed: c.goBack,
+                icon: const Icon(Icons.undo),
+                label: Text(
+                  context.l.backTo(c.chapters[c.returnChapter].title ?? context.l.chapterN(c.returnChapter + 1)),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
-                ExcludeSemantics(
-                  child: LinearProgressIndicator(value: c.progress, minHeight: 3, borderRadius: BorderRadius.circular(2)),
-                ),
-              ],
+              ),
             ),
           ),
-        ),
+          IconButton(tooltip: context.l.stayHere, onPressed: c.forgetReturn, icon: const Icon(Icons.close)),
+        ] else
+          Expanded(
+            child: ListenableBuilder(
+              listenable: Listenable.merge([c.ticker, c.marks]),
+              builder: (context, _) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 6,
+                children: [
+                  Row(
+                    spacing: 12,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          c.chapters[c.chapter!.index].title ?? context.l.chapterOf(c.chapter!.index + 1, c.chapters.length),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.type.labelSmall,
+                        ),
+                      ),
+                      Flexible(
+                        child: Text(
+                          '${context.l.chapterLeft((c.wordsLeftInChapter / pace).ceil())} · ${(c.progress * 100).round()}%',
+                          semanticsLabel:
+                              '${context.l.chapterLeft((c.wordsLeftInChapter / pace).ceil())}, ${context.l.percentRead((c.progress * 100).round())}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: context.type.labelSmall,
+                        ),
+                      ),
+                    ],
+                  ),
+                  ExcludeSemantics(
+                    child: LinearProgressIndicator(value: c.progress, minHeight: 3, borderRadius: BorderRadius.circular(2)),
+                  ),
+                ],
+              ),
+            ),
+          ),
         const SizedBox(width: 8),
         if (focus.on && (focus.auto || c.autoAdvance) && !narration.active)
           IconButton(

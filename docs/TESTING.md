@@ -1,11 +1,11 @@
-# Test report, version 1.5.0
+# Test report, version 1.6.0
 
 Date: 28 December 2026. Device: Android 16 emulator (x86_64, 1080×2400; earlier checks at 1280×2856). No physical phone was available.
 
 ## Passed
 
 - `flutter analyze`: no issues.
-- `flutter test`: 156 tests for parsing, layout, reading statistics, goals, streaks, sprints,
+- `flutter test`: 164 tests for parsing, layout, reading statistics, goals, streaks, sprints,
   narration, folder import, categories, strategies, speech model import, recordings, database and screens. Every screen fits in
   English and Dutch, at 200% text and in landscape. Colour contrast, button sizes and button
   names are checked in the dark and light theme. To save a picture of every screen, set
@@ -13,7 +13,7 @@ Date: 28 December 2026. Device: Android 16 emulator (x86_64, 1080×2400; earlier
   The lens is tested for its place, taps, dragging, timed movement, pausing, chapter ends,
   speech and settings of older versions. The moving scenes are rendered to check that they
   move, repeat without a jump and never flash. Set `SCENES` to a folder to save frames.
-  Page turning is tested for skipped lines, and a library of database version 1 is upgraded.
+  Pages are tested to hold every line once and whole, at several sizes, and a library of database version 1 is upgraded.
 - `integration_test`: import, read, restart and resume with a real database. Offline
   speech with word positions, looping sound, free space and microphone recording.
 - By hand on the emulator: import with the Android file picker, focus lens, forced stop and
@@ -24,6 +24,8 @@ Date: 28 December 2026. Device: Android 16 emulator (x86_64, 1080×2400; earlier
 - By hand with a real novel, in 1.5.0: upgrading from 1.4.1 with a book and a bookmark, turning pages,
   scrolling away and reopening at the same place, search, highlighting, the app chooser for
   looking up a word, returning after a jump, and opening a book right after import.
+- By hand with the same novel, in 1.6.0: fast and slow swipes, into the next chapter and back,
+  search and reopening on the same page.
 - One public-domain novel from Project Gutenberg as MOBI and as AZW3. Both gave the same
   words, all chapter names, the cover, and links that lead to the right place.
 - Release APKs request `RECORD_AUDIO` but neither `INTERNET` nor `ACCESS_NETWORK_STATE`.

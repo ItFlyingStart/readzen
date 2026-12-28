@@ -23,9 +23,6 @@ class ReadingTracker {
   /// may as well have been spent on the page around it.
   bool _resting = false;
 
-  /// Text is being read by scrolling, not with the lens.
-  bool get isFree => _line == null;
-
   void openChapter(List<int> starts) {
     _starts = starts;
     _visible = _line = null;
@@ -68,7 +65,7 @@ class ReadingTracker {
     _credit(previous!, slack);
   }
 
-  /// Free scrolling: text counts when it leaves through the top of the screen.
+  /// Free reading: text counts when the page is turned.
   void visible(TextSpanRange range) {
     final previous = _visible;
     final resting = _line != null && _resting;
@@ -87,8 +84,10 @@ class ReadingTracker {
     }
   }
 
-  /// The reader finished the chapter: credit what is still on screen.
-  void finish() {
+  /// The reader finished the chapter: credit what is still on screen, which is
+  /// the whole [page] unless it was being read with the lens.
+  void finish([TextSpanRange? page]) {
+    if (page != null && (_line == null || _resting)) visible(page);
     final rest = _line ?? _visible;
     if (rest != null) _credit(rest, _words(rest));
     _line = _visible = null;

@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart' hide TextSpan;
@@ -65,14 +64,18 @@ class BlockLayout {
   final int lineCount;
 }
 
-const imageHeight = 260.0;
-
 /// Lays out a chapter and maps between pixels, visual lines and text offsets.
 ///
 /// This knows nothing about the lens: moving the lens only repaints, so it can
 /// never cause the text to move.
 class ChapterLayout {
-  ChapterLayout({required this.text, required List<TextBlock> source, required this.width, required this.typography}) {
+  ChapterLayout({
+    required this.text,
+    required List<TextBlock> source,
+    required this.width,
+    required this.typography,
+    this.imageHeight = 260,
+  }) {
     var y = 0.0;
     for (final (i, b) in source.indexed) {
       final gap = typography.fontSize * (b.type == BlockType.heading ? 1.0 : 0.45);
@@ -97,6 +100,7 @@ class ChapterLayout {
   final String text;
   final double width;
   final ReaderTypography typography;
+  final double imageHeight;
   final blocks = <BlockLayout>[];
   final lines = <VisualLine>[];
   late final double height;
@@ -237,39 +241,50 @@ class ChapterLayout {
     return boxes.isEmpty ? null : boxes.first.shift(Offset(0, b.top));
   }
 
-  /// Where the page must start to show what follows [bottom], the end of the
-  /// page that starts at [top]. Null at the end of the chapter.
-  double? pageAfter(double top, double bottom) {
-    if (bottom >= height) return null;
-    for (final (from, to) in _rows()) {
-      if (to <= bottom + 1) continue;
-      return from <= top + 1 ? bottom : math.min(from, bottom); // taller than the page
-    }
-    return null;
-  }
-
-  /// Where the page must start so that it ends just before [top].
-  double? pageBefore(double top, double viewport) {
-    if (top <= 1) return null;
-    final from = top - viewport;
-    if (from <= 0) return 0;
-    for (final (start, _) in _rows()) {
-      if (start >= from - 1) return math.min(start, top - 1);
-    }
-    return from;
-  }
-
-  /// Everything that must not be cut in two: lines and pictures.
-  Iterable<(double, double)> _rows() sync* {
-    for (final b in blocks) {
-      if (b.lineCount == 0) {
-        yield (b.top, b.top + b.height);
-      } else {
-        for (final l in lines.getRange(b.firstLine, b.firstLine + b.lineCount)) {
-          yield (l.top, l.bottom);
-        }
+  /// Splits the chapter into pages of at most [height], as a top and bottom in
+  /// chapter coordinates. Lines and pictures are never cut in two.
+  List<(double, double)> pages(double height) {
+    final rows = [
+      for (final b in blocks)
+        if (b.lineCount == 0)
+          (b.top, b.top + b.height, false)
+        else
+          for (final l in lines.getRange(b.firstLine, b.firstLine + b.lineCount)) (l.top, l.bottom, b.block.type == BlockType.heading),
+    ];
+    final pages = <(double, double)>[];
+    for (var i = 0; i < rows.length;) {
+      final top = pages.isEmpty ? 0.0 : rows[i].$1;
+      var end = i + 1;
+      while (end < rows.length && rows[end].$2 - top <= height) {
+        end++;
       }
+      if (end < rows.length) {
+        // A heading moves along with the text below it.
+        var keep = end;
+        while (keep > i && rows[keep - 1].$3) {
+          keep--;
+        }
+        if (keep > i) end = keep;
+      }
+      pages.add((top, rows[end - 1].$2));
+      i = end;
     }
+    return pages.isEmpty ? [(0, this.height)] : pages;
+  }
+
+  /// First and last line completely between two heights; null when there is none.
+  (int, int)? linesBetween(double top, double bottom) {
+    if (lines.isEmpty) return null;
+    var first = lineAtY(top), last = lineAtY(bottom);
+    if (lines[first].top < top - 0.5) first++;
+    if (lines[last].bottom > bottom + 0.5) last--;
+    return first > last ? null : (first, last);
+  }
+
+  /// Top of the line, or of the picture, at [offset].
+  double topOf(int offset) {
+    final b = blocks.lastWhere((b) => b.block.start <= offset, orElse: () => blocks.first);
+    return b.lineCount == 0 ? b.top : lines[lineAtOffset(offset)].top;
   }
 
   String? linkAt(Offset point) {

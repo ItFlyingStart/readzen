@@ -22,14 +22,13 @@ void main() {
     await h.go('/book/1');
     await h.controls();
     expect(find.text('Line 1 of 46'), findsNothing); // total depends on the test font
-    final list = find.descendant(of: find.byType(ReaderView), matching: find.byType(ListView));
-    double scrolled() => tester.widget<ListView>(list).controller!.offset;
-    expect(scrolled(), 0);
+    int page() => tester.state<ReaderViewState>(find.byType(ReaderView)).page;
+    expect(page(), 0);
     for (var i = 0; i < 4; i++) {
       await h.tap(find.byTooltip('Next line'));
     }
     expect(find.textContaining('Line 5 of'), findsOneWidget);
-    expect(scrolled(), 0);
+    expect(page(), 0);
     await tester.drag(find.byKey(const Key('lens-handle')), const Offset(0, 90));
     await h.settle();
     expect(find.textContaining('Line 5 of'), findsNothing);

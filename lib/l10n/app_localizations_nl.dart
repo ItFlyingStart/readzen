@@ -351,7 +351,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get nextChapter => 'Volgend hoofdstuk';
 
   @override
-  String get finishBook => 'Boek afronden';
+  String get bookFinished => 'Je hebt dit boek uit';
 
   @override
   String get contents => 'Inhoud';

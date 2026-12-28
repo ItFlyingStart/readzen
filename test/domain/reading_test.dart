@@ -80,15 +80,34 @@ void main() {
     var words = 0;
     final t = ReadingTracker(activeTime: () => now, onRead: (_, n) => words += n)..openChapter([for (var i = 0; i < 400; i++) i * 5]);
     t.lensAt(const TextSpanRange(0, 50), sequential: false);
-    expect(t.isFree, isFalse);
     now = const Duration(seconds: 40);
     t.visible(const TextSpanRange(0, 500)); // the first moment of scrolling
-    expect(t.isFree, isTrue);
     t.visible(const TextSpanRange(500, 1000));
     expect(words, 100);
     now = const Duration(milliseconds: 40500);
     t.visible(const TextSpanRange(1000, 1500)); // too fast to have been read
     expect(words, 100);
+  });
+
+  test('turning a page counts the page, and the end of a chapter its last page', () {
+    var now = Duration.zero;
+    var words = 0;
+    final t = ReadingTracker(activeTime: () => now, onRead: (_, n) => words += n)..openChapter([for (var i = 0; i < 400; i++) i * 5]);
+    const a = TextSpanRange(0, 500), b = TextSpanRange(500, 1000);
+    t.lensAt(const TextSpanRange(0, 50), sequential: false); // put down, not moved
+    now = const Duration(seconds: 40);
+    t
+      ..visible(a)
+      ..visible(b);
+    expect(words, 100);
+    now = const Duration(seconds: 80);
+    t.finish(b);
+    expect(words, 200);
+    t.openChapter([for (var i = 0; i < 400; i++) i * 5]);
+    t.lensAt(const TextSpanRange(0, 50), sequential: false); // a chapter of one page
+    now = const Duration(seconds: 120);
+    t.finish(a);
+    expect(words, 300);
   });
 
   test('lines read with the lens are not counted again when scrolling away', () {

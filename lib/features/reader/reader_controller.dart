@@ -101,12 +101,16 @@ class ReaderController extends ChangeNotifier {
   bool lensOn = true;
   int sessionWords = 0;
 
+  /// This chapter and those next to it, ready to be shown.
+  List<OpenChapter> _near = const [];
+  OpenChapter? near(int index) => _near.where((c) => c.index == index).firstOrNull;
+
   ChapterLayout? layout;
 
   /// Set by the view; shows the next (1) or previous (-1) page.
   void Function(int direction)? turnPage;
 
-  /// Set by the view; scrolls a line into comfortable view.
+  /// Set by the view; shows the page with this line.
   void Function(int line)? reveal;
 
   Timer? _timer;
@@ -162,16 +166,40 @@ class ReaderController extends ChangeNotifier {
 
   Future<void> _open(int index, int at) async {
     final i = index.clamp(0, chapters.length - 1);
-    final row = await (db.select(db.chapters)..where((c) => c.bookId.equals(book.id) & c.ordinal.equals(i))).getSingle();
+    final next = near(i) ?? OpenChapter(await _row(i));
     if (_disposed) return;
+    _near = [
+      for (final c in {..._near, next})
+        if ((c.index - i).abs() <= 1) c,
+    ];
     layout = null;
     selection.value = found.value = null;
     _notices.remove(ReaderNotice.chapterEnd);
-    chapter = OpenChapter(row);
+    chapter = next;
     offset = at.clamp(0, chapter!.text.length);
     tracker.openChapter(chapter!.starts);
     marks.value = ReaderMarks(lens: lensOn ? offset : null);
     notifyListeners();
+    unawaited(_loadNear());
+  }
+
+  Future<Chapter> _row(int index) => (db.select(db.chapters)..where((c) => c.bookId.equals(book.id) & c.ordinal.equals(index))).getSingle();
+
+  /// Reads the chapters around this one, so that turning to them shows no gap.
+  Future<void> _loadNear() async {
+    final at = chapter!.index;
+    for (final i in [at + 1, at - 1]) {
+      if (i < 0 || i >= chapters.length || near(i) != null) continue;
+      final Chapter row;
+      try {
+        row = await _row(i);
+      } catch (_) {
+        return; // opening the chapter itself will try again
+      }
+      if (_disposed || chapter!.index != at) return;
+      if (near(i) == null) _near = [..._near, OpenChapter(row)];
+      notifyListeners();
+    }
   }
 
   /// Opens a place chosen by the user. Text in between is not counted.
@@ -209,9 +237,9 @@ class ReaderController extends ChangeNotifier {
 
   bool get hasNext => chapter!.index + 1 < chapters.length;
 
-  /// Finishes this chapter and opens the next.
-  Future<void> nextChapter() async {
-    tracker.finish();
+  /// Finishes this chapter and opens the next. [page] is the text on screen.
+  Future<void> nextChapter({TextSpanRange? page}) async {
+    tracker.finish(clock.isPaused ? null : page);
     _from = null;
     if (hasNext) {
       await goTo(chapter!.index + 1, 0);
@@ -297,24 +325,22 @@ class ReaderController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The reader scrolled with the lens on. [range] is the text completely on
-  /// screen, and [line] the place of the lens, carried along if it was left behind.
-  void onScrolled(TextSpanRange range, int line) {
-    if (!lensOn || marks.value.sentence != null) return; // speech keeps its own place
-    final moved = line != lensLine;
-    if (moved) {
-      offset = layout!.lines[line].start;
-      _notices.remove(ReaderNotice.chapterEnd);
-      marks.value = ReaderMarks(lens: offset);
+  /// The reader turned from the page with [left] to the one with [shown]. Either
+  /// is null when there are only pictures. [place] is where the page starts.
+  void onTurned(TextSpanRange? left, TextSpanRange? shown, int place) {
+    if (marks.value.sentence != null) return; // speech keeps its own place
+    if (!clock.isPaused) {
+      if (left != null) tracker.visible(left);
+      if (shown != null) tracker.visible(shown);
     }
-    if ((moved || tracker.isFree) && !clock.isPaused) tracker.visible(range);
+    offset = place;
+    _notices.remove(ReaderNotice.chapterEnd);
+    marks.value = ReaderMarks(lens: lensOn ? offset : null);
   }
 
-  /// Free reading: [range] is the text completely on screen.
-  void onVisible(TextSpanRange range) {
-    if (lensOn || clock.isPaused) return;
-    tracker.visible(range);
-    offset = range.start;
+  /// Without the lens, the time for the page starts when it is shown.
+  void onShown(TextSpanRange range) {
+    if (!lensOn && !clock.isPaused) tracker.visible(range);
   }
 
   void toggleAuto() => autoAdvance ? stopAuto() : startAuto();

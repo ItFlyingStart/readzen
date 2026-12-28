@@ -12,13 +12,13 @@ import '../harness.dart';
 
 ReaderController _c(Harness h) => h.tester.widget<ReaderView>(find.byType(ReaderView)).controller;
 FocusSettings _focus(Harness h) => h.container.read(prefsProvider).focus(1);
-ListView _list(Harness h) => h.tester.widget<ListView>(find.descendant(of: find.byType(ReaderView), matching: find.byType(ListView)));
+ReaderViewState _view(Harness h) => h.tester.state(find.byType(ReaderView));
 
 /// Middle of a line on the screen.
 Offset _at(Harness h, int line) {
   final v = _c(h).layout!.lines[line];
   final page = h.tester.getTopLeft(find.byType(ReaderView));
-  return page + Offset(120, (v.top + v.bottom) / 2 + 24 - _list(h).controller!.offset);
+  return page + Offset(120, (v.top + v.bottom) / 2 + pagePadding - _view(h).pages[_view(h).page].$1);
 }
 
 LensPainter _painter(Harness h) =>
@@ -34,7 +34,7 @@ void main() {
     c.select(4);
     await h.settle();
     final lines = c.layout!.lines;
-    expect(_painter(h).position.value, (lines[4].top, lines[6].bottom));
+    expect(_painter(h).position(), (lines[4].top, lines[6].bottom));
     await h.end();
   });
 
@@ -46,19 +46,17 @@ void main() {
     await h.settle();
     expect(c.lensLine, 6);
     expect(find.text('Focus'), findsNothing);
-    final scrolled = _list(h).controller!.offset;
     await tester.tapAt(_at(h, 7)); // inside the window
     await h.settle();
-    expect((c.lensLine, _list(h).controller!.offset), (6, scrolled));
+    expect((c.lensLine, _view(h).page), (6, 0));
     expect(find.text('Focus'), findsOneWidget);
     await tester.tapAt(_at(h, 2)); // outside, but the controls go first
     await h.settle();
     expect(c.lensLine, 6);
     expect(find.text('Focus'), findsNothing);
-    await tester.dragFrom(_at(h, 8), const Offset(0, -200)); // scrolling is free
+    await tester.dragFrom(_at(h, 8), const Offset(0, -200)); // the page does not scroll
     await h.settle();
-    expect(c.lensLine, 6);
-    expect(_list(h).controller!.offset, greaterThan(scrolled));
+    expect((c.lensLine, _view(h).page), (6, 0));
     await tester.longPressAt(_at(h, 14));
     await h.settle();
     await h.tap(find.text('More'));
@@ -66,31 +64,18 @@ void main() {
     await h.end();
   });
 
-  testWidgets('scrolling past the lens takes it along, and keeps the place', (tester) async {
+  testWidgets('swiping takes the lens along, and keeps the place', (tester) async {
     final h = await Harness.start(tester);
     await h.go('/book/1');
     var c = _c(h);
-    final page = tester.getSize(find.byType(ReaderView)).height;
-    (double, double) lens() {
-      final v = _painter(h).position.value!, shift = 24 - _list(h).controller!.offset;
-      return (v.$1 + shift, v.$2 + shift);
-    }
-
-    await tester.dragFrom(_at(h, 8), const Offset(0, -20)); // still in sight, so it stays
+    await tester.dragFrom(_at(h, 8), const Offset(-60, 0)); // not far enough to turn
     await h.settle();
-    expect(c.lensLine, 0);
-    await tester.pump(const Duration(seconds: 30));
-    final start = tester.getCenter(find.byType(ReaderView));
-    await tester.dragFrom(start, Offset(0, -page * 0.8));
+    expect((_view(h).page, c.lensLine), (0, 0));
+    await tester.timedDragFrom(_at(h, 8), const Offset(-130, 0), const Duration(seconds: 2)); // slow, a third of the page
     await h.settle();
-    final down = c.lensLine;
-    expect(down, greaterThan(3));
-    expect(lens().$1, inInclusiveRange(-1, 90));
-    await tester.dragFrom(start, Offset(0, page * 0.2)); // back, with the lens in sight
-    await h.settle();
-    expect(c.lensLine, down);
-    await tester.dragFrom(start, Offset(0, -page * 0.6));
-    await h.settle();
+    expect(_view(h).page, 1);
+    expect(c.layout!.lines[c.lensLine].top, _view(h).pages[1].$1);
+    expect(_painter(h).position()!.$1, _view(h).pages[1].$1);
     final place = c.offset;
     await h.controls();
     await h.tap(find.text('Bookmark'));
@@ -99,43 +84,59 @@ void main() {
     await h.back();
     await h.go('/book/1');
     c = _c(h);
-    expect(c.offset, place);
-    await tester.dragFrom(start, Offset(0, page * 0.45)); // the lens leaves at the bottom
+    expect((c.offset, _view(h).page), (place, 1));
+    await tester.dragFrom(tester.getCenter(find.byType(ReaderView)), const Offset(250, 0));
     await h.settle();
-    expect(lens().$1, greaterThan(0));
-    expect(lens().$2, lessThanOrEqualTo(page + 1));
+    expect((c.offset, _view(h).page), (0, 0));
     await h.end();
   });
 
-  testWidgets('scrolling while listening leaves the spoken place alone', (tester) async {
+  testWidgets('the page follows a lens that moves past its end', (tester) async {
+    final h = await Harness.start(tester);
+    await h.go('/book/1');
+    final c = _c(h);
+    final last = c.layout!.linesBetween(_view(h).pages[0].$1, _view(h).pages[0].$2)!.$2;
+    c.select(last);
+    await h.settle();
+    expect(_view(h).page, 0);
+    c.move(1);
+    await h.settle();
+    expect((_view(h).page, c.lensLine), (1, last + 1));
+    c.move(-1);
+    await h.settle();
+    expect((_view(h).page, c.lensLine), (0, last));
+    await h.end();
+  });
+
+  testWidgets('turning the page while listening leaves the spoken place alone', (tester) async {
     final h = await Harness.start(tester);
     await h.go('/book/1');
     await h.controls();
     await h.tap(find.text('Listen'));
     final c = _c(h);
     final place = c.offset;
-    await tester.dragFrom(_at(h, 6), const Offset(0, -300));
+    await tester.dragFrom(_at(h, 6), const Offset(-300, 0));
     await h.settle();
+    expect(_view(h).page, 1);
     expect(c.offset, place);
     await h.end();
   });
 
-  testWidgets('placing the lens never moves the page', (tester) async {
+  testWidgets('placing the lens never turns the page', (tester) async {
     final h = await Harness.start(tester);
     await h.go('/book/1');
     final c = _c(h);
     final handle = find.byKey(const Key('lens-handle'));
-    await tester.dragFrom(_at(h, 8), const Offset(0, -150));
+    final last = c.layout!.linesBetween(_view(h).pages[0].$1, _view(h).pages[0].$2)!.$2;
+    await tester.tapAt(_at(h, last - 5));
     await h.settle();
-    final offset = _list(h).controller!.offset;
-    final low = c.layout!.lineAtY(offset + tester.getSize(find.byType(ReaderView)).height * 0.85);
-    await tester.tapAt(_at(h, low - 4));
+    expect((c.lensLine, _view(h).page), (last - 5, 0));
+    await tester.timedDrag(handle, const Offset(0, 400), const Duration(milliseconds: 500));
     await h.settle();
-    expect((c.lensLine, _list(h).controller!.offset), (low - 4, offset));
-    await tester.timedDrag(handle, const Offset(0, 60), const Duration(milliseconds: 500));
+    expect((c.lensLine, _view(h).page), (last - 2, 0)); // all three lines in sight
+    await tester.dragFrom(tester.getCenter(handle), const Offset(-250, 0)); // sideways it is a swipe
     await h.settle();
-    expect(c.lensLine, greaterThan(low - 4));
-    expect(_list(h).controller!.offset, offset);
+    expect(_view(h).page, 1);
     await h.end();
   });
 
@@ -282,7 +283,7 @@ void main() {
     await tester.tap(find.byTooltip('Next line'));
     await tester.pump();
     final c = _c(h);
-    expect(_painter(h).position.value!.$1, c.layout!.lines[1].top); // no gliding
+    expect(_painter(h).position()!.$1, c.layout!.lines[1].top); // no gliding
     await h.end();
   });
 

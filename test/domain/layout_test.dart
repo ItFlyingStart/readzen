@@ -7,7 +7,8 @@ import 'package:readzen/features/reader/chapter_layout.dart';
 import '../epub_fixture.dart';
 
 final corpus = {
-  'styled': '<h1>A heading that is long enough to wrap on a phone</h1>'
+  'styled':
+      '<h1>A heading that is long enough to wrap on a phone</h1>'
       '<p>Some <b>bold words</b> and <i>italic words</i> in a paragraph that wraps over several lines, with one line<br/>break inside.</p>'
       '<blockquote><p>A quotation that is indented and also wraps over more than a line of text.</p></blockquote><hr/>'
       '<ul><li>first item with some more words so that it wraps too</li><li>second</li></ul>',
@@ -41,6 +42,22 @@ void main() {
             expect(lines[i].top, closeTo(lines[i - 1].bottom, 0.01));
           }
         }
+      }
+    });
+
+    test('$name: pages hold every line once, whole, and fit', () {
+      for (final (w, s, height) in [(390.0, 18.0, 300.0), (844.0, 18.0, 120.0), (320.0, 40.0, 500.0)]) {
+        final l = layout(c, w, s);
+        final pages = l.pages(height);
+        var next = 0;
+        for (final (top, bottom) in pages) {
+          expect(bottom - top, lessThanOrEqualTo(height));
+          final on = l.linesBetween(top, bottom);
+          if (on == null) continue;
+          expect(on.$1, next);
+          next = on.$2 + 1;
+        }
+        expect(next, l.lines.length);
       }
     });
 

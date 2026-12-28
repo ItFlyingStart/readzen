@@ -99,7 +99,7 @@
   "chapterN": "Hoofdstuk {number}",
   "chapterOf": "Hoofdstuk {number} van {total}",
   "nextChapter": "Volgend hoofdstuk",
-  "finishBook": "Boek afronden",
+  "bookFinished": "Je hebt dit boek uit",
   "contents": "Inhoud",
   "bookmarksCount": "Bladwijzers ({count})",
   "bookmarkAdded": "Bladwijzer toegevoegd",

@@ -351,7 +351,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nextChapter => 'Next chapter';
 
   @override
-  String get finishBook => 'Finish book';
+  String get bookFinished => 'You have finished this book';
 
   @override
   String get contents => 'Contents';

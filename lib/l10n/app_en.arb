@@ -184,7 +184,7 @@
     }
   },
   "nextChapter": "Next chapter",
-  "finishBook": "Finish book",
+  "bookFinished": "You have finished this book",
   "contents": "Contents",
   "bookmarksCount": "Bookmarks ({count})",
   "@bookmarksCount": {

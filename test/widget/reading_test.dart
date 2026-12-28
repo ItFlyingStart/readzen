@@ -14,52 +14,75 @@ const _free = {
 };
 
 ReaderController _c(Harness h) => h.tester.widget<ReaderView>(find.byType(ReaderView)).controller;
-ScrollController _scroll(Harness h) =>
-    h.tester.widget<ListView>(find.descendant(of: find.byType(ReaderView), matching: find.byType(ListView))).controller!;
+ReaderViewState _view(Harness h) => h.tester.state(find.byType(ReaderView));
 Rect _page(Harness h) => h.tester.getRect(find.byType(ReaderView));
 
 /// Middle of the text at [offset] on the screen.
 Offset _at(Harness h, int offset) {
   final box = _c(h).layout!.edgeOf(TextSpanRange(offset, offset + 1), end: false)!;
-  return _page(h).topLeft + box.center + Offset(0, 24 - _scroll(h).offset);
+  return _page(h).topLeft + box.center + Offset(0, pagePadding - _view(h).pages[_view(h).page].$1);
 }
 
 Future<List<Highlight>> _marks(Harness h) async => (await h.tester.runAsync(() => h.db.select(h.db.highlights).get()))!;
 
 void main() {
-  testWidgets('tapping the edges turns whole pages, without losing or cutting a line', (tester) async {
+  testWidgets('swipes and edge taps turn whole pages through the book', (tester) async {
     final h = await Harness.start(tester, prefs: _free);
     await h.go('/book/1');
     final c = _c(h), page = _page(h);
     final right = page.centerRight - const Offset(20, 0), left = page.centerLeft + const Offset(20, 0);
-    var end = 0;
-    final starts = <int>[];
-    while (c.chapter!.index == 0) {
-      final top = _scroll(h).offset - 24;
-      final lines = c.layout!.lines.where((l) => l.top >= top - 1 && l.bottom <= top + page.height + 1).toList();
-      expect(lines.first.start, lessThanOrEqualTo(end)); // nothing skipped
-      end = lines.last.end;
-      starts.add(lines.first.start);
-      await tester.tapAt(right);
-      await h.settle();
-      expect(starts.length, lessThan(20));
+    final pages = _view(h).pages;
+    expect(pages.length, greaterThan(2));
+    for (final (top, bottom) in pages) {
+      expect(bottom - top, lessThanOrEqualTo(page.height - 2 * pagePadding));
     }
-    expect(end, greaterThan(0));
-    expect(starts.length, greaterThan(2));
-    await tester.tapAt(left); // back to the end of the first chapter
-    await h.settle();
+    for (var i = 1; i < pages.length; i++) {
+      i.isOdd ? await tester.tapAt(right) : await tester.dragFrom(page.center, const Offset(-250, 0));
+      await h.settle();
+      expect((_view(h).page, c.chapter!.index), (i, 0));
+      expect(c.offset, greaterThan(0));
+    }
+    expect(find.text('Next chapter'), findsNothing);
+    // Halfway through the swipe the next chapter is already there.
+    final finger = await tester.startGesture(page.center);
+    await finger.moveBy(const Offset(-30, 0));
+    await finger.moveBy(const Offset(-220, 0));
+    await tester.pump();
+    expect(find.bySemanticsLabel(RegExp('The end of it')), findsOneWidget);
     expect(c.chapter!.index, 0);
-    expect(_scroll(h).offset, closeTo(_scroll(h).position.maxScrollExtent, 5));
-    for (var i = 0; i < starts.length; i++) {
+    await finger.up();
+    await h.settle();
+    expect((c.chapter!.index, _view(h).page), (1, 0));
+    await tester.dragFrom(page.center, const Offset(250, 0)); // back to the last page
+    await h.settle();
+    expect((c.chapter!.index, _view(h).page), (0, pages.length - 1));
+    for (var i = 0; i < pages.length; i++) {
       await tester.tapAt(left);
       await h.settle();
     }
-    expect((_scroll(h).offset, c.offset), (0, 0));
+    expect((c.chapter!.index, _view(h).page, c.offset), (0, 0, 0));
     await tester.tapAt(right); // two quick taps are two pages
     await tester.pump(const Duration(milliseconds: 40));
     await tester.tapAt(right);
     await h.settle();
-    expect(c.offset, starts[2]);
+    expect(_view(h).page, 2);
+    await h.end();
+  });
+
+  testWidgets('after the last page the book is finished', (tester) async {
+    final h = await Harness.start(tester);
+    await h.go('/book/1');
+    final c = _c(h);
+    await c.goTo(1, 0);
+    await h.settle();
+    await tester.dragFrom(_page(h).center, const Offset(-250, 0));
+    await h.settle();
+    expect(find.text('You have finished this book'), findsOneWidget);
+    expect(c.progress, 1);
+    await tester.dragFrom(_page(h).center, const Offset(250, 0));
+    await h.settle();
+    expect(find.text('You have finished this book'), findsNothing);
+    expect((c.chapter!.index, _view(h).page), (1, 0));
     await h.end();
   });
 
@@ -71,7 +94,7 @@ void main() {
     await h.settle();
     final box = c.layout!.lines[c.lensLine];
     expect(c.lensLine, greaterThan(5));
-    expect(box.top + 24 - _scroll(h).offset, inInclusiveRange(-1, 60));
+    expect((_view(h).page, box.top), (1, _view(h).pages[1].$1));
     await h.end();
   });
 
@@ -80,7 +103,7 @@ void main() {
     await h.go('/book/1');
     expect(await tester.sendKeyEvent(LogicalKeyboardKey.audioVolumeDown), isFalse);
     await h.settle();
-    expect(_scroll(h).offset, 0);
+    expect(_view(h).page, 0);
     await h.tap(find.byTooltip('Appearance'));
     await h.tap(find.text('Turn pages with the volume buttons'));
     expect(await tester.sendKeyEvent(LogicalKeyboardKey.audioVolumeDown), isFalse); // not behind a sheet
@@ -88,10 +111,10 @@ void main() {
     await h.settle();
     expect(await tester.sendKeyEvent(LogicalKeyboardKey.audioVolumeDown), isTrue);
     await h.settle();
-    expect(_scroll(h).offset, greaterThan(100));
+    expect(_view(h).page, 1);
     expect(await tester.sendKeyEvent(LogicalKeyboardKey.audioVolumeUp), isTrue);
     await h.settle();
-    expect(_scroll(h).offset, 0);
+    expect(_view(h).page, 0);
     await h.end();
   });
 

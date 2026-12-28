@@ -45,39 +45,99 @@ class ReaderView extends StatefulWidget {
   final bool edgeTurns;
 
   @override
-  State<ReaderView> createState() => _ReaderViewState();
+  State<ReaderView> createState() => ReaderViewState();
 }
 
-const _topPad = 24.0;
+/// Room above and below the text.
+const pagePadding = 12.0;
 
-class _ReaderViewState extends State<ReaderView> with SingleTickerProviderStateMixin {
-  ChapterLayout? _layout;
+/// A laid-out chapter and the pages it takes on this screen.
+class _Paged {
+  _Paged(this.chapter, this.layout);
+
+  /// Number of the chapter in the book.
+  final int chapter;
+  final ChapterLayout layout;
+  double _height = -1;
+  List<(double, double)> pages = const [];
+
+  void fit(double height) {
+    if (height == _height) return;
+    _height = height;
+    pages = layout.pages(height);
+  }
+
+  int pageAt(double y) => math.max(0, pages.lastIndexWhere((p) => p.$1 <= y + 0.5));
+
+  (int, int)? lines(int page) => layout.linesBetween(pages[page].$1, pages[page].$2);
+
+  TextSpanRange? text(int page) {
+    final l = lines(page);
+    return l == null ? null : TextSpanRange(layout.lines[l.$1].start, layout.lines[l.$2].end);
+  }
+
+  /// Offset at which a page starts.
+  int start(int page) => text(page)?.start ?? layout.blocks[layout.blockAtY(pages[page].$1 + 1)].block.start;
+}
+
+/// Turns the page after a slow drag over a fifth of it; normally that takes half.
+class _TurnPhysics extends PageScrollPhysics {
+  const _TurnPhysics(this.from, {super.parent});
+
+  /// The page that is being turned.
+  final int Function() from;
+
+  @override
+  _TurnPhysics applyTo(ScrollPhysics? ancestor) => _TurnPhysics(from, parent: buildParent(ancestor));
+
+  @override
+  Simulation? createBallisticSimulation(ScrollMetrics position, double velocity) {
+    final tolerance = toleranceFor(position);
+    final moved = position.pixels / position.viewportDimension - from();
+    final fling = velocity.abs() > tolerance.velocity;
+    if (fling || position.outOfRange || moved.abs() < 0.2 || moved.abs() > 1) return super.createBallisticSimulation(position, velocity);
+    final to = (from() + moved.sign) * position.viewportDimension;
+    if ((to - position.pixels).abs() < tolerance.distance) return null; // it is there
+    return ScrollSpringSimulation(spring, position.pixels, to, velocity, tolerance: tolerance);
+  }
+}
+
+class ReaderViewState extends State<ReaderView> with SingleTickerProviderStateMixin {
+  final _ready = <OpenChapter, _Paged>{};
+  (double, ReaderTypography, double)? _metrics;
+  _Paged? _paged;
   OpenChapter? _chapter;
-  ScrollController _scroll = ScrollController();
+  PageController _pager = PageController();
   double _viewport = 0;
+  double _shownHeight = 0;
   int _generation = 0;
   double _dragY = 0;
   late final _lens = LensPosition(this);
 
+  /// Page of the chapter being read; one before or after it while another
+  /// chapter opens, or at the end of the book.
+  int _page = 0;
+
+  /// Where a page being turned will end, so that quick taps add up.
+  int? _target;
+  final _turning = Stopwatch()..start();
+
+  /// The app itself turns the page, to follow the lens or speech.
+  bool _following = false;
+
   /// The touch in progress stopped the moving lens and does nothing else.
   bool _touchPaused = false;
 
-  /// The reader is placing the lens on text that is already in sight.
-  bool _placing = false;
-
-  /// The lens is taken along by scrolling, so it keeps to the edge of the page.
-  bool _carrying = false;
-
-  /// Counts the scrolling started by the app itself; zero when none is going on.
-  int _ownScrolls = 0;
-
-  void _place(int line) {
-    _placing = true;
-    c.select(line);
-    _placing = false;
-  }
-
   ReaderController get c => widget.controller;
+  ChapterLayout get _layout => _paged!.layout;
+
+  int get page => _page;
+  List<(double, double)> get pages => _paged!.pages;
+
+  /// The chapter before this one ends on the page before the first.
+  int get _lead => c.chapter!.index > 0 ? 1 : 0;
+
+  (double, double)? get _slice => _paged != null && _page >= 0 && _page < pages.length ? pages[_page] : null;
 
   @override
   void initState() {
@@ -88,28 +148,23 @@ class _ReaderViewState extends State<ReaderView> with SingleTickerProviderStateM
   }
 
   @override
-  void didUpdateWidget(ReaderView old) {
-    super.didUpdateWidget(old);
-    if (old.focus.count != widget.focus.count) WidgetsBinding.instance.addPostFrameCallback((_) => mounted ? _placeLens() : null);
+  void didUpdateWidget(ReaderView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.focus.count != widget.focus.count) WidgetsBinding.instance.addPostFrameCallback((_) => mounted ? _placeLens() : null);
   }
 
   /// Moves the painted lens to the marked line.
   void _placeLens({bool glide = true}) {
-    final l = _layout;
     final at = c.marks.value.lens;
-    if (l == null || at == null || l.lines.isEmpty) return _lens.moveTo(null, glide: false);
-    final to = _span(l.lineAtOffset(at));
+    if (_paged == null || at == null || _layout.lines.isEmpty) return _lens.moveTo(null, glide: false);
+    final to = _span(_layout, _layout.lineAtOffset(at));
     final now = _lens.value;
-    // Far jumps would sweep over the page.
-    final near = now != null && (to.$1 - now.$1).abs() < _viewport / 2;
-    _lens.moveTo(to, glide: glide && !_carrying && near && !context.reducedMotion);
+    final samePage = now != null && _paged!.pageAt(now.$1) == _paged!.pageAt(to.$1);
+    _lens.moveTo(to, glide: glide && samePage && !context.reducedMotion);
   }
 
   /// Top and bottom of a lens starting at [line].
-  (double, double) _span(int line) {
-    final l = _layout!;
-    return (l.lines[line].top, l.lines[lensEnd(l, line, widget.focus.count)].bottom);
-  }
+  (double, double) _span(ChapterLayout l, int line) => (l.lines[line].top, l.lines[lensEnd(l, line, widget.focus.count)].bottom);
 
   @override
   void dispose() {
@@ -117,107 +172,127 @@ class _ReaderViewState extends State<ReaderView> with SingleTickerProviderStateM
     c.turnPage = null;
     c.marks.removeListener(_placeLens);
     _lens.dispose();
-    _scroll.dispose();
-    _layout?.dispose();
+    _pager.dispose();
+    for (final p in _ready.values) {
+      p.layout.dispose();
+    }
     super.dispose();
   }
 
-  double get _offset => _scroll.hasClients ? _scroll.offset : _scroll.initialScrollOffset;
+  double get _textHeight => math.max(40, _viewport - 2 * pagePadding);
 
-  void _ensureLayout(double width, ReaderTypography typography) {
+  _Paged _fit(OpenChapter chapter) {
+    final (width, typography, image) = _metrics!;
+    return _ready[chapter] ??= _Paged(
+      chapter.index,
+      ChapterLayout(text: chapter.text, source: chapter.blocks, width: width, typography: typography, imageHeight: image),
+    )..fit(_textHeight);
+  }
+
+  void _ensurePages(double width, ReaderTypography typography) {
     final chapter = c.chapter!;
-    final old = _layout;
-    if (old != null && identical(_chapter, chapter) && old.width == width && old.typography == typography) return;
-    final layout = ChapterLayout(text: chapter.text, source: chapter.blocks, width: width, typography: typography);
-    final line = layout.lineAtOffset(c.offset);
-    final top = c.offset == 0 || line < 0 ? 0.0 : layout.lines[line].top + (widget.focus.on ? _topPad - _viewport * 0.35 : 0);
-    final oldScroll = _scroll;
-    _scroll = ScrollController(initialScrollOffset: math.max(0, math.min(top, layout.height)));
-    _layout = layout;
+    final metrics = (width, typography, math.min(260.0, _textHeight));
+    final unused = <ChapterLayout>[];
+    if (metrics != _metrics) {
+      _metrics = metrics;
+      unused.addAll([for (final p in _ready.values) p.layout]);
+      _ready.clear();
+    }
+    final paged = _fit(chapter)..fit(_textHeight);
+    if (identical(paged, _paged) && identical(c.layout, paged.layout) && _shownHeight == _textHeight) return;
+    final attach = !identical(c.layout, paged.layout);
+    _paged = paged;
     _chapter = chapter;
+    _shownHeight = _textHeight;
+    _page = paged.layout.blocks.isEmpty ? 0 : paged.pageAt(paged.layout.topOf(c.offset));
+    _target = null;
+    _following = false;
     _generation++;
-    _turnTo = null;
-    c.attach(layout);
-    _lens.reset();
+    final old = _pager;
+    _pager = PageController(initialPage: _page + _lead);
+    if (attach) {
+      c.attach(paged.layout);
+      _lens.reset();
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      oldScroll.dispose();
-      old?.dispose();
+      old.dispose();
+      _ready.removeWhere((chapter, p) {
+        if (identical(chapter, _chapter) || identical(c.near(chapter.index), chapter)) return false;
+        unused.add(p.layout);
+        return true;
+      });
+      for (final l in unused) {
+        l.dispose();
+      }
       if (!mounted) return;
       _placeLens(glide: false);
-      _reportVisible();
-      c.layoutChanged();
+      if (_slice != null && _paged!.text(_page) != null) c.onShown(_paged!.text(_page)!);
+      if (attach) c.layoutChanged();
     });
   }
 
-  void _reportVisible({bool scrolled = false}) {
-    final l = _layout;
-    if (l == null || l.lines.isEmpty || !_scroll.hasClients) return;
-    final top = _offset - _topPad, bottom = top + _viewport;
-    var first = l.lineAtY(top), last = l.lineAtY(bottom);
-    if (l.lines[first].top < top - 1 && first < last) first++;
-    if (l.lines[last].bottom > bottom + 1 && last > first) last--;
-    final range = TextSpanRange(l.lines[first].start, l.lines[last].end);
-    if (!c.lensOn) return c.onVisible(range);
-    if (!scrolled || _ownScrolls > 0) return;
-    _carrying = true;
-    c.onScrolled(range, c.lensLine.clamp(first, math.max(first, last - widget.focus.count + 1)));
-    _carrying = false;
-  }
-
-  void _reveal(int line) {
-    final l = _layout;
-    if (l == null || !_scroll.hasClients) return;
-    final v = _span(line);
-    final y = v.$1 + _topPad - _offset;
-    final height = v.$2 - v.$1;
-    if (_placing && (c.holding || (y >= 0 && y + height <= _viewport))) return;
-    if (y >= _viewport * 0.12 && y + height <= _viewport * 0.72) return;
-    final p = _scroll.position;
-    final target = (v.$1 + _topPad - _viewport * 0.3).clamp(p.minScrollExtent, p.maxScrollExtent);
-    if ((target - _offset).abs() < 1) return;
-    _ownScrolls++;
-    if (context.reducedMotion || (target - _offset).abs() > _viewport * 2) {
-      _scroll.jumpTo(target);
-      _ownScrolls--;
+  /// The page came to rest. If it is another one, the reader turned to it.
+  void _settle() {
+    if (!_pager.hasClients) return;
+    final at = _pager.page!, to = at.round() - _lead;
+    if ((at - at.round()).abs() > 0.01) return;
+    // A touch right after a tap can stop the movement before it has begun.
+    if (to == _page && _target != null && _target != at.round() && _turning.elapsedMilliseconds < 500) return;
+    _target = null;
+    _following = false;
+    if (to == _page) return;
+    final left = _slice == null ? null : _paged!.text(_page);
+    _page = to;
+    if (to < 0) {
+      final previous = c.near(c.chapter!.index - 1);
+      final paged = previous == null ? null : _fit(previous);
+      c.goTo(c.chapter!.index - 1, paged?.start(paged.pages.length - 1) ?? 1 << 30);
+    } else if (to >= pages.length) {
+      c.nextChapter(page: left);
     } else {
-      // Also completes when a finger takes over.
-      _scroll.animateTo(target, duration: const Duration(milliseconds: 260), curve: Curves.easeOut).whenComplete(() => _ownScrolls--);
+      c.onTurned(left, _paged!.text(to), _paged!.start(to));
     }
   }
 
-  /// Where a page being turned will end, so that quick taps add up.
-  double? _turnTo;
-
   void _turn(int direction) {
-    final l = _layout;
-    if (l == null || !_scroll.hasClients) return;
+    if (!_pager.hasClients) return;
     c.touch();
     c.stopAuto();
     c.selection.value = null;
-    final p = _scroll.position;
-    final now = _turnTo ?? _offset;
-    final top = now - _topPad;
-    final to = direction > 0 ? l.pageAfter(top, top + _viewport) : l.pageBefore(top, _viewport);
-    if (to == null || (direction > 0 && now >= p.maxScrollExtent - 1)) {
-      if (direction > 0 && c.hasNext) c.nextChapter();
-      if (direction < 0 && c.chapter!.index > 0) c.goTo(c.chapter!.index - 1, 1 << 30);
-      return;
-    }
-    final target = to <= 0 ? 0.0 : (to + _topPad).clamp(p.minScrollExtent, p.maxScrollExtent);
-    if (context.reducedMotion) return _scroll.jumpTo(target);
-    _turnTo = target;
-    _scroll.animateTo(target, duration: const Duration(milliseconds: 220), curve: Curves.easeOut).whenComplete(() {
-      // A quick second tap stops the movement, but still counts from its end.
-      if (_turnTo == target && (_offset - target).abs() < 1) _turnTo = null;
-    });
+    final now = (_turning.elapsedMilliseconds < 500 ? _target : null) ?? _page + _lead;
+    final to = (now + direction).clamp(0, _lead + pages.length);
+    if (to != now) _goTo(to);
   }
 
-  Offset _onPage(Offset local) => local + Offset(0, _offset - _topPad);
+  void _goTo(int to, {bool animate = true}) {
+    _target = to;
+    _turning.reset();
+    // Both end in [_settle]. A touch may stop the movement halfway, but a quick
+    // second tap still counts from where it was going.
+    if (!animate || context.reducedMotion) return _pager.jumpToPage(to);
+    _pager.animateToPage(to, duration: const Duration(milliseconds: 240), curve: Curves.easeOut);
+  }
+
+  void _reveal(int line) {
+    if (_paged == null || !_pager.hasClients) return;
+    final to = _paged!.pageAt(_layout.lines[line].top);
+    if (to == _page) return;
+    final near = (to - _page).abs() == 1;
+    _page = to;
+    _following = true;
+    _goTo(to + _lead, animate: near);
+  }
+
+  /// A point on the screen in chapter coordinates, kept within the page.
+  Offset _onPage(Offset local) {
+    final (top, bottom) = _slice!;
+    return Offset(local.dx, (local.dy - pagePadding + top).clamp(top, bottom - 1));
+  }
 
   TextSpanRange? _anchor;
 
   void _select(Offset local) {
-    final word = _layout!.wordAt(_onPage(local));
+    final word = _slice == null ? null : _layout.wordAt(_onPage(local));
     _anchor = word;
     if (word == null) return;
     c.stopAuto();
@@ -227,7 +302,8 @@ class _ReaderViewState extends State<ReaderView> with SingleTickerProviderStateM
   }
 
   void _extend(Offset local) {
-    final word = _layout!.wordAt(_onPage(local)), from = _anchor;
+    if (_slice == null) return;
+    final word = _layout.wordAt(_onPage(local)), from = _anchor;
     if (word == null || from == null) return;
     c.selection.value = TextSpanRange(math.min(from.start, word.start), math.max(from.end, word.end));
   }
@@ -238,22 +314,25 @@ class _ReaderViewState extends State<ReaderView> with SingleTickerProviderStateM
       c.selection.value = null;
       return;
     }
-    final l = _layout!;
-    final point = local + Offset(0, _offset - _topPad);
-    final link = l.linkAt(point);
-    if (link != null) {
-      final [chapter, offset] = link.split(':').map(int.parse).toList();
-      c.goTo(chapter, offset, remember: true);
-      return;
-    }
-    final at = l.offsetAt(point);
-    final marked = at == null
-        ? null
-        : c.highlights.value.where((h) => h.chapter == c.chapter!.index && at >= h.rangeStart && at < h.rangeEnd).firstOrNull;
-    if (marked != null) {
-      final b = l.blocks[l.blockAtY(point.dy)];
-      final boxes = l.boxesFor(b, TextSpanRange(marked.rangeStart, marked.rangeEnd));
-      if (boxes.any((r) => r.inflate(4).contains(point - Offset(0, b.top)))) return widget.onHighlight(marked);
+    final l = _layout, slice = _slice;
+    final onText = slice != null && local.dy >= pagePadding && local.dy <= pagePadding + slice.$2 - slice.$1;
+    if (onText) {
+      final point = _onPage(local);
+      final link = l.linkAt(point);
+      if (link != null) {
+        final [chapter, offset] = link.split(':').map(int.parse).toList();
+        c.goTo(chapter, offset, remember: true);
+        return;
+      }
+      final at = l.offsetAt(point);
+      final marked = at == null
+          ? null
+          : c.highlights.value.where((h) => h.chapter == c.chapter!.index && at >= h.rangeStart && at < h.rangeEnd).firstOrNull;
+      if (marked != null) {
+        final b = l.blocks[l.blockAtY(point.dy)];
+        final boxes = l.boxesFor(b, TextSpanRange(marked.rangeStart, marked.rangeEnd));
+        if (boxes.any((r) => r.inflate(4).contains(point - Offset(0, b.top)))) return widget.onHighlight(marked);
+      }
     }
     if (widget.edgeTurns && !widget.controlsShown) {
       final edge = l.width * 0.18;
@@ -261,18 +340,16 @@ class _ReaderViewState extends State<ReaderView> with SingleTickerProviderStateM
       if (local.dx < edge) return _turn(-forward);
       if (local.dx > l.width - edge) return _turn(forward);
     }
-    if (point.dy > l.height) return widget.onToggleControls();
     // A tap always hides the controls first, so it never moves the lens by surprise.
-    if (!c.lensOn || widget.controlsShown || l.lines.isEmpty) return widget.onToggleControls();
-    final line = l.lineAtY(point.dy);
+    if (!onText || !c.lensOn || widget.controlsShown || l.lines.isEmpty) return widget.onToggleControls();
+    final line = l.lineAtY(_onPage(local).dy);
     final first = c.lensLine;
-    line >= first && line <= lensEnd(l, first, widget.focus.count) ? widget.onToggleControls() : _place(line);
+    line >= first && line <= lensEnd(l, first, widget.focus.count) ? widget.onToggleControls() : c.select(line);
   }
 
   @override
   Widget build(BuildContext context) {
     final s = widget.settings;
-    final focus = widget.focus;
     final palette = ReaderPalette.of(s.palette);
     final typography = ReaderTypography(
       fontFamily: s.serif ? Fonts.book : Fonts.ui,
@@ -286,9 +363,7 @@ class _ReaderViewState extends State<ReaderView> with SingleTickerProviderStateM
     return LayoutBuilder(
       builder: (context, box) {
         _viewport = box.maxHeight;
-        _ensureLayout(box.maxWidth, typography);
-        final layout = _layout!;
-        final footer = 150.0 * MediaQuery.textScalerOf(context).scale(1).clamp(1, 2);
+        _ensurePages(box.maxWidth, typography);
         return Listener(
           onPointerDown: (_) {
             c.touch();
@@ -303,13 +378,14 @@ class _ReaderViewState extends State<ReaderView> with SingleTickerProviderStateM
             children: [
               NotificationListener<ScrollNotification>(
                 onNotification: (n) {
-                  if (n is ScrollUpdateNotification) _reportVisible(scrolled: true);
                   if (n is ScrollStartNotification && n.dragDetails != null) {
-                    // The reader is looking elsewhere; do not pull the page back.
                     c.stopAuto();
-                    _turnTo = null;
+                    c.selection.value = null;
+                    _target = null;
+                    _following = false;
                     if (widget.controlsShown) widget.onToggleControls();
                   }
+                  if (n is ScrollEndNotification) _settle();
                   return false;
                 },
                 child: GestureDetector(
@@ -318,22 +394,17 @@ class _ReaderViewState extends State<ReaderView> with SingleTickerProviderStateM
                   onTapUp: (d) => _tap(d.localPosition),
                   onLongPressStart: (d) => _select(d.localPosition),
                   onLongPressMoveUpdate: (d) => _extend(d.localPosition),
-                  child: CustomPaint(
-                    painter: focus.on ? _lensPainter(layout, palette) : null,
-                    foregroundPainter: focus.on ? _lensPainter(layout, palette, veil: true) : null,
-                    child: ListView.builder(
-                      key: ValueKey(_generation),
-                      controller: _scroll,
-                      padding: const EdgeInsets.only(top: _topPad),
-                      itemCount: layout.blocks.length + 1,
-                      itemExtentBuilder: (i, _) =>
-                          i < layout.blocks.length ? layout.blocks[i].height : (i == layout.blocks.length ? footer : null),
-                      itemBuilder: (context, i) => i == layout.blocks.length ? _footer(context) : _block(layout, i, palette),
-                    ),
+                  child: PageView.builder(
+                    key: ValueKey(_generation),
+                    controller: _pager,
+                    pageSnapping: false, // done by the physics
+                    physics: _TurnPhysics(() => _page + _lead),
+                    reverse: isRtl(_layout.text),
+                    itemCount: _lead + pages.length + 1,
+                    itemBuilder: (context, i) => _pageAt(context, i - _lead, palette),
                   ),
                 ),
               ),
-              if (focus.on) _handle(palette),
               Positioned.fill(child: _selection(palette)),
             ],
           ),
@@ -342,15 +413,98 @@ class _ReaderViewState extends State<ReaderView> with SingleTickerProviderStateM
     );
   }
 
-  Widget _footer(BuildContext context) => Center(
-    child: FilledButton.icon(
-      onPressed: c.nextChapter,
-      icon: Icon(c.hasNext ? Icons.arrow_forward : Icons.task_alt),
-      label: Text(c.hasNext ? context.l.nextChapter : context.l.finishBook),
+  /// Page [i] of this chapter, or the page next to it in another chapter.
+  Widget _pageAt(BuildContext context, int i, ReaderPalette palette) {
+    if (i >= 0 && i < pages.length) return _sheet(_paged!, i, palette);
+    if (i > 0 && !c.hasNext) return _bookEnd(context, palette);
+    final chapter = c.near(c.chapter!.index + (i < 0 ? -1 : 1));
+    if (chapter == null) return const SizedBox.expand();
+    final paged = _fit(chapter)..fit(_textHeight);
+    return _sheet(paged, i < 0 ? paged.pages.length - 1 : 0, palette);
+  }
+
+  Widget _bookEnd(BuildContext context, ReaderPalette palette) => Center(
+    child: SingleChildScrollView(
+      padding: const EdgeInsets.all(32),
+      child: Column(
+        spacing: 16,
+        children: [
+          Icon(Icons.task_alt, size: 40, color: palette.marker),
+          Text(
+            context.l.bookFinished,
+            textAlign: TextAlign.center,
+            style: context.type.titleLarge?.copyWith(color: palette.text),
+          ),
+        ],
+      ),
     ),
   );
 
-  Widget _block(ChapterLayout layout, int i, ReaderPalette palette) {
+  Widget _sheet(_Paged paged, int i, ReaderPalette palette) {
+    final layout = paged.layout;
+    final (top, bottom) = paged.pages[i];
+    // A page that is not open yet already shows the lens where it will be.
+    (double, double)? lens() {
+      if (identical(paged, _paged) && (i == _page || _following)) return _lens.value;
+      final lines = c.lensOn ? paged.lines(i) : null;
+      return lines == null ? null : _span(layout, lines.$1);
+    }
+
+    LensPainter painter({bool veil = false}) => LensPainter(
+      position: lens,
+      repaint: Listenable.merge([_lens, if (veil) c.marks]),
+      top: pagePadding - top,
+      page: (top, bottom),
+      margin: layout.typography.margin,
+      focus: widget.focus,
+      palette: palette,
+      veil: veil,
+      keepClear: () {
+        final spoken = c.marks.value.sentence;
+        if (spoken == null || layout.lines.isEmpty || !identical(paged, _paged)) return null;
+        return (layout.lines[layout.lineAtOffset(spoken.start)].top, layout.lines[layout.lineAtOffset(spoken.end - 1)].bottom);
+      },
+    );
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: CustomPaint(
+            painter: widget.focus.on ? painter() : null,
+            foregroundPainter: widget.focus.on ? painter(veil: true) : null,
+            child: Stack(
+              children: [
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: pagePadding,
+                  height: bottom - top,
+                  child: ClipRect(
+                    child: Stack(
+                      children: [
+                        for (var n = 0; n < layout.blocks.length; n++)
+                          if (layout.blocks[n].top + layout.blocks[n].height > top && layout.blocks[n].top < bottom)
+                            Positioned(
+                              left: 0,
+                              right: 0,
+                              top: layout.blocks[n].top - top,
+                              height: layout.blocks[n].height,
+                              child: _block(paged, n, i, palette),
+                            ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (widget.focus.on && identical(paged, _paged)) _handle(palette, i),
+      ],
+    );
+  }
+
+  Widget _block(_Paged paged, int i, int page, ReaderPalette palette) {
+    final layout = paged.layout;
     final b = layout.blocks[i];
     if (b.block.type == BlockType.separator) {
       return ExcludeSemantics(
@@ -371,43 +525,31 @@ class _ReaderViewState extends State<ReaderView> with SingleTickerProviderStateM
         ),
       );
     }
+    // Only what is on this page of a paragraph that goes on over the edge.
+    final on = paged.lines(page);
+    if (on == null || b.firstLine > on.$2 || b.firstLine + b.lineCount <= on.$1) return const SizedBox.shrink();
+    final first = math.max(b.firstLine, on.$1), last = math.min(b.firstLine + b.lineCount - 1, on.$2);
     return Semantics(
       container: true,
       header: b.block.type == BlockType.heading,
-      label: layout.text.substring(b.block.start, b.block.end),
+      label: layout.text.substring(layout.lines[first].start, layout.lines[last].end),
       textDirection: b.painter!.textDirection,
-      onTap: () => c.select(b.firstLine),
-      onLongPress: () => widget.onBlockMenu(b.block, b.block.start),
+      onTap: () => c.select(first),
+      onLongPress: () => widget.onBlockMenu(b.block, layout.lines[first].start),
       onLongPressHint: context.l.paragraphOptions,
-      child: CustomPaint(painter: _BlockPainter(layout, i, c, palette), size: Size.infinite),
+      child: CustomPaint(painter: _BlockPainter(layout, i, c, paged.chapter, palette), size: Size.infinite),
     );
   }
 
-  LensPainter _lensPainter(ChapterLayout layout, ReaderPalette palette, {bool veil = false}) => LensPainter(
-    position: _lens,
-    repaint: Listenable.merge([_scroll, _lens, if (veil) c.marks]),
-    top: () => _topPad - _offset,
-    height: layout.height,
-    margin: layout.typography.margin,
-    focus: widget.focus,
-    palette: palette,
-    veil: veil,
-    keepClear: () {
-      final spoken = c.marks.value.sentence;
-      if (spoken == null || layout.lines.isEmpty) return null;
-      return (layout.lines[layout.lineAtOffset(spoken.start)].top, layout.lines[layout.lineAtOffset(spoken.end - 1)].bottom);
-    },
-  );
-
   /// Handles at both ends of the selected text, and what can be done with it.
   Widget _selection(ReaderPalette palette) => ListenableBuilder(
-    listenable: Listenable.merge([c.selection, _scroll]),
+    listenable: c.selection,
     builder: (context, _) {
-      final range = c.selection.value, l = _layout;
-      if (range == null || l == null) return const SizedBox.shrink();
+      final range = c.selection.value, l = _layout, slice = _slice;
+      if (range == null || slice == null) return const SizedBox.shrink();
       final first = l.edgeOf(range, end: false), last = l.edgeOf(range, end: true);
       if (first == null || last == null) return const SizedBox.shrink();
-      final shift = _topPad - _offset;
+      final shift = pagePadding - slice.$1;
       final low = last.bottom + shift > _viewport - 130;
       return Stack(
         clipBehavior: Clip.hardEdge,
@@ -421,7 +563,8 @@ class _ReaderViewState extends State<ReaderView> with SingleTickerProviderStateM
   );
 
   void _dragEdge(Offset point, {required bool start}) {
-    final now = c.selection.value, word = _layout!.wordAt(_onPage(point));
+    if (_slice == null) return;
+    final now = c.selection.value, word = _layout.wordAt(_onPage(point));
     if (now == null || word == null) return;
     if (start) {
       if (word.start < now.end) c.selection.value = TextSpanRange(word.start, now.end);
@@ -456,15 +599,24 @@ class _ReaderViewState extends State<ReaderView> with SingleTickerProviderStateM
     ),
   );
 
-  Widget _handle(ReaderPalette palette) => ListenableBuilder(
-    listenable: Listenable.merge([_scroll, _lens]),
+  void _dragLens(double y) {
+    final on = _slice == null ? null : _paged!.lines(_page);
+    if (on == null) return;
+    final count = widget.focus.count;
+    // The finger holds the middle of the lens, which stays on the page.
+    final to = _layout.lineAtY(_onPage(Offset(0, y)).dy) - (count - 1) ~/ 2;
+    final int last = math.max(on.$1, on.$2 - count + 1);
+    final line = to.clamp(on.$1, last);
+    if (line != c.lensLine) c.select(line);
+  }
+
+  Widget _handle(ReaderPalette palette, int page) => ListenableBuilder(
+    listenable: _lens,
     builder: (context, _) {
       final at = _lens.value;
-      if (at == null) return const SizedBox.shrink();
-      final shift = _topPad - _offset;
-      if (at.$2 + shift < 0 || at.$1 + shift > _viewport || _viewport < 48) return const SizedBox.shrink();
-      // Stays on the page, also when part of the lens is scrolled away.
-      final y = ((at.$1 + at.$2) / 2 + shift).clamp(24.0, _viewport - 24);
+      final (top, bottom) = pages[page];
+      if (at == null || at.$2 <= top + 1 || at.$1 >= bottom - 1 || _viewport < 48) return const SizedBox.shrink();
+      final y = ((math.max(at.$1, top) + math.min(at.$2, bottom)) / 2 + pagePadding - top).clamp(24.0, _viewport - 24);
       return Positioned(
         right: 0,
         top: y - 24,
@@ -473,18 +625,12 @@ class _ReaderViewState extends State<ReaderView> with SingleTickerProviderStateM
           child: GestureDetector(
             key: const Key('lens-handle'),
             behavior: HitTestBehavior.opaque,
-            onTapUp: (d) => _tap(Offset(_layout!.width / 2, y - 24 + d.localPosition.dy)),
+            onTapUp: (d) => _tap(Offset(_layout.width / 2, y - 24 + d.localPosition.dy)),
             onVerticalDragStart: (_) => _dragY = y,
-            onVerticalDragUpdate: (d) {
-              final l = _layout!;
-              _dragY = (_dragY + d.delta.dy).clamp(0, _viewport);
-              final count = widget.focus.count;
-              // The finger holds the middle of the lens.
-              final to = l.lineAtY(_dragY + _offset - _topPad) - (count - 1) ~/ 2;
-              final int last = math.max(0, l.lines.length - count);
-              final line = to.clamp(0, last);
-              if (line != c.lensLine) _place(line);
-            },
+            onVerticalDragUpdate: (d) => _dragLens(_dragY += d.delta.dy),
+            // Holding it first is fine too, and does not select the text below.
+            onLongPressStart: (_) => _dragY = y,
+            onLongPressMoveUpdate: (d) => _dragLens(_dragY + d.offsetFromOrigin.dy),
             child: SizedBox.square(
               dimension: 48,
               child: Align(
@@ -505,10 +651,13 @@ class _ReaderViewState extends State<ReaderView> with SingleTickerProviderStateM
 }
 
 class _BlockPainter extends CustomPainter {
-  _BlockPainter(this.layout, this.index, this.c, this.palette)
+  _BlockPainter(this.layout, this.index, this.c, this.chapter, this.palette)
     : marks = c.marks,
       super(repaint: Listenable.merge([c.marks, c.selection, c.found, c.highlights]));
   final ReaderController c;
+
+  /// May be the one next to the open chapter, seen while turning to it.
+  final int chapter;
   final ChapterLayout layout;
   final int index;
   final ValueNotifier<ReaderMarks> marks;
@@ -527,8 +676,9 @@ class _BlockPainter extends CustomPainter {
     }
 
     for (final h in c.highlights.value) {
-      if (h.chapter == c.chapter?.index) wash(TextSpanRange(h.rangeStart, h.rangeEnd), palette.note);
+      if (h.chapter == chapter) wash(TextSpanRange(h.rangeStart, h.rangeEnd), palette.note);
     }
+    if (chapter != c.chapter?.index) return b.painter!.paint(canvas, b.textOffset);
     if (c.found.value case final found?) wash(found, palette.note);
     if (c.selection.value case final selected?) wash(selected, palette.marker.withValues(alpha: 0.35));
     if (m.sentence case final sentence?) {

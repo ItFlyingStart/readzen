@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' show ClipOp;
 
 import 'package:material_ui/material_ui.dart';
@@ -66,20 +67,22 @@ class LensPainter extends CustomPainter {
     required this.position,
     required Listenable repaint,
     required this.top,
-    required this.height,
+    required this.page,
     required this.margin,
     required this.focus,
     required this.palette,
     this.veil = false,
     this.keepClear,
   }) : super(repaint: repaint);
-  final LensPosition position;
 
-  /// Screen position of the top of the chapter, which changes by scrolling.
-  final double Function() top;
+  /// Top and bottom of the lens in the chapter, or null without one.
+  final (double, double)? Function() position;
 
-  /// Height of the chapter's text.
-  final double height;
+  /// Screen position of the top of the chapter.
+  final double top;
+
+  /// The part of the chapter that is on this page.
+  final (double, double) page;
   final double margin;
   final FocusSettings focus;
   final ReaderPalette palette;
@@ -92,9 +95,11 @@ class LensPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final at = position.value;
-    if (at == null) return;
-    final y = top();
+    final lens = position();
+    if (lens == null || lens.$2 <= page.$1 + 1 || lens.$1 >= page.$2 - 1) return;
+    // A lens over the end of the page goes on at the next one.
+    final at = (math.max(lens.$1, page.$1), math.min(lens.$2, page.$2));
+    final y = top;
     canvas.clipRect(Offset.zero & size);
     if (veil) return _paintVeil(canvas, size, y, at);
     if (focus.mode == FocusMode.ruler) {
@@ -105,7 +110,6 @@ class LensPainter extends CustomPainter {
       return;
     }
     final rect = Rect.fromLTRB(margin - 10, y + at.$1 - _edge, size.width - margin + 10, y + at.$2 + _edge);
-    if (rect.bottom < 0 || rect.top > size.height) return;
     final clear = palette.highlight.withValues(alpha: 0);
     final fade = _edge / rect.height;
     canvas.drawRRect(
@@ -123,8 +127,7 @@ class LensPainter extends CustomPainter {
   void _paintVeil(Canvas canvas, Size size, double y, (double, double) at) {
     final strength = focus.dimming > palette.dimLimit ? palette.dimLimit : focus.dimming;
     if (strength == 0 || focus.mode == FocusMode.ruler) return;
-    // The button after the text stays bright.
-    canvas.clipRect(Rect.fromLTRB(0, y, size.width, y + height));
+    canvas.clipRect(Rect.fromLTRB(0, y + page.$1, size.width, y + page.$2));
     for (final r in [at, ?keepClear?.call()]) {
       canvas.clipRect(Rect.fromLTRB(0, y + r.$1, size.width, y + r.$2), clipOp: ClipOp.difference);
     }

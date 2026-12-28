@@ -689,11 +689,11 @@ abstract class AppLocalizations {
   /// **'Next chapter'**
   String get nextChapter;
 
-  /// No description provided for @finishBook.
+  /// No description provided for @bookFinished.
   ///
   /// In en, this message translates to:
-  /// **'Finish book'**
-  String get finishBook;
+  /// **'You have finished this book'**
+  String get bookFinished;
 
   /// No description provided for @contents.
   ///
