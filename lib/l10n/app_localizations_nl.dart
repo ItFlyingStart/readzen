@@ -1553,4 +1553,81 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get readWithLens => 'Lezen met de lens';
+
+  @override
+  String get searchBook => 'Zoeken in dit boek';
+
+  @override
+  String get clear => 'Wissen';
+
+  @override
+  String get highlight => 'Markeren';
+
+  @override
+  String get lookUp => 'Opzoeken';
+
+  @override
+  String get copy => 'Kopiëren';
+
+  @override
+  String get more => 'Meer';
+
+  @override
+  String get copied => 'Gekopieerd';
+
+  @override
+  String get noDictionary =>
+      'Geen woordenboek- of vertaalapp gevonden op deze telefoon. Installeer er een om woorden op te zoeken.';
+
+  @override
+  String get removeHighlight => 'Markering verwijderen';
+
+  @override
+  String get readingTools => 'Leeshulp';
+
+  @override
+  String get edgeTurns => 'Tik op de rand om te bladeren';
+
+  @override
+  String get volumeTurns => 'Bladeren met de volumeknoppen';
+
+  @override
+  String get bookAdded => 'Boek toegevoegd';
+
+  @override
+  String backTo(String chapter) {
+    return 'Terug naar $chapter';
+  }
+
+  @override
+  String bookAddedTo(String category) {
+    return 'Toegevoegd aan $category';
+  }
+
+  @override
+  String chapterLeft(int minutes) {
+    return 'nog $minutes min in hoofdstuk';
+  }
+
+  @override
+  String searchMany(int n) {
+    return 'Meer dan $n plaatsen. Typ meer om te verfijnen.';
+  }
+
+  @override
+  String searchCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n plaatsen',
+      one: '1 plaats',
+      zero: 'Niets gevonden',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String highlightsCount(int n) {
+    return 'Markeringen ($n)';
+  }
 }

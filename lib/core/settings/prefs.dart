@@ -57,6 +57,10 @@ class Prefs {
   bool get breakSound => _get('breakSound', false);
   double get breakVolume => (values['breakVolume'] as num?)?.toDouble() ?? 0.5;
 
+  /// Ways to turn a page besides scrolling.
+  bool get edgeTurns => _get('edgeTurns', true);
+  bool get volumeTurns => _get('volumeTurns', false);
+
   bool get followSpeech => _get('followSpeech', true);
   NarrationPrefs narration(String language) =>
       NarrationPrefs.fromJson((values['narration:$language'] as Map?)?.cast<String, dynamic>() ?? const {});

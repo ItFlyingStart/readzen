@@ -822,5 +822,66 @@
   "hideControls": "Hide reading controls",
   "chapterDone": "End of this chapter. Continue with the next?",
   "stayHere": "Stay here",
-  "readWithLens": "Read with the lens"
+  "readWithLens": "Read with the lens",
+  "searchBook": "Search in this book",
+  "clear": "Clear",
+  "highlight": "Highlight",
+  "lookUp": "Look up",
+  "copy": "Copy",
+  "more": "More",
+  "copied": "Copied",
+  "noDictionary": "No dictionary or translation app found on this phone. Install one to look up words.",
+  "removeHighlight": "Remove highlight",
+  "readingTools": "Reading tools",
+  "edgeTurns": "Tap the edges to turn the page",
+  "volumeTurns": "Turn pages with the volume buttons",
+  "bookAdded": "Book added",
+  "backTo": "Back to {chapter}",
+  "@backTo": {
+    "placeholders": {
+      "chapter": {
+        "type": "String"
+      }
+    }
+  },
+  "bookAddedTo": "Added to {category}",
+  "@bookAddedTo": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "chapterLeft": "{minutes} min left in chapter",
+  "@chapterLeft": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "searchMany": "More than {n} places. Type more to narrow it down.",
+  "@searchMany": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "searchCount": "{n, plural, =0{Nothing found} =1{1 place} other{{n} places}}",
+  "@searchCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "highlightsCount": "Highlights ({n})",
+  "@highlightsCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  }
 }

@@ -88,6 +88,7 @@ void main() {
     final h = await Harness.start(tester);
     await h.go('/book/1');
     await h.tap(find.byTooltip('More options'));
+    await h.tap(find.text('Reading tools'));
     await h.tap(find.text('How alert are you?'));
     await h.tap(find.text('Very sleepy'));
     expect(find.text('Time to rest'), findsOneWidget);

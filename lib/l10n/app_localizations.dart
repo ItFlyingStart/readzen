@@ -2698,6 +2698,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Read with the lens'**
   String get readWithLens;
+
+  /// No description provided for @searchBook.
+  ///
+  /// In en, this message translates to:
+  /// **'Search in this book'**
+  String get searchBook;
+
+  /// No description provided for @clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clear;
+
+  /// No description provided for @highlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlight'**
+  String get highlight;
+
+  /// No description provided for @lookUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Look up'**
+  String get lookUp;
+
+  /// No description provided for @copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get copy;
+
+  /// No description provided for @more.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get more;
+
+  /// No description provided for @copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get copied;
+
+  /// No description provided for @noDictionary.
+  ///
+  /// In en, this message translates to:
+  /// **'No dictionary or translation app found on this phone. Install one to look up words.'**
+  String get noDictionary;
+
+  /// No description provided for @removeHighlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove highlight'**
+  String get removeHighlight;
+
+  /// No description provided for @readingTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading tools'**
+  String get readingTools;
+
+  /// No description provided for @edgeTurns.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the edges to turn the page'**
+  String get edgeTurns;
+
+  /// No description provided for @volumeTurns.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn pages with the volume buttons'**
+  String get volumeTurns;
+
+  /// No description provided for @bookAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Book added'**
+  String get bookAdded;
+
+  /// No description provided for @backTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to {chapter}'**
+  String backTo(String chapter);
+
+  /// No description provided for @bookAddedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Added to {category}'**
+  String bookAddedTo(String category);
+
+  /// No description provided for @chapterLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min left in chapter'**
+  String chapterLeft(int minutes);
+
+  /// No description provided for @searchMany.
+  ///
+  /// In en, this message translates to:
+  /// **'More than {n} places. Type more to narrow it down.'**
+  String searchMany(int n);
+
+  /// No description provided for @searchCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n, plural, =0{Nothing found} =1{1 place} other{{n} places}}'**
+  String searchCount(int n);
+
+  /// No description provided for @highlightsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Highlights ({n})'**
+  String highlightsCount(int n);
 }
 
 class _AppLocalizationsDelegate

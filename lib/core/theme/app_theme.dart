@@ -46,6 +46,9 @@ class ReaderPalette {
   final Color link;
   Brightness get brightness => ThemeData.estimateBrightnessForColor(background);
 
+  /// Behind marked text.
+  Color get note => brightness == Brightness.dark ? const Color(0xFF5C4A1E) : const Color(0xFFFFDF7A);
+
   /// The strongest dimming that keeps text and links readable on this page.
   double get dimLimit {
     for (var i = 80; i > 0; i--) {

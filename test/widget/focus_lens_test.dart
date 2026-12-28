@@ -61,7 +61,62 @@ void main() {
     expect(_list(h).controller!.offset, greaterThan(scrolled));
     await tester.longPressAt(_at(h, 14));
     await h.settle();
+    await h.tap(find.text('More'));
     expect(find.text('Listen from here'), findsOneWidget);
+    await h.end();
+  });
+
+  testWidgets('scrolling past the lens takes it along, and keeps the place', (tester) async {
+    final h = await Harness.start(tester);
+    await h.go('/book/1');
+    var c = _c(h);
+    final page = tester.getSize(find.byType(ReaderView)).height;
+    (double, double) lens() {
+      final v = _painter(h).position.value!, shift = 24 - _list(h).controller!.offset;
+      return (v.$1 + shift, v.$2 + shift);
+    }
+
+    await tester.dragFrom(_at(h, 8), const Offset(0, -20)); // still in sight, so it stays
+    await h.settle();
+    expect(c.lensLine, 0);
+    await tester.pump(const Duration(seconds: 30));
+    final start = tester.getCenter(find.byType(ReaderView));
+    await tester.dragFrom(start, Offset(0, -page * 0.8));
+    await h.settle();
+    final down = c.lensLine;
+    expect(down, greaterThan(3));
+    expect(lens().$1, inInclusiveRange(-1, 90));
+    await tester.dragFrom(start, Offset(0, page * 0.2)); // back, with the lens in sight
+    await h.settle();
+    expect(c.lensLine, down);
+    await tester.dragFrom(start, Offset(0, -page * 0.6));
+    await h.settle();
+    final place = c.offset;
+    await h.controls();
+    await h.tap(find.text('Bookmark'));
+    final marks = await tester.runAsync(() => h.db.select(h.db.bookmarks).get());
+    expect(marks!.single.textOffset, place);
+    await h.back();
+    await h.go('/book/1');
+    c = _c(h);
+    expect(c.offset, place);
+    await tester.dragFrom(start, Offset(0, page * 0.45)); // the lens leaves at the bottom
+    await h.settle();
+    expect(lens().$1, greaterThan(0));
+    expect(lens().$2, lessThanOrEqualTo(page + 1));
+    await h.end();
+  });
+
+  testWidgets('scrolling while listening leaves the spoken place alone', (tester) async {
+    final h = await Harness.start(tester);
+    await h.go('/book/1');
+    await h.controls();
+    await h.tap(find.text('Listen'));
+    final c = _c(h);
+    final place = c.offset;
+    await tester.dragFrom(_at(h, 6), const Offset(0, -300));
+    await h.settle();
+    expect(c.offset, place);
     await h.end();
   });
 

@@ -10,15 +10,19 @@ import '../../core/database/database.dart';
 import '../../core/providers.dart';
 import '../../core/settings/focus_settings.dart';
 import '../../core/settings/prefs.dart';
+import '../../core/system/system_channel.dart';
 import '../../core/text/blocks.dart';
 import '../../core/theme/app_theme.dart';
 import '../alert/sprint.dart';
 import '../focus_lens/focus_sheet.dart';
 import '../home/home_screen.dart' show goalText;
+import '../library/library_screen.dart' show editBook;
+import '../library/reading_strategy.dart' show personalPace;
 import '../library/strategy_sheet.dart';
 import '../narration/narration_bar.dart';
 import '../narration/narration_controller.dart';
 import '../zen/break_screen.dart';
+import 'book_search.dart';
 import 'reader_controller.dart';
 import 'reader_sheets.dart';
 import 'reader_view.dart';
@@ -27,6 +31,9 @@ String formatDuration(Duration d) {
   final s = d.inSeconds < 0 ? 0 : d.inSeconds;
   return '${(s ~/ 60).toString().padLeft(2, '0')}:${(s % 60).toString().padLeft(2, '0')}';
 }
+
+/// Words a minute, measured once there is enough reading to measure.
+final _paceProvider = Provider.autoDispose<int>((ref) => personalPace(ref.watch(sessionsProvider).value ?? const []));
 
 class ReaderScreen extends ConsumerStatefulWidget {
   const ReaderScreen({super.key, required this.bookId, this.practise = false});
@@ -52,6 +59,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    HardwareKeyboard.instance.addHandler(_key);
     final prefs = ref.read(prefsProvider.notifier);
     final db = ref.read(dbProvider);
     c = ReaderController(db: db, prefs: () => ref.read(prefsProvider), putPref: prefs.put, now: ref.read(nowProvider));
@@ -69,11 +77,29 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
           .into(db.listeningSessions)
           .insert(ListeningSessionsCompanion.insert(bookId: Value(widget.bookId), startedAt: at, seconds: seconds)),
     )..addListener(_narrationChanged);
+    // A message would cover what can be done with the selected text.
+    c.selection.addListener(() => c.selection.value == null ? null : ScaffoldMessenger.of(context).removeCurrentSnackBar());
     c.load(widget.bookId).then((ok) {
       if (!mounted) return;
       setState(() => ok ? _ready = true : _missing = true);
       if (ok && widget.practise) WidgetsBinding.instance.addPostFrameCallback((_) => _speakHere());
     });
+  }
+
+  /// Page turning with a keyboard, a remote or, when chosen, the volume buttons.
+  bool _key(KeyEvent e) {
+    if (!_ready || !mounted || ModalRoute.of(context)?.isCurrent != true) return false;
+    final volume = ref.read(prefsProvider).volumeTurns && !narration.active;
+    final direction = switch (e.logicalKey) {
+      LogicalKeyboardKey.pageDown || LogicalKeyboardKey.arrowRight => 1,
+      LogicalKeyboardKey.pageUp || LogicalKeyboardKey.arrowLeft => -1,
+      LogicalKeyboardKey.audioVolumeDown when volume => 1,
+      LogicalKeyboardKey.audioVolumeUp when volume => -1,
+      _ => 0,
+    };
+    if (direction == 0) return false;
+    if (e is KeyDownEvent) c.turnPage?.call(direction);
+    return true;
   }
 
   /// Speech needs a language; without one in the book, use the app's.
@@ -104,6 +130,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    HardwareKeyboard.instance.removeHandler(_key);
     narration
       ..removeListener(_narrationChanged)
       ..dispose();
@@ -140,9 +167,99 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
     withNote ? await editNote(context, db, row) : toast(context, context.l.bookmarkAdded);
   }
 
-  void _blockMenu(TextBlock block, int offset) {
+  String _selected() => c.chapter!.text.substring(c.selection.value!.start, c.selection.value!.end);
+
+  Future<void> _highlight({bool withNote = false}) async {
+    final db = ref.read(dbProvider);
+    final row = await db.addHighlight(c.book.id, c.chapter!.index, c.selection.value!, c.chapter!.text);
+    c.selection.value = null;
+    if (withNote && mounted) await editHighlightNote(context, db, row);
+  }
+
+  Future<void> _copy(String text) async {
+    await Clipboard.setData(ClipboardData(text: text));
+    if (mounted) toast(context, context.l.copied);
+  }
+
+  Future<void> _lookUp(String text) async {
+    c.selection.value = null;
+    if (!await SystemChannel.lookUp(text) && mounted) toast(context, context.l.noDictionary);
+  }
+
+  Widget _selectionBar(ThemeData theme) => Theme(
+    data: theme,
+    child: Builder(
+      builder: (context) {
+        final l = context.l;
+        return Material(
+          color: context.colors.surfaceContainer,
+          elevation: 3,
+          borderRadius: BorderRadius.circular(Radii.card),
+          clipBehavior: Clip.antiAlias,
+          child: Padding(
+            padding: const EdgeInsets.all(8),
+            child: Row(
+              children: [
+                _Tool(Icons.border_color_outlined, l.highlight, _highlight),
+                _Tool(Icons.menu_book_outlined, l.lookUp, () => _lookUp(_selected())),
+                _Tool(Icons.edit_note, l.note, () => _highlight(withNote: true)),
+                _Tool(Icons.copy, l.copy, () {
+                  final text = _selected();
+                  c.selection.value = null;
+                  _copy(text);
+                }),
+                _Tool(Icons.more_horiz, l.more, () {
+                  final at = c.selection.value!.start;
+                  c.selection.value = null;
+                  final block = c.chapter!.blocks.where((b) => at >= b.start && at < b.end).firstOrNull;
+                  if (block != null) _blockMenu(block, at);
+                }),
+              ],
+            ),
+          ),
+        );
+      },
+    ),
+  );
+
+  /// Shows marked text with its note.
+  void _openHighlight(Highlight h) {
     final l = context.l;
-    Widget item(IconData icon, String label, VoidCallback run) => ListTile(
+    final db = ref.read(dbProvider);
+    _sheet<void>(
+      l.highlight,
+      Builder(
+        builder: (context) => Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 8,
+          children: [
+            Text(h.excerpt, maxLines: 8, overflow: TextOverflow.ellipsis),
+            if (h.note.isNotEmpty) Text(h.note, style: context.type.bodyMedium?.copyWith(color: context.colors.onSurfaceVariant)),
+            _item(Icons.edit_note, h.note.isEmpty ? l.addNote : l.editNote, () => editHighlightNote(this.context, db, h)),
+            _item(Icons.copy, l.copy, () => _copy(h.excerpt)),
+            _item(Icons.delete_outline, l.removeHighlight, () => (db.delete(db.highlights)..where((x) => x.id.equals(h.id))).go()),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _search() async {
+    c.suspend('sheet');
+    final hit = await Navigator.of(context).push<SearchHit>(
+      MaterialPageRoute(
+        builder: (_) => SearchScreen(db: ref.read(dbProvider), bookId: widget.bookId),
+      ),
+    );
+    if (!mounted) return;
+    c.unsuspend('sheet');
+    if (hit == null) return;
+    await c.goTo(hit.chapter, hit.range.start, remember: true);
+    if (mounted) c.found.value = hit.range;
+  }
+
+  Widget _item(IconData icon, String label, VoidCallback run) => Builder(
+    builder: (context) => ListTile(
       contentPadding: EdgeInsets.zero,
       leading: Icon(icon),
       title: Text(label),
@@ -150,15 +267,19 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
         Navigator.pop(context);
         run();
       },
-    );
+    ),
+  );
+
+  void _blockMenu(TextBlock block, int offset) {
+    final l = context.l;
     _sheet<void>(
       l.paragraphOptions,
       Column(
         children: [
-          item(Icons.headphones, l.listenFromHere, () => _listen(offset)),
-          item(Icons.record_voice_over_outlined, l.practiseAloud, () => _speak(block)),
-          item(Icons.bookmark_add_outlined, l.addBookmark, () => _bookmark(offset)),
-          item(Icons.edit_note, l.addNote, () => _bookmark(offset, withNote: true)),
+          _item(Icons.headphones, l.listenFromHere, () => _listen(offset)),
+          _item(Icons.record_voice_over_outlined, l.practiseAloud, () => _speak(block)),
+          _item(Icons.bookmark_add_outlined, l.addBookmark, () => _bookmark(offset)),
+          _item(Icons.edit_note, l.addNote, () => _bookmark(offset, withNote: true)),
         ],
       ),
     );
@@ -295,30 +416,39 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
     if (c.move(delta) && ref.read(prefsProvider).focus(widget.bookId).haptics) HapticFeedback.selectionClick();
   }
 
-  void _contents() => _sheet<void>(context.l.contents, ContentsPanel(controller: c));
+  void _contents() {
+    setState(() => _controls = false);
+    _sheet<void>(context.l.contents, ContentsPanel(controller: c));
+  }
 
   void _more() {
     final l = context.l;
-    Widget item(IconData icon, String label, VoidCallback run) => ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: Icon(icon),
-      title: Text(label),
-      onTap: () {
-        Navigator.pop(context);
-        run();
-      },
-    );
     _sheet<void>(
       c.book.title,
       Column(
         children: [
           const _TodayRow(),
-          item(Icons.toc, l.contents, _contents),
-          item(modeIcon(c.mode), '${l.readingMode}: ${modeName(context, c.mode)}', _mode),
-          item(Icons.route_outlined, l.strategy, _strategy),
-          item(Icons.timer_outlined, l.startSprint, _sprintSetup),
-          item(Icons.spa_outlined, l.takeBreak, _breakMenu),
-          item(Icons.bolt_outlined, l.howAlert, _alertness),
+          _item(Icons.search, l.searchBook, _search),
+          _item(Icons.edit_outlined, l.bookDetails, () => editBook(context, ref, c.book)),
+          _item(Icons.tune, l.readingTools, _tools),
+        ],
+      ),
+    );
+  }
+
+  /// Everything that is not needed to simply read.
+  void _tools() {
+    final l = context.l;
+    _sheet<void>(
+      l.readingTools,
+      Column(
+        children: [
+          _item(modeIcon(c.mode), '${l.readingMode}: ${modeName(context, c.mode)}', _mode),
+          _item(Icons.route_outlined, l.strategy, _strategy),
+          _item(Icons.timer_outlined, l.startSprint, _sprintSetup),
+          _item(Icons.record_voice_over_outlined, l.practiseAloud, _speakHere),
+          _item(Icons.spa_outlined, l.takeBreak, _breakMenu),
+          _item(Icons.bolt_outlined, l.howAlert, _alertness),
         ],
       ),
     );
@@ -336,6 +466,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
     ref.listen(prefsProvider, (_, _) => c.applyPrefs());
     final settings = ref.watch(prefsProvider).reader(widget.bookId);
     final focus = ref.watch(prefsProvider).focus(widget.bookId);
+    final pace = ref.watch(_paceProvider);
     final palette = ReaderPalette.of(settings.palette);
     final base = appTheme(palette.brightness);
     final theme = base.copyWith(
@@ -343,7 +474,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
       appBarTheme: base.appBarTheme.copyWith(backgroundColor: palette.background, foregroundColor: palette.text, scrolledUnderElevation: 0),
     );
     return ListenableBuilder(
-      listenable: c,
+      listenable: Listenable.merge([c, c.selection]),
       builder: (context, _) {
         if (c.saveFailed && !_warned) {
           _warned = true;
@@ -354,45 +485,58 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
         // Hidden controls would be unreachable with a screen reader.
         final always = MediaQuery.accessibleNavigationOf(context);
         final show = _controls || always;
-        return Theme(
-          data: theme,
-          child: Scaffold(
-            appBar: AppBar(
-              title: Text(c.book.title, style: theme.textTheme.titleMedium?.copyWith(color: palette.text)),
-              actions: [
-                IconButton(
-                  tooltip: l.appearance,
-                  icon: const Icon(Icons.text_format),
-                  onPressed: () => _sheet<void>(l.appearance, ReaderSettingsPanel(bookId: widget.bookId)),
-                ),
-                IconButton(tooltip: l.moreOptions, icon: const Icon(Icons.more_vert), onPressed: _more),
-              ],
-            ),
-            body: SafeArea(
-              child: Column(
-                children: [
-                  Expanded(
-                    child: Stack(
-                      children: [
-                        Positioned.fill(
-                          child: ReaderView(
-                            controller: c,
-                            settings: settings,
-                            focus: focus,
-                            controlsShown: _controls,
-                            imagePath: (n) => ref.read(bookRepositoryProvider).imagePath(c.book, n),
-                            onToggleControls: () => setState(() => _controls = !_controls),
-                            onBlockMenu: _blockMenu,
-                          ),
-                        ),
-                        // Lies over the page, so showing it does not move the text.
-                        if (show && !always) Positioned(left: 8, right: 8, bottom: 8, child: _panel(theme, focus, always)),
-                      ],
-                    ),
+        final selecting = c.selection.value != null;
+        return PopScope(
+          // Back first lets go of the selection, then returns from a jump.
+          canPop: !selecting && !c.canReturn,
+          onPopInvokedWithResult: (left, _) {
+            if (left) return;
+            selecting ? c.selection.value = null : c.goBack();
+          },
+          child: Theme(
+            data: theme,
+            child: Scaffold(
+              appBar: AppBar(
+                leading: BackButton(onPressed: () => context.pop()),
+                title: Text(c.book.title, style: theme.textTheme.titleMedium?.copyWith(color: palette.text)),
+                actions: [
+                  IconButton(
+                    tooltip: l.appearance,
+                    icon: const Icon(Icons.text_format),
+                    onPressed: () => _sheet<void>(l.appearance, ReaderSettingsPanel(bookId: widget.bookId)),
                   ),
-                  if (always) _panel(theme, focus, always),
-                  _bottom(theme, settings, focus),
+                  IconButton(tooltip: l.moreOptions, icon: const Icon(Icons.more_vert), onPressed: _more),
                 ],
+              ),
+              body: SafeArea(
+                child: Column(
+                  children: [
+                    Expanded(
+                      child: Stack(
+                        children: [
+                          Positioned.fill(
+                            child: ReaderView(
+                              controller: c,
+                              settings: settings,
+                              focus: focus,
+                              controlsShown: _controls,
+                              imagePath: (n) => ref.read(bookRepositoryProvider).imagePath(c.book, n),
+                              onToggleControls: () => setState(() => _controls = !_controls),
+                              onBlockMenu: _blockMenu,
+                              onHighlight: _openHighlight,
+                              selectionBar: _selectionBar(theme),
+                              edgeTurns: ref.watch(prefsProvider).edgeTurns,
+                            ),
+                          ),
+                          // Lies over the page, so showing it does not move the text.
+                          if (show && !always) Positioned(left: 8, right: 8, bottom: 8, child: _panel(theme, focus, always)),
+                        ],
+                      ),
+                    ),
+                    if (always) _panel(theme, focus, always),
+                    _bottom(theme, settings, focus, pace),
+                  ],
+                ),
               ),
             ),
           ),
@@ -464,7 +608,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
   );
 
   /// Always there: the place in the book, and whatever is running.
-  Widget _bottom(ThemeData theme, ReaderSettings settings, FocusSettings focus) => Theme(
+  Widget _bottom(ThemeData theme, ReaderSettings settings, FocusSettings focus, int pace) => Theme(
     data: theme,
     child: Builder(
       builder: (context) => Column(
@@ -495,13 +639,36 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
                 ),
               ),
             ),
-          _place(context, focus),
+          if (c.canReturn)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(12, 0, 8, 0),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: TextButton.icon(
+                        onPressed: c.goBack,
+                        icon: const Icon(Icons.undo),
+                        label: Text(
+                          context.l.backTo(c.chapters[c.returnChapter].title ?? context.l.chapterN(c.returnChapter + 1)),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                  ),
+                  IconButton(tooltip: context.l.stayHere, onPressed: c.forgetReturn, icon: const Icon(Icons.close)),
+                ],
+              ),
+            ),
+          _place(context, focus, pace),
         ],
       ),
     ),
   );
 
-  Widget _place(BuildContext context, FocusSettings focus) => Padding(
+  Widget _place(BuildContext context, FocusSettings focus, int pace) => Padding(
     padding: const EdgeInsets.fromLTRB(20, 0, 8, 4),
     child: Row(
       children: [
@@ -512,12 +679,28 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 6,
               children: [
-                Text(
-                  '${c.chapters[c.chapter!.index].title ?? context.l.chapterOf(c.chapter!.index + 1, c.chapters.length)}'
-                  ' · ${context.l.percentRead((c.progress * 100).round())}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: context.type.labelSmall,
+                Row(
+                  spacing: 12,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        c.chapters[c.chapter!.index].title ?? context.l.chapterOf(c.chapter!.index + 1, c.chapters.length),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.type.labelSmall,
+                      ),
+                    ),
+                    Flexible(
+                      child: Text(
+                        '${context.l.chapterLeft((c.wordsLeftInChapter / pace).ceil())} · ${(c.progress * 100).round()}%',
+                        semanticsLabel:
+                            '${context.l.chapterLeft((c.wordsLeftInChapter / pace).ceil())}, ${context.l.percentRead((c.progress * 100).round())}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: context.type.labelSmall,
+                      ),
+                    ),
+                  ],
                 ),
                 ExcludeSemantics(
                   child: LinearProgressIndicator(value: c.progress, minHeight: 3, borderRadius: BorderRadius.circular(2)),
@@ -562,7 +745,6 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
               style: context.type.bodySmall,
             ),
           ),
-          IconButton(tooltip: context.l.contents, icon: const Icon(Icons.toc), onPressed: _contents),
         ],
       );
     },
@@ -574,7 +756,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
       children: [
         _Tool(Icons.center_focus_strong_outlined, l.focus, _focusSheet, selected: focus.on),
         _Tool(Icons.headphones, l.listen, () => narration.active ? narration.stop() : _listen(), selected: narration.active),
-        _Tool(Icons.record_voice_over_outlined, l.speak, _speakHere),
+        _Tool(Icons.toc, l.contents, _contents),
         _Tool(Icons.bookmark_add_outlined, l.bookmark, () => _bookmark(c.offset)),
       ],
     );

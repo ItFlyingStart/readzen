@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
@@ -106,9 +108,9 @@ Future<void> importBook(BuildContext context, WidgetRef ref) async {
     final db = ref.read(dbProvider);
     final category = suggestCategory(title: r.title, author: r.author, subjects: r.subjects, genreName: (g) => genreLabel(context, g));
     if (category != null) await db.assignCategory(r.bookId, category);
-    final book = await (db.select(db.books)..where((b) => b.id.equals(r.bookId))).getSingle();
-    if (context.mounted) await editBook(context, ref, book);
-    if (context.mounted) await showStrategy(context, r.bookId);
+    if (!context.mounted) return;
+    toast(context, category == null ? context.l.bookAdded : context.l.bookAddedTo(category));
+    unawaited(context.push('/book/${r.bookId}'));
   } catch (e) {
     if (!context.mounted) return;
     await showProblem(context, context.l.importFailed, importErrorText(context, e is ImportException ? e.error : ImportError.storage));

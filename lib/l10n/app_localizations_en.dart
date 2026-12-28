@@ -1547,4 +1547,81 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get readWithLens => 'Read with the lens';
+
+  @override
+  String get searchBook => 'Search in this book';
+
+  @override
+  String get clear => 'Clear';
+
+  @override
+  String get highlight => 'Highlight';
+
+  @override
+  String get lookUp => 'Look up';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String get more => 'More';
+
+  @override
+  String get copied => 'Copied';
+
+  @override
+  String get noDictionary =>
+      'No dictionary or translation app found on this phone. Install one to look up words.';
+
+  @override
+  String get removeHighlight => 'Remove highlight';
+
+  @override
+  String get readingTools => 'Reading tools';
+
+  @override
+  String get edgeTurns => 'Tap the edges to turn the page';
+
+  @override
+  String get volumeTurns => 'Turn pages with the volume buttons';
+
+  @override
+  String get bookAdded => 'Book added';
+
+  @override
+  String backTo(String chapter) {
+    return 'Back to $chapter';
+  }
+
+  @override
+  String bookAddedTo(String category) {
+    return 'Added to $category';
+  }
+
+  @override
+  String chapterLeft(int minutes) {
+    return '$minutes min left in chapter';
+  }
+
+  @override
+  String searchMany(int n) {
+    return 'More than $n places. Type more to narrow it down.';
+  }
+
+  @override
+  String searchCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n places',
+      one: '1 place',
+      zero: 'Nothing found',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String highlightsCount(int n) {
+    return 'Highlights ($n)';
+  }
 }

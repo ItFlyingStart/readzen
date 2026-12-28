@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart' hide TextSpan;
@@ -209,6 +210,66 @@ class ChapterLayout {
     if (painter == null) return null;
     final local = point - Offset(b.textOffset.dx, b.top + b.textOffset.dy);
     return b.block.start + painter.getPositionForOffset(local).offset;
+  }
+
+  /// The word nearest to a point, or null where there is no text.
+  TextSpanRange? wordAt(Offset point) {
+    final o = offsetAt(point);
+    if (o == null) return null;
+    final b = blocks[blockAtY(point.dy)];
+    // At the end of a line or paragraph, take the word before it.
+    for (final at in [o, o - 1, o - 2]) {
+      if (at < b.block.start || at >= b.block.end) continue;
+      final w = b.painter!.getWordBoundary(TextPosition(offset: at - b.block.start));
+      final word = TextSpanRange(b.block.start + w.start, b.block.start + w.end);
+      if (RegExp(r'[\p{L}\p{N}]', unicode: true).hasMatch(text.substring(word.start, word.end))) return word;
+    }
+    return null;
+  }
+
+  /// Box of the first or last character of a range, in chapter coordinates.
+  Rect? edgeOf(TextSpanRange r, {required bool end}) {
+    final at = end ? r.end - 1 : r.start;
+    final line = lineAtOffset(at);
+    if (line < 0) return null;
+    final b = blocks[lines[line].block];
+    final boxes = boxesFor(b, TextSpanRange(at, at + 1));
+    return boxes.isEmpty ? null : boxes.first.shift(Offset(0, b.top));
+  }
+
+  /// Where the page must start to show what follows [bottom], the end of the
+  /// page that starts at [top]. Null at the end of the chapter.
+  double? pageAfter(double top, double bottom) {
+    if (bottom >= height) return null;
+    for (final (from, to) in _rows()) {
+      if (to <= bottom + 1) continue;
+      return from <= top + 1 ? bottom : math.min(from, bottom); // taller than the page
+    }
+    return null;
+  }
+
+  /// Where the page must start so that it ends just before [top].
+  double? pageBefore(double top, double viewport) {
+    if (top <= 1) return null;
+    final from = top - viewport;
+    if (from <= 0) return 0;
+    for (final (start, _) in _rows()) {
+      if (start >= from - 1) return math.min(start, top - 1);
+    }
+    return from;
+  }
+
+  /// Everything that must not be cut in two: lines and pictures.
+  Iterable<(double, double)> _rows() sync* {
+    for (final b in blocks) {
+      if (b.lineCount == 0) {
+        yield (b.top, b.top + b.height);
+      } else {
+        for (final l in lines.getRange(b.firstLine, b.firstLine + b.lineCount)) {
+          yield (l.top, l.bottom);
+        }
+      }
+    }
   }
 
   String? linkAt(Offset point) {

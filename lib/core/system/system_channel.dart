@@ -10,9 +10,13 @@ abstract final class SystemChannel {
   /// Free bytes in the app's private storage, or null when unknown.
   static Future<int?> freeSpace() => _call<int>('freeSpace');
 
-  static Future<T?> _call<T>(String method) async {
+  /// Offers [text] to the dictionary and translation apps on this phone.
+  /// Returns false when there are none.
+  static Future<bool> lookUp(String text) async => await _call<bool>('lookUp', text) ?? false;
+
+  static Future<T?> _call<T>(String method, [Object? arguments]) async {
     try {
-      return await _channel.invokeMethod<T>(method);
+      return await _channel.invokeMethod<T>(method, arguments);
     } on PlatformException {
       return null;
     } on MissingPluginException {

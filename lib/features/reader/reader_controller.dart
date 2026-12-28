@@ -74,6 +74,20 @@ class ReaderController extends ChangeNotifier {
 
   final marks = ValueNotifier(const ReaderMarks());
 
+  /// Text picked by a long press, for copying, marking or looking up.
+  final selection = ValueNotifier<TextSpanRange?>(null);
+
+  /// What a search led to, until the page is touched.
+  final found = ValueNotifier<TextSpanRange?>(null);
+
+  /// Marked text of the whole book.
+  final highlights = ValueNotifier<List<Highlight>>(const []);
+  StreamSubscription<List<Highlight>>? _highlightChanges;
+
+  /// Where the reader was before following a link or opening a far place.
+  (int, int)? _from;
+  int _wordsSinceJump = 0;
+
   /// Ticks once per second for timers, so the page itself is not rebuilt.
   final ticker = ValueNotifier(0);
 
@@ -88,6 +102,9 @@ class ReaderController extends ChangeNotifier {
   int sessionWords = 0;
 
   ChapterLayout? layout;
+
+  /// Set by the view; shows the next (1) or previous (-1) page.
+  void Function(int direction)? turnPage;
 
   /// Set by the view; scrolls a line into comfortable view.
   void Function(int line)? reveal;
@@ -126,6 +143,7 @@ class ReaderController extends ChangeNotifier {
     applyPrefs();
     await _open(position?.chapter ?? 0, position?.textOffset ?? 0);
     if (_disposed) return false;
+    _highlightChanges = (db.select(db.highlights)..where((h) => h.bookId.equals(bookId))).watch().listen((rows) => highlights.value = rows);
     clock.start();
     _timer = Timer.periodic(const Duration(seconds: 1), (_) => tick());
     _enqueue(_savePosition);
@@ -147,6 +165,7 @@ class ReaderController extends ChangeNotifier {
     final row = await (db.select(db.chapters)..where((c) => c.bookId.equals(book.id) & c.ordinal.equals(i))).getSingle();
     if (_disposed) return;
     layout = null;
+    selection.value = found.value = null;
     _notices.remove(ReaderNotice.chapterEnd);
     chapter = OpenChapter(row);
     offset = at.clamp(0, chapter!.text.length);
@@ -156,8 +175,13 @@ class ReaderController extends ChangeNotifier {
   }
 
   /// Opens a place chosen by the user. Text in between is not counted.
-  Future<void> goTo(int index, int at) async {
+  ///
+  /// With [remember], [goBack] returns to the place that is left.
+  Future<void> goTo(int index, int at, {bool remember = false}) async {
     stopAuto();
+    final here = (chapter!.index, offset);
+    if (remember && _from == null && here != (0, 0)) _from = here;
+    _wordsSinceJump = 0;
     if (chapter?.index == index && layout != null) {
       final line = layout!.lineAtOffset(at);
       if (line >= 0) select(line, jump: true);
@@ -167,11 +191,28 @@ class ReaderController extends ChangeNotifier {
     _enqueue(_savePosition);
   }
 
+  bool get canReturn => _from != null;
+  int get returnChapter => _from!.$1;
+
+  Future<void> goBack() async {
+    final to = _from;
+    forgetReturn();
+    if (to != null) await goTo(to.$1, to.$2);
+  }
+
+  /// The reader stays here.
+  void forgetReturn() {
+    if (_from == null) return;
+    _from = null;
+    notifyListeners();
+  }
+
   bool get hasNext => chapter!.index + 1 < chapters.length;
 
   /// Finishes this chapter and opens the next.
   Future<void> nextChapter() async {
     tracker.finish();
+    _from = null;
     if (hasNext) {
       await goTo(chapter!.index + 1, 0);
     } else {
@@ -184,6 +225,8 @@ class ReaderController extends ChangeNotifier {
   Future<void> previousChapter() async {
     if (chapter!.index > 0) await goTo(chapter!.index - 1, 0);
   }
+
+  int get wordsLeftInChapter => wordsInRange(chapter!.starts, offset, chapter!.text.length);
 
   double get progress {
     final total = chapters.fold(0, (a, c) => a + c.words);
@@ -252,6 +295,19 @@ class ReaderController extends ChangeNotifier {
     reveal?.call(line);
     if (autoAdvance) _scheduleAuto();
     notifyListeners();
+  }
+
+  /// The reader scrolled with the lens on. [range] is the text completely on
+  /// screen, and [line] the place of the lens, carried along if it was left behind.
+  void onScrolled(TextSpanRange range, int line) {
+    if (!lensOn || marks.value.sentence != null) return; // speech keeps its own place
+    final moved = line != lensLine;
+    if (moved) {
+      offset = layout!.lines[line].start;
+      _notices.remove(ReaderNotice.chapterEnd);
+      marks.value = ReaderMarks(lens: offset);
+    }
+    if ((moved || tracker.isFree) && !clock.isPaused) tracker.visible(range);
   }
 
   /// Free reading: [range] is the text completely on screen.
@@ -341,6 +397,8 @@ class ReaderController extends ChangeNotifier {
     final c = chapter!;
     final date = localDate(now());
     sessionWords += words;
+    // Reading on means staying here.
+    if (_from != null && (_wordsSinceJump += words) >= 250) forgetReturn();
     if (sprint.advance(words: words)) _finishSprint();
     final ended = c.sentences.any((s) => s.end > range.start && s.end <= range.end);
     if (checkpoints.onRead(words, sentenceEnded: ended)) {
@@ -513,12 +571,16 @@ class ReaderController extends ChangeNotifier {
   void dispose() {
     _timer?.cancel();
     _auto?.cancel();
+    unawaited(_highlightChanges?.cancel());
     if (chapter != null) {
       tick();
       unawaited(flush());
     }
     _disposed = true;
     marks.dispose();
+    selection.dispose();
+    found.dispose();
+    highlights.dispose();
     ticker.dispose();
     super.dispose();
   }

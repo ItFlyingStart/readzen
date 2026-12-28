@@ -15,6 +15,10 @@ permission. Books, notes, recordings and statistics stay on the phone.
 - A focus lens as a soft window of 1 to 7 lines, a single line or a ruler. It moves by
   tapping, dragging, the step buttons, reading aloud or at a set pace. Its settings are
   kept for each book, and it never changes the page layout.
+- Scroll, or turn pages by tapping the edges, with a keyboard or with the volume buttons.
+- Search in a book, highlights with notes, and a way back after following a link.
+- Look up selected words in a dictionary or translation app that is on the phone.
+- The time left in the chapter, at your own reading pace.
 - Five reading palettes, text size up to 200%, spacing, margins, notes and bookmarks.
 - A library as covers or a list, sorted by last read, title, author or progress.
 - Daily goals in estimated words or active minutes, with streaks and history.
@@ -34,6 +38,9 @@ Compare the SHA-256 value shown during import with the publisher's.
 
 ## Limitations
 
+- ReadZen has no dictionary of its own. Looking up a word hands it to the app you choose,
+  which may use the internet.
+- A selection or highlight stays within one chapter.
 - No PDF or KFX (the newest Kindle format), no books with DRM, and no publisher styling.
 - Pictures next to an HTML file are not imported.
 - Android does not let apps read the top level of the storage or the Download folder itself.

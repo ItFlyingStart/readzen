@@ -19,6 +19,13 @@ class ReadingTracker {
   TextSpanRange? _visible;
   TextSpanRange? _line;
 
+  /// The lens was put down here and has not moved on yet, so the time since then
+  /// may as well have been spent on the page around it.
+  bool _resting = false;
+
+  /// Text is being read by scrolling, not with the lens.
+  bool get isFree => _line == null;
+
   void openChapter(List<int> starts) {
     _starts = starts;
     _visible = _line = null;
@@ -52,20 +59,23 @@ class ReadingTracker {
     _visible = null;
     if (previous == line) return;
     _line = line;
-    if (previous == null || !sequential) {
+    _resting = previous == null || !sequential;
+    if (_resting) {
       _allowance = 0;
       _last = activeTime();
       return;
     }
-    _credit(previous, slack);
+    _credit(previous!, slack);
   }
 
   /// Free scrolling: text counts when it leaves through the top of the screen.
   void visible(TextSpanRange range) {
     final previous = _visible;
+    final resting = _line != null && _resting;
     _line = null;
     if (previous == range) return;
     _visible = range;
+    if (previous == null && resting) return; // the clock runs since the lens was put down
     if (previous == null || range.start >= previous.end || range.end <= previous.start) {
       if (previous != null && range.start >= previous.end) _credit(previous, _words(previous));
       _allowance = 0;

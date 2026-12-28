@@ -105,6 +105,9 @@ class ReaderSettingsPanel extends ConsumerWidget {
           onChanged: (v) => set('margin', v),
         ),
         const Divider(),
+        toggle(l.edgeTurns, prefs.edgeTurns, (v) => notifier.put('edgeTurns', v)),
+        toggle(l.volumeTurns, prefs.volumeTurns, (v) => notifier.put('volumeTurns', v)),
+        const Divider(),
         toggle(l.onlyThisBook, own, (v) => notifier.put('reader:$bookId', v ? {...prefs.readerJson(bookId)} : null), l.onlyThisBookHint),
       ],
     );
@@ -122,7 +125,7 @@ class ContentsPanel extends ConsumerWidget {
     final c = controller;
     void open(int chapter, int offset) {
       Navigator.pop(context);
-      c.goTo(chapter, offset);
+      c.goTo(chapter, offset, remember: true);
     }
 
     return Column(
@@ -163,6 +166,27 @@ class ContentsPanel extends ConsumerWidget {
             );
           },
         ),
+        ValueListenableBuilder(
+          valueListenable: c.highlights,
+          builder: (context, all, _) {
+            if (all.isEmpty) return const SizedBox.shrink();
+            final sorted = [...all]
+              ..sort((a, b) => a.chapter == b.chapter ? a.rangeStart.compareTo(b.rangeStart) : a.chapter.compareTo(b.chapter));
+            return ExpansionTile(
+              tilePadding: EdgeInsets.zero,
+              title: Text(l.highlightsCount(all.length)),
+              children: [
+                for (final h in sorted)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(h.excerpt.replaceAll('\n', ' '), maxLines: 3, overflow: TextOverflow.ellipsis),
+                    subtitle: h.note.isEmpty ? null : Text(h.note),
+                    onTap: () => open(h.chapter, h.rangeStart),
+                  ),
+              ],
+            );
+          },
+        ),
         const Divider(),
         for (final (i, ch) in c.chapters.indexed)
           ListTile(
@@ -183,6 +207,15 @@ Future<void> editNote(BuildContext context, AppDatabase db, Bookmark b) => showD
     title: context.l.note,
     initial: b.note,
     onSave: (v) => (db.update(db.bookmarks)..where((x) => x.id.equals(b.id))).write(BookmarksCompanion(note: Value(v))),
+  ),
+);
+
+Future<void> editHighlightNote(BuildContext context, AppDatabase db, Highlight h) => showDialog<void>(
+  context: context,
+  builder: (context) => _TextDialog(
+    title: context.l.note,
+    initial: h.note,
+    onSave: (v) => (db.update(db.highlights)..where((x) => x.id.equals(h.id))).write(HighlightsCompanion(note: Value(v))),
   ),
 );
 

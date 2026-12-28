@@ -66,6 +66,18 @@ class Bookmarks extends Table {
   DateTimeColumn get createdAt => dateTime()();
 }
 
+/// Text the reader marked, with an optional note.
+class Highlights extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get bookId => integer().references(Books, #id, onDelete: KeyAction.cascade)();
+  IntColumn get chapter => integer()();
+  IntColumn get rangeStart => integer()();
+  IntColumn get rangeEnd => integer()();
+  TextColumn get excerpt => text()();
+  TextColumn get note => text().withDefault(const Constant(''))();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
 class ReadingSessions extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get bookId => integer().nullable().references(Books, #id, onDelete: KeyAction.setNull)();
@@ -190,20 +202,23 @@ class Preferences extends Table {
 @DriftDatabase(
   tables: [
     Categories, Books, Chapters, ReadingPositions, Bookmarks, ReadingSessions, ReadRanges, DailyGoals, DailyProgress, //
-    Sprints, Checkpoints, AlertnessChecks, BreakEvents, ListeningSessions, Recordings, Assessments, SpeechModels, Preferences,
+    Sprints, Checkpoints, AlertnessChecks, BreakEvents, ListeningSessions, Recordings, Assessments, SpeechModels, Preferences, Highlights,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? e]) : super(e ?? driftDatabase(name: 'readzen'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onCreate: (m) async {
       await m.createAll();
       await customStatement('CREATE INDEX read_ranges_day ON read_ranges (book_id, chapter, date)');
+    },
+    onUpgrade: (m, from, _) async {
+      if (from < 2) await m.createTable(highlights);
     },
     beforeOpen: (_) async {
       await customStatement('PRAGMA foreign_keys = ON');
@@ -223,10 +238,9 @@ class AppDatabase extends _$AppDatabase {
     required TextSpanRange range,
     required List<int> starts,
   }) => transaction(() async {
-    final existing =
-        await (select(readRanges)
-              ..where((r) => r.bookId.equals(bookId) & r.chapter.equals(chapter) & r.date.equals(date)))
-            .get();
+    final existing = await (select(
+      readRanges,
+    )..where((r) => r.bookId.equals(bookId) & r.chapter.equals(chapter) & r.date.equals(date))).get();
     final before = [for (final r in existing) TextSpanRange(r.rangeStart, r.rangeEnd)];
     final after = mergeRanges([...before, range]);
     int total(List<TextSpanRange> l) => l.fold(0, (n, r) => n + wordsInRange(starts, r.start, r.end));
@@ -249,24 +263,59 @@ class AppDatabase extends _$AppDatabase {
     updates: {dailyProgress},
   );
 
-  Stream<Map<String, DayTotal>> watchDays() => select(dailyProgress).watch().map(
-    (rows) => {for (final r in rows) r.date: DayTotal(r.date, r.words, r.activeSeconds)},
-  );
+  Stream<Map<String, DayTotal>> watchDays() =>
+      select(dailyProgress).watch().map((rows) => {for (final r in rows) r.date: DayTotal(r.date, r.words, r.activeSeconds)});
 
-  Stream<Map<String, Goal>> watchGoals() => select(dailyGoals).watch().map(
-    (rows) => {for (final r in rows) r.effectiveFrom: Goal(GoalMetric.values.byName(r.metric), r.target)},
-  );
+  Stream<Map<String, Goal>> watchGoals() =>
+      select(dailyGoals).watch().map((rows) => {for (final r in rows) r.effectiveFrom: Goal(GoalMetric.values.byName(r.metric), r.target)});
 
-  Future<void> setGoal(String from, Goal goal) => into(dailyGoals).insertOnConflictUpdate(
-    DailyGoalsCompanion.insert(effectiveFrom: from, metric: goal.metric.name, target: goal.target),
-  );
+  Future<void> setGoal(String from, Goal goal) =>
+      into(dailyGoals)
+          .insertOnConflictUpdate(DailyGoalsCompanion.insert(effectiveFrom: from, metric: goal.metric.name, target: goal.target));
 
   Future<void> savePosition(int bookId, int chapter, int offset, double progress, DateTime now) => transaction(() async {
-    await into(readingPositions).insertOnConflictUpdate(
-      ReadingPositionsCompanion.insert(bookId: Value(bookId), chapter: chapter, textOffset: offset, updatedAt: now),
-    );
-    await (update(books)..where((b) => b.id.equals(bookId))).write(
-      BooksCompanion(progress: Value(progress.clamp(0, 1).toDouble()), openedAt: Value(now)),
+    await into(
+      readingPositions,
+    ).insertOnConflictUpdate(ReadingPositionsCompanion.insert(bookId: Value(bookId), chapter: chapter, textOffset: offset, updatedAt: now));
+    await (update(
+      books,
+    )..where((b) => b.id.equals(bookId))).write(BooksCompanion(progress: Value(progress.clamp(0, 1).toDouble()), openedAt: Value(now)));
+  });
+
+  /// Marks [range] of a chapter. Marks it touches become one, with their notes.
+  Future<Highlight> addHighlight(int bookId, int chapter, TextSpanRange range, String text) => transaction(() async {
+    final touched =
+        await (select(highlights)
+              ..where(
+                (h) =>
+                    h.bookId.equals(bookId) &
+                    h.chapter.equals(chapter) &
+                    h.rangeStart.isSmallerThanValue(range.end) &
+                    h.rangeEnd.isBiggerThanValue(range.start),
+              )
+              ..orderBy([(h) => OrderingTerm(expression: h.rangeStart)]))
+            .get();
+    var start = range.start, end = range.end;
+    for (final h in touched) {
+      if (h.rangeStart < start) start = h.rangeStart;
+      if (h.rangeEnd > end) end = h.rangeEnd;
+    }
+    await (delete(highlights)..where((h) => h.id.isIn([for (final h in touched) h.id]))).go();
+    return into(highlights).insertReturning(
+      HighlightsCompanion.insert(
+        bookId: bookId,
+        chapter: chapter,
+        rangeStart: start,
+        rangeEnd: end,
+        excerpt: text.substring(start, end),
+        note: Value(
+          [
+            for (final h in touched)
+              if (h.note.isNotEmpty) h.note,
+          ].join('\n'),
+        ),
+        createdAt: DateTime.now(),
+      ),
     );
   });
 
@@ -282,7 +331,17 @@ class AppDatabase extends _$AppDatabase {
   Future<void> deleteAll() => transaction(() async {
     await deleteHistory();
     for (final t in <TableInfo>[
-      assessments, recordings, bookmarks, readingPositions, chapters, books, categories, dailyGoals, speechModels, preferences, //
+      assessments,
+      recordings,
+      highlights,
+      bookmarks,
+      readingPositions,
+      chapters,
+      books,
+      categories,
+      dailyGoals,
+      speechModels,
+      preferences, //
     ]) {
       await delete(t).go();
     }
