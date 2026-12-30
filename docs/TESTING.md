@@ -33,6 +33,8 @@ Date: 30 December 2026. Device: Android 16 emulator (x86_64, 1080×2400; earlier
   The app used about 340 MB of memory while speaking. On a PC the ten voices also made Dutch
   sound files; whether they sound right was not judged by ear.
 - By hand in 1.8.1: the chooser for the voice file opens in Download, also when another folder was used last.
+- A real EPUB with several hundred page numbers in its contents, imported with 1.6.1 and again with 1.8.1:
+  the page numbers disappeared from the contents page and all chapter names were right.
 - One public-domain novel from Project Gutenberg as MOBI and as AZW3. Both gave the same
   words, all chapter names, the cover, and links that lead to the right place.
 - Release APKs request `RECORD_AUDIO` but neither `INTERNET` nor `ACCESS_NETWORK_STATE`.
@@ -42,7 +44,6 @@ Date: 30 December 2026. Device: Android 16 emulator (x86_64, 1080×2400; earlier
 
 - Speech recognition with a real model. Import and scoring are tested with small stand-in
   files and a fake recognizer. Accuracy, speed, memory and battery use are unknown.
-- Repairing the chapters of a book from an older version is tested with stored data, not with a real book.
 - Smoothness and battery use of the moving scenes on a phone.
 - A physical phone: speed on slow devices, sound quality, vibration, calls and headsets.
 - Android 7 to 15, and a manual pass with TalkBack.
