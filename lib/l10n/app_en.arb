@@ -917,5 +917,8 @@
   },
   "removeVoices": "Remove natural voices",
   "removeVoicesBody": "Books are then read with the voices of Android. You can add the file again later.",
-  "noBrowser": "No browser found on this phone."
+  "noBrowser": "No browser found on this phone.",
+  "privacyPolicy": "Privacy policy",
+  "sourceCode": "Source code",
+  "sourceCodeHint": "ReadZen is free software under the GPL-3.0 licence."
 }

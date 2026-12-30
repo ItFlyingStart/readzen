@@ -1,4 +1,4 @@
-package io.github.itflyingstart.readzen
+package com.itflyingstart.readzen
 
 import android.content.ActivityNotFoundException
 import android.content.Intent

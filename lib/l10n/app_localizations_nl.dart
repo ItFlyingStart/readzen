@@ -1689,4 +1689,14 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get noBrowser => 'Geen browser gevonden op deze telefoon.';
+
+  @override
+  String get privacyPolicy => 'Privacybeleid';
+
+  @override
+  String get sourceCode => 'Broncode';
+
+  @override
+  String get sourceCodeHint =>
+      'ReadZen is vrije software onder de GPL-3.0-licentie.';
 }

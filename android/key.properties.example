@@ -1,0 +1,5 @@
+# Copy this to key.properties, which git ignores, and fill it in there.
+storeFile=C:/Users/YOU/keys/readzen-upload.jks
+storePassword=
+keyAlias=upload
+keyPassword=

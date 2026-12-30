@@ -2907,6 +2907,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No browser found on this phone.'**
   String get noBrowser;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy policy'**
+  String get privacyPolicy;
+
+  /// No description provided for @sourceCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Source code'**
+  String get sourceCode;
+
+  /// No description provided for @sourceCodeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'ReadZen is free software under the GPL-3.0 licence.'**
+  String get sourceCodeHint;
 }
 
 class _AppLocalizationsDelegate

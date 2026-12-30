@@ -138,6 +138,7 @@ void main() {
       }
       for (final (screen, path) in [
         ('settings', '/settings'),
+        ('privacy', '/privacy'),
         ('retreat', '/retreat/lake'),
         ('breathing', '/break/breathing'),
         ('speak', '/speak/1/0/4/200'),

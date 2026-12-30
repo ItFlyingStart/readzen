@@ -1683,4 +1683,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get noBrowser => 'No browser found on this phone.';
+
+  @override
+  String get privacyPolicy => 'Privacy policy';
+
+  @override
+  String get sourceCode => 'Source code';
+
+  @override
+  String get sourceCodeHint =>
+      'ReadZen is free software under the GPL-3.0 licence.';
 }

@@ -1,0 +1,39 @@
+ReadZen helpt je om met je aandacht bij de bladzijde te blijven. Open je eigen e-boeken, volg de tekst met een zachte focuslens, luister als je ogen moe zijn en neem tussendoor een rustige pauze.
+
+LEES MET AANDACHT
+• Een focuslens licht de regels op die je leest en dimt de rest
+• Verplaats de lens met tikken, slepen, luisteren of in een vast tempo
+• Bladzijden die op je scherm passen en die je met een veeg omslaat
+• Vijf kleurthema's, grote tekst, en regelafstand en marges naar wens
+• Bladwijzers, markeringen met notities, en zoeken
+
+JE EIGEN BOEKEN
+• EPUB, Kindle (MOBI, AZW, AZW3, PRC), FB2, HTML en TXT, zonder kopieerbeveiliging
+• Importeer één boek of een hele map, verdeeld in categorieën
+• Een voorgesteld leesplan voor elk boek
+
+LUISTER
+• Voorlezen met de offline stemmen op je telefoon, met markering van de gesproken woorden
+• Voeg gratis tien natuurlijke stemmen toe voor 31 talen (een aparte download van 129 MB)
+• Kies de stem, de snelheid en de toonhoogte
+
+HOUD HET VOL
+• Een dagdoel in woorden of minuten, met reeksen en een overzicht
+• Leessprints en korte vragen om te onthouden wat je las
+• Hardop oefenen: neem een alinea op en luister terug
+
+NEEM PAUZE
+• Zes natuurscènes met rustige beweging en geluid, van een waterval tot een bergmeer
+• Pauzes om te ademen, je ogen rust te geven en te bewegen
+
+PRIVÉ EN GRATIS
+• Werkt volledig offline
+• Geen account, geen reclame, geen tracking, geen aankopen
+• Grote tekst, tot 200%
+• Nederlands en Engels
+
+ReadZen verkoopt of bevat geen boeken. De app opent bestanden die je al hebt. PDF en boeken met kopieerbeveiliging (DRM) worden niet ondersteund.
+
+De natuurscènes zijn met AI gemaakt. ReadZen geeft geen medisch advies.
+
+ReadZen is vrije software onder de GPL-3.0-licentie. De broncode is openbaar: https://github.com/ItFlyingStart/readzen

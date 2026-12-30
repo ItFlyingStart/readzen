@@ -14,6 +14,7 @@ import '../narration/voice_store.dart';
 import '../reader/reader_sheets.dart' show CheckpointChoice;
 import '../speak/model_store.dart';
 import '../speak/recording_store.dart';
+import 'privacy_screen.dart';
 
 String formatBytes(int bytes) => '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
 
@@ -133,6 +134,16 @@ class SettingsScreen extends ConsumerWidget {
           ]),
           section(l.about, [
             Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Text(l.wellnessNote)),
+            ListTile(title: Text(l.privacyPolicy), trailing: const Icon(Icons.chevron_right), onTap: () => context.push('/privacy')),
+            ListTile(
+              title: Text(l.sourceCode),
+              subtitle: Text(l.sourceCodeHint),
+              trailing: const Icon(Icons.open_in_new),
+              onTap: () async {
+                final ok = await SystemChannel.openLink(sourceUrl);
+                if (!ok && context.mounted) toast(context, l.noBrowser);
+              },
+            ),
             ListTile(
               title: Text(l.licences),
               trailing: const Icon(Icons.chevron_right),

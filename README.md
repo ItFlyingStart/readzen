@@ -73,7 +73,7 @@ Flutter 3.50 or later and the Android SDK are needed. The minimum is Android 7.0
 flutter pub get
 flutter analyze
 flutter test
-flutter test integration_test -d <device>
+flutter test integration_test/app_test.dart -d <device>
 flutter build apk --release --split-per-abi
 ```
 
@@ -85,6 +85,14 @@ version must then be raised, with a migration and a test for it.
 To sign releases, create `android/key.properties` with `storeFile`, `storePassword`,
 `keyAlias` and `keyPassword`. It is ignored by Git. Without it, release builds use the
 debug key and must not be distributed.
+
+To build for Google Play, follow [the publishing guide](GooglePlay/README.md).
+
+## Licence
+
+ReadZen is free software under the [GNU GPL, version 3](LICENSE). The fonts and the pictures
+of the scenes keep their own terms: see [the assets](docs/ASSETS.md). ReadZen collects no
+data: see the [privacy policy](docs/PRIVACY.md).
 
 See [the plan](plan/IMPLEMENTATION.md), [the assets](docs/ASSETS.md) and
 [the test report](docs/TESTING.md).

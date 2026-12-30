@@ -467,5 +467,8 @@
   "voicesUnsupported": "Dit is niet het juiste bestand, of de download was niet compleet. Kies {file}.",
   "removeVoices": "Natuurlijke stemmen verwijderen",
   "removeVoicesBody": "Boeken worden dan voorgelezen met de stemmen van Android. Je kunt het bestand later weer toevoegen.",
-  "noBrowser": "Geen browser gevonden op deze telefoon."
+  "noBrowser": "Geen browser gevonden op deze telefoon.",
+  "privacyPolicy": "Privacybeleid",
+  "sourceCode": "Broncode",
+  "sourceCodeHint": "ReadZen is vrije software onder de GPL-3.0-licentie."
 }

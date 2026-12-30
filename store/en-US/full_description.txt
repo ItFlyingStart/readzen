@@ -1,0 +1,39 @@
+ReadZen helps you keep your attention on the page. Open your own ebooks, follow the text with a soft focus lens, listen when your eyes are tired, and take a calm break in between.
+
+READ WITH FOCUS
+• A focus lens lights up the lines you are reading and dims the rest
+• Move it by tapping, dragging, listening or at a set pace
+• Pages that fit your screen, turned with a swipe
+• Five colour themes, large text, spacing and margins to your taste
+• Bookmarks, highlights with notes, and search
+
+YOUR OWN BOOKS
+• EPUB, Kindle (MOBI, AZW, AZW3, PRC), FB2, HTML and TXT, without copy protection
+• Import one book or a whole folder, sorted into categories
+• A suggested reading plan for each book
+
+LISTEN
+• Read aloud with the offline voices on your phone, with the spoken words marked
+• Add ten natural voices for 31 languages, free of charge (a separate download of 129 MB)
+• Choose the voice, speed and pitch
+
+KEEP IT UP
+• A daily goal in words or minutes, with streaks and history
+• Reading sprints and short recall questions
+• Practise aloud: record a paragraph and listen back
+
+TAKE A BREAK
+• Six nature scenes with gentle movement and sound, from a waterfall to a mountain lake
+• Breathing, eye rest and movement breaks
+
+PRIVATE AND FREE
+• Works completely offline
+• No account, no ads, no tracking, no purchases
+• Large text, up to 200%
+• English and Dutch
+
+ReadZen does not sell or contain books. It opens files that you already have. PDF and books with copy protection (DRM) are not supported.
+
+The nature scenes were made with AI. ReadZen gives no medical advice.
+
+ReadZen is free software under the GPL-3.0 licence. The source code is public: https://github.com/ItFlyingStart/readzen

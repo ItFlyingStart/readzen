@@ -1,6 +1,8 @@
 # Asset manifest
 
-Sound, scenes and icon were made for this project. The fonts come from others.
+Sound, scenes and icon were made for this project. The fonts come from others. The licence of the
+code, the GNU GPL version 3, also holds for the sounds, the shader and the icon. It does not hold for
+the scene pictures and the fonts, which keep the terms below.
 
 | Asset | Source | Used by |
 | --- | --- | --- |

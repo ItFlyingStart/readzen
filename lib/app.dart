@@ -8,6 +8,7 @@ import 'features/home/home_screen.dart';
 import 'features/library/library_screen.dart';
 import 'features/progress/progress_screen.dart';
 import 'features/reader/reader_screen.dart';
+import 'features/settings/privacy_screen.dart';
 import 'features/settings/settings_screen.dart';
 import 'features/speak/speak_screen.dart';
 import 'features/zen/break_screen.dart';
@@ -35,6 +36,7 @@ final routerProvider = Provider((ref) {
         ],
       ),
       full('/settings', (_) => const SettingsScreen()),
+      full('/privacy', (_) => const PrivacyScreen()),
       full('/book/:id', (s) => ReaderScreen(bookId: int.parse(s.pathParameters['id']!), practise: s.uri.queryParameters['speak'] == '1')),
       full('/break/:type', (s) => BreakScreen(type: BreakType.values.byName(s.pathParameters['type']!))),
       full('/retreat/:id', (s) => RetreatScreen(id: s.pathParameters['id']!)),
