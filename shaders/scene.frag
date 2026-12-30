@@ -33,6 +33,29 @@ float cloud(vec2 p) {
   return noise(p) * 0.6 + noise(p * 2.1 + 5.0) * 0.4;
 }
 
+// Noise that repeats after [turn] steps down, so whole turns join up.
+float loopNoise(vec2 p, float turn) {
+  vec2 i = floor(p), f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  float top = mod(i.y, turn), low = mod(i.y + 1.0, turn);
+  return mix(mix(hash(vec2(i.x, top)), hash(vec2(i.x + 1.0, top)), f.x), mix(hash(vec2(i.x, low)), hash(vec2(i.x + 1.0, low)), f.x), f.y);
+}
+
+// The way the water falls in the waterfall scene. Falling speeds up, so places
+// are measured by the time since the lip: the root of the height fallen. Three
+// lines were traced in the picture: the thin stream and both sides of the main one.
+const float LIP = 0.09;
+
+float flowX(float lane, float fell) {
+  float thin = 0.295 + 0.09 * fell, left = 0.37 + 0.27 * fell, right = 0.56 + 0.21 * fell;
+  return lane < 1.0 ? mix(thin, left, lane) : mix(left, right, lane - 1.0);
+}
+
+float laneAt(float x, float fell) {
+  float thin = 0.295 + 0.09 * fell, left = 0.37 + 0.27 * fell, right = 0.56 + 0.21 * fell;
+  return x < left ? (x - thin) / (left - thin) : 1.0 + (x - left) / (right - left);
+}
+
 vec3 scene(vec2 p) {
   return texture(uImage, clamp((p - uPicture.xy) / uPicture.zw, 0.001, 0.999)).rgb;
 }
@@ -50,12 +73,27 @@ void main() {
   vec3 c = scene(q);
   c *= 1.0 + 0.07 * mask.r * wave * cross_;
 
-  // Falling water: two copies slide down and fade into each other.
+  // Falling water. The photo gives its shape and light, smoothed along the
+  // flow; the strands that fall through it are drawn here.
   if (mask.g > 0.01) {
-    float a = fract(uPhase * 14.0), b = fract(a + 0.5);
-    vec3 fall = mix(scene(p - vec2(0.0, a * 0.055 * mask.g)), scene(p - vec2(0.0, b * 0.055 * mask.g)), abs(2.0 * a - 1.0));
-    float streak = noise(vec2(p.x * 90.0, 0.0)) * sin(TAU * (p.y * 7.0 - uPhase * 20.0 + noise(vec2(p.x * 45.0, 3.0))));
-    c = mix(c, fall * (1.0 + 0.10 * streak), mask.g);
+    float fell = sqrt(max(p.y - LIP, 0.0001));
+    float lane = laneAt(p.x, fell);
+    float whole = 1.0 - smoothstep(0.46, 0.575, p.y); // it lands in foam
+    vec3 body = vec3(0.0);
+    for (int i = -3; i <= 3; i++) {
+      float f = fell * (1.0 + float(i) * 0.028 * whole);
+      body += scene(vec2(flowX(lane, f), LIP + f * f));
+    }
+    body /= 7.0;
+    // Strands wander sideways and break up while they fall.
+    float sway = lane + 0.16 * (loopNoise(vec2(lane * 4.0, fell * 7.0 - uPhase * 63.0), 63.0) - 0.5);
+    float clumps = loopNoise(vec2(sway * 7.0, fell * 11.0 - uPhase * 99.0), 99.0);
+    float strands = loopNoise(vec2(sway * 19.0 + 7.0, fell * 14.0 - uPhase * 126.0), 126.0);
+    float threads = loopNoise(vec2(sway * 47.0 + 3.0, fell * 18.0 - uPhase * 162.0), 162.0);
+    float light = clumps * 0.45 + strands * 0.35 + threads * 0.20 - 0.5;
+    vec2 boil = vec2(loopNoise(p * vec2(60.0, 90.0) + vec2(0.0, uPhase * 48.0), 48.0), loopNoise(p * vec2(75.0, 70.0) + vec2(9.0, uPhase * 60.0), 60.0)) - 0.5;
+    vec3 foam = scene(p + boil * vec2(0.014, 0.012));
+    c = mix(c, mix(foam, body, whole) * (1.0 + light * mix(0.35, 1.15, whole)), mask.g);
   }
 
   if (mask.b > 0.01) {

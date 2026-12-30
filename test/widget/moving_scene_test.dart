@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart';
@@ -101,6 +102,59 @@ void main() {
 
     expect(changed(0, 180), inExclusiveRange(0.0005, 0.06));
     expect(changed(190, 250), lessThan(0.05));
+  });
+
+  test('the waterfall falls along its curve, and faster further down', () async {
+    final program = await ui.FragmentProgram.fromAsset('shaders/scene.frag');
+    final r = Retreat.of('waterfall')!;
+    final picture = await _image(r.image), mask = await _image(r.mask);
+    Future<Uint8List> frame(double seconds) async {
+      final recorder = ui.PictureRecorder();
+      ScenePainter(
+        shader: program.fragmentShader(),
+        picture: picture,
+        mask: mask,
+        retreat: r,
+        card: false,
+        alignment: Alignment.center,
+        phase: ValueNotifier(seconds / sceneLoop.inSeconds),
+      ).paint(Canvas(recorder), const Size(360, 640));
+      final image = await recorder.endRecording().toImage(360, 640);
+      return (await image.toByteData())!.buffer.asUint8List();
+    }
+
+    // What changes against the average is the moving water, without the photo.
+    final frames = [for (var i = 0; i < 24; i++) await frame(i * 0.1)];
+    double water(int f, double x, double y) {
+      final at = (y.round() * 360 + x.round()) * 4 + 1;
+      return frames[f][at] - frames.fold(0, (a, b) => a + b[at]) / frames.length;
+    }
+
+    // Middle of the main stream at a height; the same line as in the shader.
+    double middle(double y) => 360 * (0.465 + 0.24 * math.sqrt(y / 640 - 0.09));
+
+    /// How far down, in pixels, the water at [y] is a tenth of a second later.
+    int fallen(int y) {
+      var best = 0;
+      var least = double.infinity;
+      for (var d = -40; d <= 40; d++) {
+        var apart = 0.0;
+        for (var f = 0; f + 1 < frames.length; f++) {
+          for (var dx = -20; dx <= 20; dx += 2) {
+            for (var dy = -8; dy <= 8; dy += 4) {
+              final a = (y + dy).toDouble(), b = a + d;
+              apart += math.pow(water(f, middle(a) + dx, a) - water(f + 1, middle(b) + dx, b), 2);
+            }
+          }
+        }
+        if (apart < least) (least, best) = (apart, d);
+      }
+      return best;
+    }
+
+    final high = fallen(130), low = fallen(260);
+    expect(high, inInclusiveRange(8, 24));
+    expect(low, inInclusiveRange(high + 3, 38));
   });
 
   testWidgets('scenes stand still on request', (tester) async {

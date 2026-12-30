@@ -1,18 +1,18 @@
-# Test report, version 1.6.0
+# Test report, version 1.6.1
 
-Date: 28 December 2026. Device: Android 16 emulator (x86_64, 1080×2400; earlier checks at 1280×2856). No physical phone was available.
+Date: 30 December 2026. Device: Android 16 emulator (x86_64, 1080×2400; earlier checks at 1280×2856). No physical phone was available.
 
 ## Passed
 
 - `flutter analyze`: no issues.
-- `flutter test`: 164 tests for parsing, layout, reading statistics, goals, streaks, sprints,
+- `flutter test`: 165 tests for parsing, layout, reading statistics, goals, streaks, sprints,
   narration, folder import, categories, strategies, speech model import, recordings, database and screens. Every screen fits in
   English and Dutch, at 200% text and in landscape. Colour contrast, button sizes and button
   names are checked in the dark and light theme. To save a picture of every screen, set
   `SCREENSHOTS` to an existing folder and run `test/widget/looks_test.dart`.
   The lens is tested for its place, taps, dragging, timed movement, pausing, chapter ends,
   speech and settings of older versions. The moving scenes are rendered to check that they
-  move, repeat without a jump and never flash. Set `SCENES` to a folder to save frames.
+  move, repeat without a jump and never flash, and that the waterfall falls down its curve. Set `SCENES` to a folder to save frames.
   Pages are tested to hold every line once and whole, at several sizes, and a library of database version 1 is upgraded.
 - `integration_test`: import, read, restart and resume with a real database. Offline
   speech with word positions, looping sound, free space and microphone recording.
