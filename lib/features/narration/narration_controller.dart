@@ -100,7 +100,7 @@ class NarrationController extends ChangeNotifier {
     if (g != _generation) return;
     try {
       await focus.acquire(pause, speech: true);
-      final max = await tts.maxLength();
+      final max = await tts.maxLength(voice!);
       if (g != _generation) return;
       _set(NarrationState.speaking);
       while (true) {
@@ -108,9 +108,10 @@ class NarrationController extends ChangeNotifier {
         while (_index < source.sentences.length) {
           final sentence = source.sentences[_index];
           onSpeech(sentence, null);
-          for (final part in chunk(source.text, sentence, max)) {
+          final parts = chunk(source.text, sentence, max);
+          for (final (i, part) in parts.indexed) {
             final p = prefs();
-            final finished = await tts.speak(
+            final speaking = tts.speak(
               source.text.substring(part.start, part.end),
               voice: voice!,
               rate: p.rate,
@@ -120,6 +121,13 @@ class NarrationController extends ChangeNotifier {
                 if (g == _generation) onSpeech(sentence, TextSpanRange(part.start + s, part.start + e));
               },
             );
+            final next = i + 1 < parts.length
+                ? parts[i + 1]
+                : _index + 1 < source.sentences.length
+                ? chunk(source.text, source.sentences[_index + 1], max).firstOrNull
+                : null;
+            if (next != null) tts.prepare(source.text.substring(next.start, next.end), voice: voice!, rate: p.rate);
+            final finished = await speaking;
             if (g != _generation) return;
             if (!finished) return pause();
           }

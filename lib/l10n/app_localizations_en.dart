@@ -710,7 +710,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String noOfflineVoice(String language) {
-    return 'No offline voice for this language ($language). Install one in Android’s text-to-speech settings. ReadZen never uses online voices.';
+    return 'No offline voice for this language ($language). Install one in Android’s text-to-speech settings, or add natural voices in ReadZen’s settings. ReadZen never uses online voices.';
   }
 
   @override
@@ -1627,4 +1627,60 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get bookRepaired =>
       'This book was already in your library. Its chapters are now up to date.';
+
+  @override
+  String naturalVoice(int number) {
+    return 'Natural voice $number';
+  }
+
+  @override
+  String get higherVoice => 'Higher voice';
+
+  @override
+  String get lowerVoice => 'Lower voice';
+
+  @override
+  String get naturalVoices => 'Natural voices';
+
+  @override
+  String get getVoices => 'Get natural voices';
+
+  @override
+  String get getVoicesHint =>
+      'Step 1. Ten lifelike voices for English, Dutch and 29 other languages, free of charge. Your browser downloads one file of 129 MB, so Wi-Fi is best.';
+
+  @override
+  String get addVoices => 'Add the downloaded file';
+
+  @override
+  String get addVoicesHint =>
+      'Step 2. Choose the file in Downloads. After that, reading aloud works without internet and you can delete the download.';
+
+  @override
+  String get checkingVoices =>
+      'Checking and unpacking the voices. This can take a few minutes.';
+
+  @override
+  String get voicesAdded =>
+      'Natural voices added. Books are now read with them.';
+
+  @override
+  String voicesInstalled(String size) {
+    return 'Installed, $size. Choose a voice with the speed button while listening.';
+  }
+
+  @override
+  String voicesUnsupported(String file) {
+    return 'This is not the right file, or the download was not complete. Choose $file.';
+  }
+
+  @override
+  String get removeVoices => 'Remove natural voices';
+
+  @override
+  String get removeVoicesBody =>
+      'Books are then read with the voices of Android. You can add the file again later.';
+
+  @override
+  String get noBrowser => 'No browser found on this phone.';
 }

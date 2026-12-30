@@ -45,6 +45,34 @@ class ModelCandidate {
 bool supportsLanguage(SpeechModel m, String language) =>
     const {'en', 'nl'}.contains(language) && (m.languages == 'multi' || m.languages.split(',').contains(language));
 
+Future<String> fileHash(String path) async => (await sha256.bind(File(path).openRead()).first).toString();
+
+/// Opens the file named archive in [work], a zip or otherwise a tar.bz2.
+T readPackage<T>(String work, bool zip, T Function(Archive archive) read) {
+  final file = File(p.join(work, 'archive'));
+  final InputFileStream input;
+  if (zip) {
+    input = InputFileStream(file.path);
+  } else {
+    final tar = p.join(work, 'archive.tar');
+    final packed = InputFileStream(file.path);
+    final out = OutputFileStream(tar);
+    try {
+      BZip2Decoder().decodeStream(packed, out);
+    } finally {
+      out.closeSync();
+      packed.closeSync();
+    }
+    file.deleteSync(); // saves space for what follows
+    input = InputFileStream(tar);
+  }
+  try {
+    return read(zip ? ZipDecoder().decodeStream(input) : TarDecoder().decodeStream(input));
+  } finally {
+    input.closeSync();
+  }
+}
+
 class ModelStore {
   ModelStore(this.db, this.storage, {this.freeSpace = SystemChannel.freeSpace});
   final AppDatabase db;
@@ -82,30 +110,8 @@ class ModelStore {
   }
 
   static Future<ModelCandidate> _unpack(String work, bool zip) async {
-    final file = File(p.join(work, 'archive'));
-    final hash = await sha256.bind(file.openRead()).first;
-    final InputFileStream input;
-    final Archive archive;
-    if (zip) {
-      input = InputFileStream(file.path);
-    } else {
-      final tar = p.join(work, 'archive.tar');
-      final packed = InputFileStream(file.path);
-      final out = OutputFileStream(tar);
-      try {
-        BZip2Decoder().decodeStream(packed, out);
-      } finally {
-        out.closeSync();
-        packed.closeSync();
-      }
-      input = InputFileStream(tar);
-    }
-    try {
-      archive = zip ? ZipDecoder().decodeStream(input) : TarDecoder().decodeStream(input);
-      return _extract(archive, work, hash.toString());
-    } finally {
-      input.closeSync();
-    }
+    final hash = await fileHash(p.join(work, 'archive'));
+    return readPackage(work, zip, (archive) => _extract(archive, work, hash));
   }
 
   static ModelCandidate _extract(Archive archive, String work, String hash) {

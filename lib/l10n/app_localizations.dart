@@ -1334,7 +1334,7 @@ abstract class AppLocalizations {
   /// No description provided for @noOfflineVoice.
   ///
   /// In en, this message translates to:
-  /// **'No offline voice for this language ({language}). Install one in Android’s text-to-speech settings. ReadZen never uses online voices.'**
+  /// **'No offline voice for this language ({language}). Install one in Android’s text-to-speech settings, or add natural voices in ReadZen’s settings. ReadZen never uses online voices.'**
   String noOfflineVoice(String language);
 
   /// No description provided for @speechFailed.
@@ -2817,6 +2817,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This book was already in your library. Its chapters are now up to date.'**
   String get bookRepaired;
+
+  /// No description provided for @naturalVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Natural voice {number}'**
+  String naturalVoice(int number);
+
+  /// No description provided for @higherVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Higher voice'**
+  String get higherVoice;
+
+  /// No description provided for @lowerVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Lower voice'**
+  String get lowerVoice;
+
+  /// No description provided for @naturalVoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Natural voices'**
+  String get naturalVoices;
+
+  /// No description provided for @getVoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Get natural voices'**
+  String get getVoices;
+
+  /// No description provided for @getVoicesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Step 1. Ten lifelike voices for English, Dutch and 29 other languages, free of charge. Your browser downloads one file of 129 MB, so Wi-Fi is best.'**
+  String get getVoicesHint;
+
+  /// No description provided for @addVoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the downloaded file'**
+  String get addVoices;
+
+  /// No description provided for @addVoicesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Step 2. Choose the file in Downloads. After that, reading aloud works without internet and you can delete the download.'**
+  String get addVoicesHint;
+
+  /// No description provided for @checkingVoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking and unpacking the voices. This can take a few minutes.'**
+  String get checkingVoices;
+
+  /// No description provided for @voicesAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Natural voices added. Books are now read with them.'**
+  String get voicesAdded;
+
+  /// No description provided for @voicesInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed, {size}. Choose a voice with the speed button while listening.'**
+  String voicesInstalled(String size);
+
+  /// No description provided for @voicesUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not the right file, or the download was not complete. Choose {file}.'**
+  String voicesUnsupported(String file);
+
+  /// No description provided for @removeVoices.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove natural voices'**
+  String get removeVoices;
+
+  /// No description provided for @removeVoicesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Books are then read with the voices of Android. You can add the file again later.'**
+  String get removeVoicesBody;
+
+  /// No description provided for @noBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'No browser found on this phone.'**
+  String get noBrowser;
 }
 
 class _AppLocalizationsDelegate

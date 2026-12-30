@@ -10,6 +10,7 @@ import '../../core/system/system_channel.dart';
 import '../../core/theme/app_theme.dart';
 import '../../engines/sound_player.dart';
 import '../library/library_screen.dart' show showProblem, withProgress;
+import '../narration/voice_store.dart';
 import '../reader/reader_sheets.dart' show CheckpointChoice;
 import '../speak/model_store.dart';
 import '../speak/recording_store.dart';
@@ -84,6 +85,7 @@ class SettingsScreen extends ConsumerWidget {
             toggle(l.keepBreaks, l.keepBreaksHint, 'trackBreaks', prefs.trackBreaks),
           ]),
           section(l.narration, [
+            const _NaturalVoices(),
             ListTile(
               title: Text(l.voiceSettingsAndroid),
               subtitle: Text(l.voiceSettingsHint),
@@ -123,6 +125,7 @@ class SettingsScreen extends ConsumerWidget {
                 if (!await confirm(context, title: l.deleteEverything, body: l.deleteEverythingBody, action: l.delete)) return;
                 await ref.read(dbProvider).deleteAll();
                 await ref.read(storageProvider).wipe();
+                ref.invalidate(naturalVoicesProvider);
                 ref.read(prefsProvider.notifier).reset();
                 if (context.mounted) context.go('/');
               },
@@ -138,6 +141,80 @@ class SettingsScreen extends ConsumerWidget {
           ]),
         ],
       ),
+    );
+  }
+}
+
+class _NaturalVoices extends ConsumerWidget {
+  const _NaturalVoices();
+
+  Future<void> _add(BuildContext context, WidgetRef ref) async {
+    final l = context.l;
+    final file = await FilePicker.pickFile();
+    if (file == null || !context.mounted) return;
+    try {
+      final size = await file.length();
+      if (!context.mounted) return;
+      await withProgress(context, l.checkingVoices, () => ref.read(voiceStoreProvider).install(file.readAsByteStream(), size: size));
+      // Someone who adds these voices wants to hear them.
+      final prefs = ref.read(prefsProvider);
+      for (final language in const ['en', 'nl']) {
+        await ref.read(prefsProvider.notifier).put('narration:$language', {...prefs.narration(language).toJson(), 'voice': null});
+      }
+      ref.invalidate(naturalVoicesProvider);
+      if (context.mounted) toast(context, l.voicesAdded);
+    } on ModelException catch (e) {
+      if (!context.mounted) return;
+      await showProblem(context, l.importFailed, switch (e.error) {
+        ModelError.noSpace => l.lowStorage,
+        ModelError.damaged => l.modelDamaged,
+        _ => l.voicesUnsupported(NaturalVoicePackage.file),
+      });
+    } catch (_) {
+      if (context.mounted) await showProblem(context, l.importFailed, l.errStorage);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    final size = ref.watch(naturalVoicesProvider).value;
+    if (size != null) {
+      return ListTile(
+        leading: const Icon(Icons.record_voice_over_outlined),
+        title: Text(l.naturalVoices),
+        subtitle: Text(l.voicesInstalled(formatBytes(size))),
+        trailing: IconButton(
+          tooltip: l.removeVoices,
+          icon: const Icon(Icons.delete_outline),
+          onPressed: () async {
+            if (!await confirm(context, title: l.removeVoices, body: l.removeVoicesBody, action: l.delete)) return;
+            await ref.read(ttsProvider).stop();
+            await ref.read(voiceStoreProvider).remove();
+            ref.invalidate(naturalVoicesProvider);
+          },
+        ),
+      );
+    }
+    return Column(
+      children: [
+        ListTile(
+          leading: const Icon(Icons.record_voice_over_outlined),
+          title: Text(l.getVoices),
+          subtitle: Text(l.getVoicesHint),
+          trailing: const Icon(Icons.open_in_new),
+          onTap: () async {
+            final ok = await SystemChannel.openLink(NaturalVoicePackage.url);
+            if (!ok && context.mounted) toast(context, l.noBrowser);
+          },
+        ),
+        ListTile(
+          leading: const Icon(Icons.file_open_outlined),
+          title: Text(l.addVoices),
+          subtitle: Text(l.addVoicesHint),
+          onTap: () => _add(context, ref),
+        ),
+      ],
     );
   }
 }

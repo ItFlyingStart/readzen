@@ -37,6 +37,7 @@ void main() {
     await _start(c, 12);
     expect(tts.spoken, ['Second one.']);
     expect(sentence, const TextSpanRange(11, 22));
+    expect(tts.prepared, ['Third one.']);
     tts.finish();
     await settle();
     expect(tts.spoken.last, 'Third one.');
@@ -85,8 +86,12 @@ void main() {
   });
 
   test('never offers network or missing voices', () {
-    Map<String, String> v(String n, String l, String net, [String f = '']) =>
-        {'name': n, 'locale': l, 'network_required': net, 'features': f};
+    Map<String, String> v(String n, String l, String net, [String f = '']) => {
+      'name': n,
+      'locale': l,
+      'network_required': net,
+      'features': f,
+    };
     final r = filterOfflineVoices([
       v('a', 'nl-NL', '0'), v('b', 'nl-NL', '1'), v('c', 'nl_BE', '0', 'x\tnotInstalled'), v('d', 'nld-NLD', '0'), v('e', 'en-US', '0'), //
       {'name': 'f', 'locale': 'nl-NL'},

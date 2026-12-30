@@ -7,6 +7,9 @@ abstract final class SystemChannel {
   /// Opens Android's text-to-speech settings. Returns false when unavailable.
   static Future<bool> openTtsSettings() async => await _call<bool>('openTtsSettings') ?? false;
 
+  /// Opens a web page in the browser. Returns false when there is none.
+  static Future<bool> openLink(String url) async => await _call<bool>('openLink', url) ?? false;
+
   /// Free bytes in the app's private storage, or null when unknown.
   static Future<int?> freeSpace() => _call<int>('freeSpace');
 

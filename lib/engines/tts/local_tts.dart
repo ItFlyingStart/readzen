@@ -5,10 +5,13 @@ import 'package:flutter_tts/flutter_tts.dart';
 
 @immutable
 class TtsVoice {
-  const TtsVoice(this.name, this.locale, {this.quality = ''});
+  const TtsVoice(this.name, this.locale, {this.quality = '', this.speaker});
   final String name;
   final String locale;
   final String quality;
+
+  /// Number of a natural voice; null for the voices of Android.
+  final int? speaker;
 }
 
 class TtsException implements Exception {
@@ -20,7 +23,10 @@ class TtsException implements Exception {
 abstract class LocalTts {
   /// Installed voices for a language subtag that work without a network.
   Future<List<TtsVoice>> offlineVoices(String language);
-  Future<int> maxLength();
+  Future<int> maxLength(TtsVoice voice);
+
+  /// Tells what will probably be spoken next, so that it can start at once.
+  void prepare(String text, {required TtsVoice voice, double rate = 1});
 
   /// Speaks [text]. Completes with true at the end and false when stopped.
   /// [onWord] is only called by engines that report progress.
@@ -38,9 +44,7 @@ abstract class LocalTts {
 /// Reads the plugin's voice list, keeping only installed, offline voices.
 List<TtsVoice> filterOfflineVoices(List<Object?> raw, String language) => [
   for (final v in raw.whereType<Map<Object?, Object?>>())
-    if (v['network_required'] == '0' &&
-        !'${v['features']}'.contains('notInstalled') &&
-        _matches('${v['locale']}', language))
+    if (v['network_required'] == '0' && !'${v['features']}'.contains('notInstalled') && _matches('${v['locale']}', language))
       TtsVoice('${v['name']}', '${v['locale']}', quality: '${v['quality'] ?? ''}'),
 ]..sort((a, b) => a.name.compareTo(b.name));
 
@@ -48,6 +52,48 @@ bool _matches(String locale, String language) {
   final l = locale.toLowerCase().split(RegExp('[-_]')).first;
   const threeLetter = {'eng': 'en', 'nld': 'nl', 'dut': 'nl'};
   return (threeLetter[l] ?? l) == language;
+}
+
+/// The natural voices, when added, before the voices of Android.
+class AllVoices implements LocalTts {
+  AllVoices({required this.natural, required this.android});
+  final LocalTts natural;
+  final LocalTts android;
+
+  LocalTts _engine(TtsVoice v) => v.speaker == null ? android : natural;
+
+  @override
+  Future<List<TtsVoice>> offlineVoices(String language) async {
+    final own = await natural.offlineVoices(language);
+    try {
+      return [...own, ...await android.offlineVoices(language)];
+    } catch (_) {
+      if (own.isEmpty) rethrow;
+      return own; // a phone without Android's speech can still read aloud
+    }
+  }
+
+  @override
+  Future<int> maxLength(TtsVoice voice) => _engine(voice).maxLength(voice);
+
+  @override
+  void prepare(String text, {required TtsVoice voice, double rate = 1}) => _engine(voice).prepare(text, voice: voice, rate: rate);
+
+  @override
+  Future<bool> speak(
+    String text, {
+    required TtsVoice voice,
+    double rate = 1,
+    double pitch = 1,
+    double volume = 1,
+    void Function(int start, int end)? onWord,
+  }) => _engine(voice).speak(text, voice: voice, rate: rate, pitch: pitch, volume: volume, onWord: onWord);
+
+  @override
+  Future<void> stop() async {
+    await natural.stop();
+    await android.stop();
+  }
 }
 
 class AndroidTts implements LocalTts {
@@ -78,7 +124,10 @@ class AndroidTts implements LocalTts {
   }
 
   @override
-  Future<int> maxLength() async => (await _tts.getMaxSpeechInputLength ?? 4000) - 1;
+  Future<int> maxLength(TtsVoice voice) async => (await _tts.getMaxSpeechInputLength ?? 4000) - 1;
+
+  @override
+  void prepare(String text, {required TtsVoice voice, double rate = 1}) {}
 
   @override
   Future<bool> speak(

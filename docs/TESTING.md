@@ -1,12 +1,12 @@
-# Test report, version 1.7.0
+# Test report, version 1.8.0
 
 Date: 30 December 2026. Device: Android 16 emulator (x86_64, 1080×2400; earlier checks at 1280×2856). No physical phone was available.
 
 ## Passed
 
 - `flutter analyze`: no issues.
-- `flutter test`: 171 tests for parsing, layout, reading statistics, goals, streaks, sprints,
-  narration, folder import, categories, strategies, speech model import, recordings, database and screens. Every screen fits in
+- `flutter test`: 178 tests for parsing, layout, reading statistics, goals, streaks, sprints,
+  narration, folder import, categories, strategies, natural voices, speech model import, recordings, database and screens. Every screen fits in
   English and Dutch, at 200% text and in landscape. Colour contrast, button sizes and button
   names are checked in the dark and light theme. To save a picture of every screen, set
   `SCREENSHOTS` to an existing folder and run `test/widget/looks_test.dart`.
@@ -28,6 +28,10 @@ Date: 30 December 2026. Device: Android 16 emulator (x86_64, 1080×2400; earlier
   search and reopening on the same page.
 - By hand in 1.7.0, with a generated EPUB: a contents page without the page numbers of the printed
   book, several chapters in one file, and their names in the contents. Also the new icon on the launcher.
+- By hand in 1.8.0, with the real voice file: adding it took about a minute, sentences followed each
+  other with a pause of about 0.1 s, spoken words were marked, and another voice could be chosen.
+  The app used about 340 MB of memory while speaking. On a PC the ten voices also made Dutch
+  sound files; whether they sound right was not judged by ear.
 - One public-domain novel from Project Gutenberg as MOBI and as AZW3. Both gave the same
   words, all chapter names, the cover, and links that lead to the right place.
 - Release APKs request `RECORD_AUDIO` but neither `INTERNET` nor `ACCESS_NETWORK_STATE`.
@@ -41,7 +45,9 @@ Date: 30 December 2026. Device: Android 16 emulator (x86_64, 1080×2400; earlier
 - Smoothness and battery use of the moving scenes on a phone.
 - A physical phone: speed on slow devices, sound quality, vibration, calls and headsets.
 - Android 7 to 15, and a manual pass with TalkBack.
-- A Dutch voice. The emulator had none, so only the missing-voice message applies there.
+- How the natural voices sound, and their speed and battery use on a phone. A slow phone may need
+  more time for the first sentence.
+- A Dutch voice of Android. The emulator had none.
 - Books from stores and converters. Apart from the novel above, tests use
   generated books. No real FB2 file, and no real Kindle file with Huffman compression or
   with pictures in the text, has been tried yet.

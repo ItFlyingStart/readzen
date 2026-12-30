@@ -711,7 +711,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String noOfflineVoice(String language) {
-    return 'Geen offline stem voor deze taal ($language). Installeer er een via de tekst-naar-spraakinstellingen van Android. ReadZen gebruikt nooit online stemmen.';
+    return 'Geen offline stem voor deze taal ($language). Installeer er een via de tekst-naar-spraakinstellingen van Android, of voeg natuurlijke stemmen toe in de instellingen van ReadZen. ReadZen gebruikt nooit online stemmen.';
   }
 
   @override
@@ -1633,4 +1633,60 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get bookRepaired =>
       'Dit boek stond al in je bibliotheek. De hoofdstukken zijn nu bijgewerkt.';
+
+  @override
+  String naturalVoice(int number) {
+    return 'Natuurlijke stem $number';
+  }
+
+  @override
+  String get higherVoice => 'Hogere stem';
+
+  @override
+  String get lowerVoice => 'Lagere stem';
+
+  @override
+  String get naturalVoices => 'Natuurlijke stemmen';
+
+  @override
+  String get getVoices => 'Natuurlijke stemmen ophalen';
+
+  @override
+  String get getVoicesHint =>
+      'Stap 1. Tien levensechte stemmen voor Nederlands, Engels en 29 andere talen, gratis. Je browser downloadt één bestand van 129 MB, dus liefst via wifi.';
+
+  @override
+  String get addVoices => 'Gedownload bestand toevoegen';
+
+  @override
+  String get addVoicesHint =>
+      'Stap 2. Kies het bestand in Downloads. Daarna werkt voorlezen zonder internet en mag je de download verwijderen.';
+
+  @override
+  String get checkingVoices =>
+      'De stemmen worden gecontroleerd en uitgepakt. Dit kan een paar minuten duren.';
+
+  @override
+  String get voicesAdded =>
+      'Natuurlijke stemmen toegevoegd. Boeken worden er nu mee voorgelezen.';
+
+  @override
+  String voicesInstalled(String size) {
+    return 'Geïnstalleerd, $size. Kies een stem via de snelheidsknop tijdens het luisteren.';
+  }
+
+  @override
+  String voicesUnsupported(String file) {
+    return 'Dit is niet het juiste bestand, of de download was niet compleet. Kies $file.';
+  }
+
+  @override
+  String get removeVoices => 'Natuurlijke stemmen verwijderen';
+
+  @override
+  String get removeVoicesBody =>
+      'Boeken worden dan voorgelezen met de stemmen van Android. Je kunt het bestand later weer toevoegen.';
+
+  @override
+  String get noBrowser => 'Geen browser gevonden op deze telefoon.';
 }

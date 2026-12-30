@@ -140,8 +140,8 @@ class _VoiceSettings extends ConsumerWidget {
         for (final v in controller.voices)
           ListTile(
             contentPadding: EdgeInsets.zero,
-            title: Text(v.name),
-            subtitle: Text(v.locale),
+            title: Text(v.speaker == null ? v.name : l.naturalVoice(v.speaker! + 1)),
+            subtitle: Text(v.speaker == null ? v.locale : (v.speaker! < 5 ? l.higherVoice : l.lowerVoice)),
             trailing: v.name == controller.voice?.name ? const Icon(Icons.check) : null,
             selected: v.name == controller.voice?.name,
             onTap: () async {

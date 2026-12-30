@@ -31,9 +31,15 @@ class FakeTts implements LocalTts {
   }
 
   @override
-  Future<List<TtsVoice>> offlineVoices(String language) async => [for (final v in voices) if (v.locale.startsWith(language)) v];
+  Future<List<TtsVoice>> offlineVoices(String language) async => [
+    for (final v in voices)
+      if (v.locale.startsWith(language)) v,
+  ];
   @override
-  Future<int> maxLength() async => 200;
+  Future<int> maxLength(TtsVoice voice) async => 200;
+  final prepared = <String>[];
+  @override
+  void prepare(String text, {required TtsVoice voice, double rate = 1}) => prepared.add(text);
   @override
   Future<bool> speak(
     String text, {

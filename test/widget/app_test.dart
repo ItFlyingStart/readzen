@@ -4,6 +4,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:readzen/app.dart';
 import 'package:readzen/core/database/database.dart';
+import 'package:readzen/core/providers.dart';
+import 'package:readzen/engines/tts/natural_tts.dart';
+import 'package:readzen/features/narration/voice_store.dart';
 import 'package:readzen/features/reader/reader_view.dart';
 
 import '../harness.dart';
@@ -70,6 +73,37 @@ void main() {
     expect(h.tts.spoken.last, 'The morning sun slowly rose above the distant mountains.');
     await h.tap(find.byTooltip('Stop reading aloud'));
     expect(find.textContaining('Offline voice'), findsNothing);
+    await h.end();
+  });
+
+  testWidgets('natural voices are offered, listed and removed', (tester) async {
+    final h = await Harness.start(tester);
+    await h.go('/settings');
+    await tester.scrollUntilVisible(find.text('Get natural voices'), 200, scrollable: find.byType(Scrollable).first);
+    expect(find.text('Add the downloaded file'), findsOneWidget);
+    final folder = VoiceStore.folder(h.storage);
+    await tester.runAsync(() async {
+      await folder.create(recursive: true);
+      for (final n in naturalVoiceFiles) {
+        await File('${folder.path}/$n').writeAsBytes([1]);
+      }
+    });
+    // Files are read outside the test's clock.
+    Future<void> files() async {
+      for (var i = 0; i < 40; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 5)));
+        await tester.pump();
+      }
+    }
+
+    h.container.invalidate(naturalVoicesProvider);
+    await files();
+    expect(find.text('Get natural voices'), findsNothing);
+    await h.tap(find.byTooltip('Remove natural voices'));
+    await h.tap(find.text('Delete'));
+    await files();
+    expect(folder.existsSync(), isFalse);
+    expect(find.text('Get natural voices'), findsOneWidget);
     await h.end();
   });
 

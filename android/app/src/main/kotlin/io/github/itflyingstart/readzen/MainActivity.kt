@@ -2,6 +2,7 @@ package io.github.itflyingstart.readzen
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.net.Uri
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -41,6 +42,12 @@ class MainActivity : FlutterActivity() {
             when (call.method) {
                 "openTtsSettings" -> try {
                     startActivity(Intent("com.android.settings.TTS_SETTINGS"))
+                    result.success(true)
+                } catch (e: ActivityNotFoundException) {
+                    result.success(false)
+                }
+                "openLink" -> try {
+                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(call.arguments as String)))
                     result.success(true)
                 } catch (e: ActivityNotFoundException) {
                     result.success(false)

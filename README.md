@@ -27,8 +27,19 @@ permission. Books, notes, recordings and statistics stay on the phone.
 - Alert and Training modes: voluntary sprints, recall questions and alertness ratings.
 - Eye rest, movement and breathing breaks, and six full-screen nature retreats with
   softly moving water, leaves, mist, light or stars and optional ambient sound.
-- Reading aloud with voices installed on the phone. Online voices are never used.
+- Reading aloud with voices installed on the phone, or with natural voices you add yourself.
+  Online voices are never used.
 - Practise aloud: record a paragraph and compare it with the text on the phone.
+
+## Natural voices
+
+Settings → Read aloud → *Get natural voices* opens the download in the browser: one file of
+129 MB, `sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2`, from the
+[sherpa-onnx releases](https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models). Then choose
+*Add the downloaded file*. It holds ten voices for 31 languages, including English and Dutch, and
+speaks without internet. Only this exact file is accepted. It is not part of ReadZen: it is
+[Supertonic 3](https://huggingface.co/Supertone/supertonic-3) under the OpenRAIL-M licence, which
+does not allow harmful use. The marking of spoken words is an estimate with these voices.
 
 ## Speech model for reading feedback
 

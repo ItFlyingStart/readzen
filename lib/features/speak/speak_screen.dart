@@ -124,7 +124,7 @@ class _SpeakScreenState extends ConsumerState<SpeakScreen> with WidgetsBindingOb
         final p = ref.read(prefsProvider).narration(_language);
         final voice = voices.where((v) => v.name == p.voice).firstOrNull ?? voices.first;
         final text = _reference!;
-        for (final part in chunk(text, TextSpanRange(0, text.length), await _tts.maxLength())) {
+        for (final part in chunk(text, TextSpanRange(0, text.length), await _tts.maxLength(voice))) {
           final finished = await _tts.speak(text.substring(part.start, part.end), voice: voice, rate: p.rate, pitch: p.pitch, volume: p.volume);
           if (!finished) break;
         }

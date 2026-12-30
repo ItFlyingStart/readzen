@@ -363,7 +363,7 @@
       }
     }
   },
-  "noOfflineVoice": "No offline voice for this language ({language}). Install one in Android’s text-to-speech settings. ReadZen never uses online voices.",
+  "noOfflineVoice": "No offline voice for this language ({language}). Install one in Android’s text-to-speech settings, or add natural voices in ReadZen’s settings. ReadZen never uses online voices.",
   "@noOfflineVoice": {
     "placeholders": {
       "language": {
@@ -881,5 +881,41 @@
     }
   },
   "bookStart": "Start of the book",
-  "bookRepaired": "This book was already in your library. Its chapters are now up to date."
+  "bookRepaired": "This book was already in your library. Its chapters are now up to date.",
+  "naturalVoice": "Natural voice {number}",
+  "@naturalVoice": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "higherVoice": "Higher voice",
+  "lowerVoice": "Lower voice",
+  "naturalVoices": "Natural voices",
+  "getVoices": "Get natural voices",
+  "getVoicesHint": "Step 1. Ten lifelike voices for English, Dutch and 29 other languages, free of charge. Your browser downloads one file of 129 MB, so Wi-Fi is best.",
+  "addVoices": "Add the downloaded file",
+  "addVoicesHint": "Step 2. Choose the file in Downloads. After that, reading aloud works without internet and you can delete the download.",
+  "checkingVoices": "Checking and unpacking the voices. This can take a few minutes.",
+  "voicesAdded": "Natural voices added. Books are now read with them.",
+  "voicesInstalled": "Installed, {size}. Choose a voice with the speed button while listening.",
+  "@voicesInstalled": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "voicesUnsupported": "This is not the right file, or the download was not complete. Choose {file}.",
+  "@voicesUnsupported": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      }
+    }
+  },
+  "removeVoices": "Remove natural voices",
+  "removeVoicesBody": "Books are then read with the voices of Android. You can add the file again later.",
+  "noBrowser": "No browser found on this phone."
 }

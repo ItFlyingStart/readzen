@@ -1,13 +1,18 @@
+import 'dart:io';
+
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' as p;
 
 import '../engines/asr/speech_recognizer.dart';
 import '../engines/audio_focus.dart';
 import '../engines/sound_player.dart';
 import '../engines/tts/local_tts.dart';
+import '../engines/tts/natural_tts.dart';
 import '../features/goals/goal_rules.dart';
 import '../features/library/book_repository.dart';
 import '../features/library/folder_import.dart';
+import '../features/narration/voice_store.dart';
 import '../features/speak/recorder.dart';
 import 'database/database.dart';
 import 'settings/prefs.dart';
@@ -18,7 +23,17 @@ final dbProvider = Provider<AppDatabase>((_) => throw UnimplementedError());
 final storageProvider = Provider<AppStorage>((_) => throw UnimplementedError());
 final prefsProvider = NotifierProvider<PrefsNotifier, Prefs>(() => PrefsNotifier(const Prefs()));
 
-final ttsProvider = Provider<LocalTts>((ref) => AndroidTts());
+final ttsProvider = Provider<LocalTts>((ref) {
+  final storage = ref.watch(storageProvider);
+  return AllVoices(
+    natural: NaturalTts(voices: VoiceStore.folder(storage), temp: Directory(p.join(storage.temp.path, 'speech'))),
+    android: AndroidTts(),
+  );
+});
+final voiceStoreProvider = Provider((ref) => VoiceStore(ref.watch(storageProvider)));
+
+/// Bytes the natural voices take, or null without them.
+final naturalVoicesProvider = FutureProvider<int?>((ref) => ref.watch(voiceStoreProvider).installed());
 final audioFocusProvider = Provider<AudioFocus>((ref) => SystemAudioFocus());
 final soundPlayerProvider = Provider<SoundPlayer Function()>((ref) => DeviceSoundPlayer.new);
 final recorderProvider = Provider<VoiceRecorder>((ref) => MicrophoneRecorder());
@@ -50,9 +65,7 @@ final sessionsProvider = StreamProvider<List<ReadingSession>>((ref) {
 });
 final alertnessProvider = StreamProvider<List<AlertnessCheck>>((ref) {
   final db = ref.watch(dbProvider);
-  return (db.select(db.alertnessChecks)
-        ..orderBy([(a) => OrderingTerm(expression: a.createdAt, mode: OrderingMode.desc)]))
-      .watch();
+  return (db.select(db.alertnessChecks)..orderBy([(a) => OrderingTerm(expression: a.createdAt, mode: OrderingMode.desc)])).watch();
 });
 final listeningProvider = StreamProvider<List<ListeningSession>>((ref) {
   final db = ref.watch(dbProvider);
