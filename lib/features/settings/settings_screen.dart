@@ -150,12 +150,15 @@ class _NaturalVoices extends ConsumerWidget {
 
   Future<void> _add(BuildContext context, WidgetRef ref) async {
     final l = context.l;
-    final file = await FilePicker.pickFile();
-    if (file == null || !context.mounted) return;
+    final access = ref.read(folderAccessProvider);
     try {
-      final size = await file.length();
-      if (!context.mounted) return;
-      await withProgress(context, l.checkingVoices, () => ref.read(voiceStoreProvider).install(file.readAsByteStream(), size: size));
+      final file = await access.pickDownload();
+      if (file == null || !context.mounted) return;
+      await withProgress(
+        context,
+        l.checkingVoices,
+        () => ref.read(voiceStoreProvider).install((path) => access.copy(file, path), size: file.size),
+      );
       // Someone who adds these voices wants to hear them.
       final prefs = ref.read(prefsProvider);
       for (final language in const ['en', 'nl']) {

@@ -136,5 +136,7 @@ class FakeFolders implements FolderAccess {
   @override
   Future<PickedFolder?> pick() async => folder;
   @override
+  Future<FolderFile?> pickDownload() async => folder?.files.firstOrNull;
+  @override
   Future<void> copy(FolderFile file, String path) => File(path).writeAsBytes(contents[file.uri]!);
 }

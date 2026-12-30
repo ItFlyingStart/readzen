@@ -1,4 +1,4 @@
-# Test report, version 1.8.0
+# Test report, version 1.8.1
 
 Date: 30 December 2026. Device: Android 16 emulator (x86_64, 1080×2400; earlier checks at 1280×2856). No physical phone was available.
 
@@ -32,6 +32,7 @@ Date: 30 December 2026. Device: Android 16 emulator (x86_64, 1080×2400; earlier
   other with a pause of about 0.1 s, spoken words were marked, and another voice could be chosen.
   The app used about 340 MB of memory while speaking. On a PC the ten voices also made Dutch
   sound files; whether they sound right was not judged by ear.
+- By hand in 1.8.1: the chooser for the voice file opens in Download, also when another folder was used last.
 - One public-domain novel from Project Gutenberg as MOBI and as AZW3. Both gave the same
   words, all chapter names, the cover, and links that lead to the right place.
 - Release APKs request `RECORD_AUDIO` but neither `INTERNET` nor `ACCESS_NETWORK_STATE`.

@@ -37,7 +37,8 @@ class VoiceStore {
     return total;
   }
 
-  Future<void> install(Stream<List<int>> source, {int? size}) async {
+  /// [copy] writes the chosen file to the path it is given.
+  Future<void> install(Future<void> Function(String path) copy, {int? size}) async {
     final free = await freeSpace();
     // The unpacked archive and the extracted files exist side by side.
     if (free != null && size != null && free < size * 3) throw const ModelException(ModelError.noSpace);
@@ -45,12 +46,7 @@ class VoiceStore {
     if (await work.exists()) await work.delete(recursive: true);
     await work.create(recursive: true);
     try {
-      final sink = File(p.join(work.path, 'archive')).openWrite();
-      try {
-        await sink.addStream(source);
-      } finally {
-        await sink.close();
-      }
+      await copy(p.join(work.path, 'archive'));
       final (path, expected) = (work.path, sha256);
       await Isolate.run(() => _unpack(path, expected));
       final target = folder(storage);

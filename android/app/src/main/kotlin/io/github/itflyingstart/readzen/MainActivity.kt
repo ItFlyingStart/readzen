@@ -55,6 +55,7 @@ class MainActivity : FlutterActivity() {
                 "freeSpace" -> result.success(filesDir.usableSpace)
                 "lookUp" -> result.success(lookUp(call.arguments as String))
                 "pickFolder" -> folders.pick(result)
+                "pickDownload" -> folders.pickDownload(result)
                 "copyDocument" -> folders.copy(call, result)
                 else -> result.notImplemented()
             }

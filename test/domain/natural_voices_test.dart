@@ -77,6 +77,9 @@ void main() {
     return Uint8List.fromList(BZip2Encoder().encode(TarEncoder().encodeBytes(a)));
   }
 
+  Future<void> Function(String) write(List<int> bytes) =>
+      (path) => File(path).writeAsBytes(bytes);
+
   VoiceStore store(Uint8List bytes, {int? free}) =>
       VoiceStore(storage, sha256: sha256.convert(bytes).toString(), freeSpace: () async => free);
 
@@ -85,11 +88,11 @@ void main() {
     final good = package(), short = package(complete: false);
     final s = store(good);
     expect(await s.installed(), isNull);
-    await expectLater(s.install(Stream.value(good.sublist(0, good.length - 1))), fails(ModelError.unsupported));
-    await expectLater(store(short).install(Stream.value(short)), fails(ModelError.incomplete));
-    await expectLater(store(good, free: 100).install(Stream.value(good), size: 100), fails(ModelError.noSpace));
+    await expectLater(s.install(write(good.sublist(0, good.length - 1))), fails(ModelError.unsupported));
+    await expectLater(store(short).install(write(short)), fails(ModelError.incomplete));
+    await expectLater(store(good, free: 100).install(write(good), size: 100), fails(ModelError.noSpace));
     expect(await s.installed(), isNull);
-    await s.install(Stream.value(good));
+    await s.install(write(good));
     expect(await s.installed(), greaterThan(100));
     expect(storage.temp.listSync(), isEmpty);
     expect([for (final f in VoiceStore.folder(storage).listSync()) p.basename(f.path)]..sort(), [...naturalVoiceFiles]..sort());
@@ -104,7 +107,7 @@ void main() {
       android: FakeTts(),
     );
     expect([for (final v in await all.offlineVoices('nl')) v.name], ['nl-a']);
-    await store(good).install(Stream.value(good));
+    await store(good).install(write(good));
     final dutch = await all.offlineVoices('nl');
     expect((dutch.length, dutch.first.name, dutch.last.name), (11, 'natural:0', 'nl-a'));
     expect(await all.offlineVoices('la'), isEmpty);

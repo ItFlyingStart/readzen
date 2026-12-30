@@ -27,6 +27,9 @@ class PickedFolder {
 abstract class FolderAccess {
   /// Null when the user cancels.
   Future<PickedFolder?> pick();
+
+  /// Lets the user choose one file, starting in Downloads. Null when cancelled.
+  Future<FolderFile?> pickDownload();
   Future<void> copy(FolderFile file, String path);
 }
 
@@ -46,6 +49,12 @@ class AndroidFolderAccess implements FolderAccess {
           folders: (f['folders']! as List).cast<String>(),
         ),
     ]);
+  }
+
+  @override
+  Future<FolderFile?> pickDownload() async {
+    final f = await _channel.invokeMapMethod<String, Object?>('pickDownload');
+    return f == null ? null : FolderFile(uri: f['uri']! as String, name: f['name']! as String, size: f['size'] as int?);
   }
 
   @override

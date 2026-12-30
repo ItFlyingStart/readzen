@@ -80,7 +80,15 @@ void main() {
     final h = await Harness.start(tester);
     await h.go('/settings');
     await tester.scrollUntilVisible(find.text('Get natural voices'), 200, scrollable: find.byType(Scrollable).first);
-    expect(find.text('Add the downloaded file'), findsOneWidget);
+    h.folders.add('other.tar.bz2', [1, 2, 3]);
+    await h.tap(find.text('Add the downloaded file'));
+    for (var i = 0; i < 40; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
+      await tester.pump();
+    }
+    await h.settle();
+    expect(find.textContaining('This is not the right file'), findsOneWidget);
+    await h.tap(find.byType(TextButton).last);
     final folder = VoiceStore.folder(h.storage);
     await tester.runAsync(() async {
       await folder.create(recursive: true);
@@ -99,6 +107,7 @@ void main() {
     h.container.invalidate(naturalVoicesProvider);
     await files();
     expect(find.text('Get natural voices'), findsNothing);
+    await tester.scrollUntilVisible(find.byTooltip('Remove natural voices'), -100, scrollable: find.byType(Scrollable).first);
     await h.tap(find.byTooltip('Remove natural voices'));
     await h.tap(find.text('Delete'));
     await files();

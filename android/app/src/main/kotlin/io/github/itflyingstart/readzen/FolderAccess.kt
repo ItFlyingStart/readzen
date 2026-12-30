@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Handler
 import android.os.Looper
 import android.provider.DocumentsContract
+import android.provider.OpenableColumns
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
@@ -21,12 +22,24 @@ class FolderAccess(private val activity: Activity) {
     private val main = Handler(Looper.getMainLooper())
     private var pending: MethodChannel.Result? = null
 
-    fun pick(result: MethodChannel.Result) {
+    fun pick(result: MethodChannel.Result) = open(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), REQUEST, result)
+
+    /** Lets the user choose one file, starting in Download instead of the folder used last. */
+    fun pickDownload(result: MethodChannel.Result) {
+        val downloads = DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:Download")
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE)
+            .setType("*/*")
+            .putExtra(INITIAL_URI, downloads) // Android 7 ignores this
+        open(intent, FILE_REQUEST, result)
+    }
+
+    private fun open(intent: Intent, request: Int, result: MethodChannel.Result) {
         if (pending != null) return result.error("busy", null, null)
         pending = result
         try {
             @Suppress("DEPRECATION")
-            activity.startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE), REQUEST)
+            activity.startActivityForResult(intent, request)
         } catch (e: ActivityNotFoundException) {
             pending = null
             result.error("unavailable", null, null)
@@ -34,12 +47,12 @@ class FolderAccess(private val activity: Activity) {
     }
 
     fun onResult(requestCode: Int, resultCode: Int, data: Intent?): Boolean {
-        if (requestCode != REQUEST) return false
+        if (requestCode != REQUEST && requestCode != FILE_REQUEST) return false
         val result = pending ?: return true
         pending = null
-        val tree = data?.data
-        if (resultCode != Activity.RESULT_OK || tree == null) result.success(null)
-        else inBackground(result) { list(tree) }
+        val uri = data?.data
+        if (resultCode != Activity.RESULT_OK || uri == null) result.success(null)
+        else inBackground(result) { if (requestCode == REQUEST) list(uri) else describe(uri) }
         return true
     }
 
@@ -65,6 +78,12 @@ class FolderAccess(private val activity: Activity) {
             main.post { result.error("failed", null, null) }
         }
     }
+
+    private fun describe(file: Uri): Map<String, Any?> =
+        activity.contentResolver.query(file, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)!!.use { c ->
+            c.moveToFirst()
+            mapOf("uri" to file.toString(), "name" to (c.getString(0) ?: ""), "size" to if (c.isNull(1)) null else c.getLong(1))
+        }
 
     private fun list(tree: Uri): Map<String, Any?> {
         val files = ArrayList<Map<String, Any?>>()
@@ -100,6 +119,10 @@ class FolderAccess(private val activity: Activity) {
 
     private companion object {
         const val REQUEST = 0x525A
+        const val FILE_REQUEST = 0x525B
+
+        /** DocumentsContract.EXTRA_INITIAL_URI, which Android 7 does not have. */
+        const val INITIAL_URI = "android.provider.extra.INITIAL_URI"
 
         /** The same list is in book_repository.dart. */
         val BOOKS = listOf(".epub", ".mobi", ".azw", ".azw3", ".prc", ".fb2", ".fb2.zip", ".fbz", ".html", ".htm", ".xhtml", ".txt")
