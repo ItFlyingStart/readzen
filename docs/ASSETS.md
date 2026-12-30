@@ -12,7 +12,7 @@ Sound, scenes and icon were made for this project. The fonts come from others.
 | `shaders/scene.frag` | Written for this project | Movement in the scenes |
 | `assets/fonts/Inter.ttf` | [Inter](https://github.com/rsms/inter) 4.001, SIL Open Font License 1.1 | App text |
 | `assets/fonts/Lora.ttf`, `Lora-Italic.ttf` | [Lora](https://github.com/cyrealtype/Lora-Cyrillic) 3.008, SIL Open Font License 1.1 | Book text |
-| App icon | Vector drawables in `android/app/src/main/res` | Launcher |
+| App icon: a lotus growing out of an open book | Drawn for this project as vector drawables in `android/app/src/main/res` | Launcher |
 
 Each scene has a 1080 × 1920 picture and a 960 × 720 crop (`_card`) from the same picture.
 The scenes contain no people, text or logos. Under the

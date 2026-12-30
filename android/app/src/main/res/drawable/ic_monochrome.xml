@@ -1,7 +1,19 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#FFFFFF" android:fillType="evenOdd"
-        android:pathData="M52,41 C46,36 38,34 29,35 L29,70 C38,69 46,71 52,76 Z M33,51 C40,50.5 45,52 49,54 L49,58 C45,56 40,54.5 33,55 Z" />
-    <path android:fillColor="#FFFFFF" android:fillType="evenOdd"
-        android:pathData="M56,41 C62,36 70,34 79,35 L79,70 C70,69 62,71 56,76 Z M75,51 C68,50.5 63,52 59,54 L59,58 C63,56 68,54.5 75,55 Z" />
+    <group android:pivotX="54" android:pivotY="55.5" android:scaleX="0.9" android:scaleY="0.9" android:translateY="-1.5">
+        <group android:pivotX="54" android:pivotY="72" android:rotation="-62" android:scaleX="0.82" android:scaleY="0.82">
+            <path android:fillColor="#FFFFFF" android:fillAlpha="0.4" android:pathData="M54,72 C41,60 42,44 54,31 C66,44 67,60 54,72 Z" />
+        </group>
+        <group android:pivotX="54" android:pivotY="72" android:rotation="62" android:scaleX="0.82" android:scaleY="0.82">
+            <path android:fillColor="#FFFFFF" android:fillAlpha="0.4" android:pathData="M54,72 C41,60 42,44 54,31 C66,44 67,60 54,72 Z" />
+        </group>
+        <group android:pivotX="54" android:pivotY="72" android:rotation="-32" android:scaleX="0.93" android:scaleY="0.93">
+            <path android:fillColor="#FFFFFF" android:fillAlpha="0.6" android:pathData="M54,72 C41,60 42,44 54,31 C66,44 67,60 54,72 Z" />
+        </group>
+        <group android:pivotX="54" android:pivotY="72" android:rotation="32" android:scaleX="0.93" android:scaleY="0.93">
+            <path android:fillColor="#FFFFFF" android:fillAlpha="0.6" android:pathData="M54,72 C41,60 42,44 54,31 C66,44 67,60 54,72 Z" />
+        </group>
+        <path android:fillColor="#FFFFFF" android:pathData="M54,72 C41,60 42,44 54,31 C66,44 67,60 54,72 Z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M54,74 C46,67 36,65.5 27,67.5 L27,73 C36,71 46,73 54,80 C62,73 72,71 81,73 L81,67.5 C72,65.5 62,67 54,74 Z" />
+    </group>
 </vector>

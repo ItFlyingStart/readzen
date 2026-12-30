@@ -192,7 +192,7 @@ class ScenePainter extends CustomPainter {
       size.width, size.height, phase.value, //
       view.left, view.top, view.width, view.height,
       frame.left, frame.top, frame.width, frame.height,
-      retreat.air.index.toDouble(),
+      retreat.air.index.toDouble(), retreat.water.index.toDouble(),
     ]) {
       shader.setFloat(i++, v);
     }

@@ -79,7 +79,14 @@ class _MobiReader {
     final images = <String, List<int>>{};
     final source = MapSource(_pictures);
     final builders = [for (final (i, t) in parts.documents.indexed) ChapterBuilder(_name(i), source, images)..build(parsePage(t))];
-    final chapters = assemble(builders, titles: parts.titles, longest: 60000, byHeading: parts.documents.length < 3);
+    final chapters = assemble(
+      builders,
+      toc: {
+        for (final e in parts.titles.entries) e.key: [(anchor: '', title: e.value, depth: 1)],
+      },
+      longest: 60000,
+      byHeading: parts.documents.length < 3,
+    );
     if (chapters.every((c) => c.text.trim().isEmpty)) throw const ImportException(ImportError.empty);
     final title = _detail(503).firstOrNull ?? _fullName(mobi);
     return ParsedBook(

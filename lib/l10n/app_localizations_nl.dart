@@ -981,14 +981,10 @@ class AppLocalizationsNl extends AppLocalizations {
     String size,
     String languages,
     String version,
-    String license,
     String hash,
   ) {
-    return 'Grootte: $size\nTalen: $languages\nVersie: $version\nLicentie: $license\n\nSHA-256 van het bestand:\n$hash\n\nVergelijk dit met de waarde van de uitgever.';
+    return 'Grootte: $size\nTalen: $languages\nVersie: $version\n\nSHA-256 van het bestand:\n$hash\n\nVergelijk dit met de waarde van de uitgever.';
   }
-
-  @override
-  String get unknownLicence => 'niet vermeld, controleer de bron';
 
   @override
   String get modelUnsupported => 'Kies een .tar.bz2- of .zip-bestand.';
@@ -1630,4 +1626,11 @@ class AppLocalizationsNl extends AppLocalizations {
   String highlightsCount(int n) {
     return 'Markeringen ($n)';
   }
+
+  @override
+  String get bookStart => 'Begin van het boek';
+
+  @override
+  String get bookRepaired =>
+      'Dit boek stond al in je bibliotheek. De hoofdstukken zijn nu bijgewerkt.';
 }

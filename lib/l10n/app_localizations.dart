@@ -1802,20 +1802,13 @@ abstract class AppLocalizations {
   /// No description provided for @modelDetails.
   ///
   /// In en, this message translates to:
-  /// **'Size: {size}\nLanguages: {languages}\nVersion: {version}\nLicence: {license}\n\nSHA-256 of the file:\n{hash}\n\nCompare this with the value from the publisher.'**
+  /// **'Size: {size}\nLanguages: {languages}\nVersion: {version}\n\nSHA-256 of the file:\n{hash}\n\nCompare this with the value from the publisher.'**
   String modelDetails(
     String size,
     String languages,
     String version,
-    String license,
     String hash,
   );
-
-  /// No description provided for @unknownLicence.
-  ///
-  /// In en, this message translates to:
-  /// **'not stated, check the source'**
-  String get unknownLicence;
 
   /// No description provided for @modelUnsupported.
   ///
@@ -2812,6 +2805,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Highlights ({n})'**
   String highlightsCount(int n);
+
+  /// No description provided for @bookStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start of the book'**
+  String get bookStart;
+
+  /// No description provided for @bookRepaired.
+  ///
+  /// In en, this message translates to:
+  /// **'This book was already in your library. Its chapters are now up to date.'**
+  String get bookRepaired;
 }
 
 class _AppLocalizationsDelegate

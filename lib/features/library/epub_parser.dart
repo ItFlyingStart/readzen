@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:html/dom.dart' as dom;
-import 'package:html/parser.dart' as html;
 import 'package:path/path.dart' as p;
 import 'package:xml/xml.dart';
 
@@ -35,9 +34,7 @@ class _EpubReader {
     if (d == null) return null;
     if (d.length > 2 && ((d[0] == 0xFF && d[1] == 0xFE) || (d[0] == 0xFE && d[1] == 0xFF))) {
       final big = d[0] == 0xFE;
-      return String.fromCharCodes([
-        for (var i = 2; i + 1 < d.length; i += 2) big ? d[i] << 8 | d[i + 1] : d[i + 1] << 8 | d[i],
-      ]);
+      return String.fromCharCodes([for (var i = 2; i + 1 < d.length; i += 2) big ? d[i] << 8 | d[i + 1] : d[i + 1] << 8 | d[i]]);
     }
     final s = utf8.decode(d, allowMalformed: true);
     return s.startsWith('\uFEFF') ? s.substring(1) : s;
@@ -68,7 +65,7 @@ class _EpubReader {
     }
     if (spine.isEmpty) throw const ImportException(ImportError.malformed);
 
-    final titles = _toc(opf, manifest, base);
+    final toc = _toc(opf, manifest, base);
     final images = <String, List<int>>{};
     final builders = <ChapterBuilder>[];
     for (final path in spine) {
@@ -77,7 +74,7 @@ class _EpubReader {
       final b = ChapterBuilder(path, files, images)..build(parsePage(source));
       builders.add(b);
     }
-    final chapters = assemble(builders, titles: titles);
+    final chapters = assemble(builders, toc: toc);
     if (chapters.every((c) => c.text.trim().isEmpty)) throw const ImportException(ImportError.empty);
     final title = meta('title');
     return ParsedBook(
@@ -107,13 +104,15 @@ class _EpubReader {
     }
   }
 
-  Map<String, String> _toc(XmlDocument opf, Map<String, XmlElement> manifest, String base) {
-    final out = <String, String>{};
-    void add(String dir, String? href, String title) {
+  Map<String, List<TocEntry>> _toc(XmlDocument opf, Map<String, XmlElement> manifest, String base) {
+    // EPUB 3 books often also hold the older format; one of them is enough.
+    final nav = <String, List<TocEntry>>{}, ncx = <String, List<TocEntry>>{};
+    void add(Map<String, List<TocEntry>> to, String dir, String? href, String title, int depth) {
       if (href == null) return;
-      final path = resolvePath(dir, href.split('#').first);
+      final [file, ...rest] = href.split('#');
+      final path = resolvePath(dir, file);
       final t = title.replaceAll(RegExp(r'\s+'), ' ').trim();
-      if (path != null && t.isNotEmpty) out.putIfAbsent(path, () => t);
+      if (path != null && t.isNotEmpty) (to[path] ??= []).add((anchor: rest.join('#'), title: t, depth: depth));
     }
 
     // A broken table of contents should not make a readable book unreadable.
@@ -123,25 +122,28 @@ class _EpubReader {
         if (path == null) continue;
         final dir = p.posix.dirname(path);
         if ((item.getAttribute('properties') ?? '').split(' ').contains('nav')) {
-          final doc = html.parse(text(path) ?? '');
-          final navs = doc.querySelectorAll('nav');
-          final nav = navs.where((n) => n.attributes['epub:type'] == 'toc').firstOrNull ?? navs.firstOrNull;
-          for (final a in nav?.querySelectorAll('a') ?? const <dom.Element>[]) {
-            add(dir, a.attributes['href'], a.text);
+          final navs = parsePage(text(path) ?? '').querySelectorAll('nav');
+          final list = navs.where((n) => (n.attributes['epub:type'] ?? '').split(' ').contains('toc')).firstOrNull ?? navs.firstOrNull;
+          for (final a in list?.querySelectorAll('a') ?? const <dom.Element>[]) {
+            var depth = 0;
+            for (dom.Element? e = a.parent; e != null && !identical(e, list); e = e.parent) {
+              if (e.localName == 'ol') depth++;
+            }
+            add(nav, dir, a.attributes['href'], a.text, depth);
           }
         } else if (item.getAttribute('media-type') == 'application/x-dtbncx+xml') {
-          final ncx = XmlDocument.parse(text(path) ?? '<x/>');
-          for (final point in _named(ncx, 'navPoint')) {
+          for (final point in _named(XmlDocument.parse(text(path) ?? '<x/>'), 'navPoint')) {
             final label = point.childElements.where((e) => e.name.local == 'navLabel').firstOrNull;
             final content = point.childElements.where((e) => e.name.local == 'content').firstOrNull;
-            add(dir, content?.getAttribute('src'), label?.innerText ?? '');
+            final depth = point.ancestorElements.where((e) => e.name.local == 'navPoint').length + 1;
+            add(ncx, dir, content?.getAttribute('src'), label?.innerText ?? '', depth);
           }
         }
       }
     } on ImportException {
       rethrow;
     } catch (_) {}
-    return out;
+    return nav.isEmpty ? ncx : nav;
   }
 
   List<int>? _cover(XmlDocument opf, Map<String, XmlElement> manifest, String base) {

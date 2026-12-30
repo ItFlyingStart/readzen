@@ -517,7 +517,7 @@
     }
   },
   "install": "Install",
-  "modelDetails": "Size: {size}\nLanguages: {languages}\nVersion: {version}\nLicence: {license}\n\nSHA-256 of the file:\n{hash}\n\nCompare this with the value from the publisher.",
+  "modelDetails": "Size: {size}\nLanguages: {languages}\nVersion: {version}\n\nSHA-256 of the file:\n{hash}\n\nCompare this with the value from the publisher.",
   "@modelDetails": {
     "placeholders": {
       "size": {
@@ -529,15 +529,11 @@
       "version": {
         "type": "String"
       },
-      "license": {
-        "type": "String"
-      },
       "hash": {
         "type": "String"
       }
     }
   },
-  "unknownLicence": "not stated, check the source",
   "modelUnsupported": "Choose a .tar.bz2 or .zip file.",
   "modelIncomplete": "This file does not contain a Whisper encoder, decoder and tokens file.",
   "modelDamaged": "This file is damaged and could not be unpacked.",
@@ -883,5 +879,7 @@
         "type": "int"
       }
     }
-  }
+  },
+  "bookStart": "Start of the book",
+  "bookRepaired": "This book was already in your library. Its chapters are now up to date."
 }

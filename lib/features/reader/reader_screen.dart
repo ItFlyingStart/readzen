@@ -657,11 +657,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
               child: TextButton.icon(
                 onPressed: c.goBack,
                 icon: const Icon(Icons.undo),
-                label: Text(
-                  context.l.backTo(c.chapters[c.returnChapter].title ?? context.l.chapterN(c.returnChapter + 1)),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                label: Text(context.l.backTo(chapterName(context, c, c.returnChapter)), maxLines: 1, overflow: TextOverflow.ellipsis),
               ),
             ),
           ),
@@ -679,7 +675,9 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
                     children: [
                       Expanded(
                         child: Text(
-                          c.chapters[c.chapter!.index].title ?? context.l.chapterOf(c.chapter!.index + 1, c.chapters.length),
+                          c.named
+                              ? chapterName(context, c, c.chapter!.index)
+                              : context.l.chapterOf(c.chapter!.index + 1, c.chapters.length),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: context.type.labelSmall,

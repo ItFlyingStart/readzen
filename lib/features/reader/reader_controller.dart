@@ -235,6 +235,17 @@ class ReaderController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Whether the book names any of its chapters.
+  late final named = chapters.any((c) => c.title != null);
+
+  /// The chapter in the contents that part [index] belongs to; null before the first.
+  int? entryOf(int index) {
+    for (var i = index; i >= 0; i--) {
+      if (chapters[i].title != null || !named) return i;
+    }
+    return null;
+  }
+
   bool get hasNext => chapter!.index + 1 < chapters.length;
 
   /// Finishes this chapter and opens the next. [page] is the text on screen.

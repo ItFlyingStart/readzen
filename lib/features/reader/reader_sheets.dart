@@ -114,6 +114,13 @@ class ReaderSettingsPanel extends ConsumerWidget {
   }
 }
 
+/// Name of the chapter that part [index] of the book belongs to.
+String chapterName(BuildContext context, ReaderController c, int index) {
+  final entry = c.entryOf(index);
+  if (entry == null) return context.l.bookStart;
+  return c.chapters[entry].title ?? context.l.chapterN(entry + 1);
+}
+
 /// Chapters and bookmarks.
 class ContentsPanel extends ConsumerWidget {
   const ContentsPanel({super.key, required this.controller});
@@ -188,12 +195,17 @@ class ContentsPanel extends ConsumerWidget {
           },
         ),
         const Divider(),
-        for (final (i, ch) in c.chapters.indexed)
+        // Pages without a name, such as the cover, belong to the entry before them.
+        for (final i in [
+          if (c.entryOf(0) == null) 0,
+          for (var i = 0; i < c.chapters.length; i++)
+            if (c.entryOf(i) == i) i,
+        ])
           ListTile(
             contentPadding: EdgeInsets.zero,
-            title: Text(ch.title ?? l.chapterN(i + 1)),
-            selected: i == c.chapter!.index,
-            trailing: i == c.chapter!.index ? const Icon(Icons.menu_book, size: 20) : null,
+            title: Text(chapterName(context, c, i)),
+            selected: i == (c.entryOf(c.chapter!.index) ?? 0),
+            trailing: i == (c.entryOf(c.chapter!.index) ?? 0) ? const Icon(Icons.menu_book, size: 20) : null,
             onTap: () => open(i, 0),
           ),
       ],

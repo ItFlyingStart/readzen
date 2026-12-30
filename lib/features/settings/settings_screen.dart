@@ -162,7 +162,6 @@ class _Models extends ConsumerWidget {
           formatBytes(c.sizeBytes),
           c.languages == 'multi' ? '${l.english}, ${l.dutch}' : l.english,
           c.version.isEmpty ? l.unknown : c.version,
-          c.license.isEmpty ? l.unknownLicence : c.license,
           c.sha256,
         ),
         action: l.install,

@@ -94,14 +94,17 @@ class _SearchScreenState extends State<SearchScreen> {
     super.dispose();
   }
 
-  Future<List<SearchText>> _load() async => [
-    for (final c
-        in await (widget.db.select(widget.db.chapters)
-              ..where((c) => c.bookId.equals(widget.bookId))
-              ..orderBy([(c) => OrderingTerm(expression: c.ordinal)]))
-            .get())
-      (chapter: c.ordinal, title: c.title, text: c.content),
-  ];
+  Future<List<SearchText>> _load() async {
+    String? title; // pages without a name belong to the chapter before
+    return [
+      for (final c
+          in await (widget.db.select(widget.db.chapters)
+                ..where((c) => c.bookId.equals(widget.bookId))
+                ..orderBy([(c) => OrderingTerm(expression: c.ordinal)]))
+              .get())
+        (chapter: c.ordinal, title: title = c.title ?? title, text: c.content),
+    ];
+  }
 
   Future<void> _run() async {
     final query = _text.text;

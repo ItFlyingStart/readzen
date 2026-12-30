@@ -157,6 +157,64 @@ void main() {
     expect(low, inInclusiveRange(high + 3, 38));
   });
 
+  test('waves come towards the viewer, and the sea runs up the beach and back', () async {
+    final program = await ui.FragmentProgram.fromAsset('shaders/scene.frag');
+    Future<List<Uint8List>> film(Retreat r, ui.Image picture, int count, double step) async {
+      final mask = await _image(r.mask);
+      return [
+        for (var i = 0; i < count; i++)
+          await () async {
+            final recorder = ui.PictureRecorder();
+            ScenePainter(
+              shader: program.fragmentShader(),
+              picture: picture,
+              mask: mask,
+              retreat: r,
+              card: false,
+              alignment: Alignment.center,
+              phase: ValueNotifier(i * step / sceneLoop.inSeconds),
+            ).paint(Canvas(recorder), const Size(360, 640));
+            final image = await recorder.endRecording().toImage(360, 640);
+            return (await image.toByteData())!.buffer.asUint8List();
+          }(),
+      ];
+    }
+
+    // On a grey picture only the light on the waves is left.
+    final recorder = ui.PictureRecorder();
+    Canvas(recorder).drawColor(const Color(0xFF808080), BlendMode.src);
+    final grey = await recorder.endRecording().toImage(1080, 1920);
+    for (final (id, x, y) in [('garden', 250, 520), ('beach', 300, 400), ('lake', 335, 420)]) {
+      final frames = await film(Retreat.of(id)!, grey, 24, 0.25);
+      var best = 0;
+      var least = double.infinity;
+      for (var d = -8; d <= 8; d++) {
+        var apart = 0.0;
+        for (var f = 0; f + 1 < frames.length; f++) {
+          for (var dx = -20; dx <= 20; dx += 4) {
+            for (var dy = -30; dy <= 30; dy += 2) {
+              final at = (y + dy) * 360 + x + dx;
+              apart += math.pow(frames[f][at * 4] - frames[f + 1][(at + d * 360) * 4], 2);
+            }
+          }
+        }
+        if (apart < least) (least, best) = (apart, d);
+      }
+      expect(best, inInclusiveRange(1, 7), reason: id);
+    }
+
+    // Blue water ends where the sand begins: that line moves both ways.
+    final beach = Retreat.of('beach')!;
+    final edges = [
+      for (final f in await film(beach, await _image(beach.image), 12, 0.5))
+        [
+          for (var y = 420; y < 540; y++)
+            if (f[(y * 360 + 200) * 4 + 2] >= f[(y * 360 + 200) * 4]) y,
+        ].last,
+    ];
+    expect(edges.reduce(math.max) - edges.reduce(math.min), inInclusiveRange(5, 25));
+  });
+
   testWidgets('scenes stand still on request', (tester) async {
     final moving = find.descendant(of: find.byType(MovingScene), matching: find.byType(Stack));
     final h = await Harness.start(tester);

@@ -9,6 +9,7 @@ permission. Books, notes, recordings and statistics stay on the phone.
 ## Features
 
 - Import books without DRM: EPUB 2 and 3, Kindle (MOBI, PRC, AZW and AZW3), FB2, HTML and TXT.
+- Import a book again after an update to have its chapters read anew. Your place and notes stay.
 - Import a whole folder with its subfolders. Books get a category from the subfolder, or
   from the genre in the file. Categories can be renamed, merged and deleted later.
 - A suggested reading strategy for each book: reading mode, session length and days needed.
@@ -25,7 +26,7 @@ permission. Books, notes, recordings and statistics stay on the phone.
 - Daily goals in estimated words or active minutes, with streaks and history.
 - Alert and Training modes: voluntary sprints, recall questions and alertness ratings.
 - Eye rest, movement and breathing breaks, and six full-screen nature retreats with
-  softly moving water, mist, light or stars and optional ambient sound.
+  softly moving water, leaves, mist, light or stars and optional ambient sound.
 - Reading aloud with voices installed on the phone. Online voices are never used.
 - Practise aloud: record a paragraph and compare it with the text on the phone.
 

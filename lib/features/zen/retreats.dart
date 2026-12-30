@@ -6,7 +6,7 @@ import '../../core/theme/app_theme.dart';
 
 /// The bundled retreats. Sources and licences are in docs/ASSETS.md.
 class Retreat {
-  const Retreat(this.id, this.sound, this.air, this._cardTop);
+  const Retreat(this.id, this.sound, this.air, this.water, this._cardTop);
 
   /// Stored with finished breaks, so it must not change.
   final String id;
@@ -14,6 +14,9 @@ class Retreat {
 
   /// What the blue part of the mask moves.
   final SceneAir air;
+
+  /// How its water moves.
+  final SceneWater water;
 
   /// Where the card was cut from the scene, in pixels of its 1920.
   final int _cardTop;
@@ -29,12 +32,12 @@ class Retreat {
   String get mask => 'assets/retreats/${id}_mask.webp';
 
   static const all = [
-    Retreat('garden', RetreatSound.stream, SceneAir.mist, 330),
-    Retreat('beach', RetreatSound.waves, SceneAir.mist, 230),
-    Retreat('lake', RetreatSound.wind, SceneAir.mist, 300),
-    Retreat('waterfall', RetreatSound.stream, SceneAir.mist, 160),
-    Retreat('forest', RetreatSound.wind, SceneAir.light, 230),
-    Retreat('observatory', RetreatSound.wind, SceneAir.stars, 430),
+    Retreat('garden', RetreatSound.stream, SceneAir.mist, SceneWater.calm, 330),
+    Retreat('beach', RetreatSound.waves, SceneAir.mist, SceneWater.shore, 230),
+    Retreat('lake', RetreatSound.wind, SceneAir.mist, SceneWater.calm, 300),
+    Retreat('waterfall', RetreatSound.stream, SceneAir.mist, SceneWater.falls, 160),
+    Retreat('forest', RetreatSound.wind, SceneAir.light, SceneWater.calm, 230),
+    Retreat('observatory', RetreatSound.wind, SceneAir.stars, SceneWater.calm, 430),
   ];
   static final featured = of('lake')!;
   static Retreat? of(String id) => all.where((r) => r.id == id).firstOrNull;
@@ -42,6 +45,9 @@ class Retreat {
 
 /// The order is known to shaders/scene.frag.
 enum SceneAir { mist, light, stars }
+
+/// The order is known to shaders/scene.frag.
+enum SceneWater { calm, shore, falls }
 
 enum RetreatSound {
   stream,

@@ -104,7 +104,7 @@ Future<void> importBook(BuildContext context, WidgetRef ref) async {
       () => ref.read(bookRepositoryProvider).import(file.name, file.readAsByteStream()),
     );
     if (!context.mounted) return;
-    if (r.duplicate) return toast(context, context.l.alreadyInLibrary);
+    if (r.duplicate) return toast(context, r.repaired ? context.l.bookRepaired : context.l.alreadyInLibrary);
     final db = ref.read(dbProvider);
     final category = suggestCategory(title: r.title, author: r.author, subjects: r.subjects, genreName: (g) => genreLabel(context, g));
     if (category != null) await db.assignCategory(r.bookId, category);

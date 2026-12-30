@@ -284,8 +284,7 @@
   "checkingModel": "Model uitpakken en controleren. Dit kan een paar minuten duren.",
   "installModel": "{name} installeren?",
   "install": "Installeren",
-  "modelDetails": "Grootte: {size}\nTalen: {languages}\nVersie: {version}\nLicentie: {license}\n\nSHA-256 van het bestand:\n{hash}\n\nVergelijk dit met de waarde van de uitgever.",
-  "unknownLicence": "niet vermeld, controleer de bron",
+  "modelDetails": "Grootte: {size}\nTalen: {languages}\nVersie: {version}\n\nSHA-256 van het bestand:\n{hash}\n\nVergelijk dit met de waarde van de uitgever.",
   "modelUnsupported": "Kies een .tar.bz2- of .zip-bestand.",
   "modelIncomplete": "Dit bestand bevat geen Whisper-encoder, -decoder en tokensbestand.",
   "modelDamaged": "Dit bestand is beschadigd en kon niet worden uitgepakt.",
@@ -451,5 +450,7 @@
   "chapterLeft": "nog {minutes} min in hoofdstuk",
   "searchMany": "Meer dan {n} plaatsen. Typ meer om te verfijnen.",
   "searchCount": "{n, plural, =0{Niets gevonden} =1{1 plaats} other{{n} plaatsen}}",
-  "highlightsCount": "Markeringen ({n})"
+  "highlightsCount": "Markeringen ({n})",
+  "bookStart": "Begin van het boek",
+  "bookRepaired": "Dit boek stond al in je bibliotheek. De hoofdstukken zijn nu bijgewerkt."
 }

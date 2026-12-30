@@ -977,14 +977,10 @@ class AppLocalizationsEn extends AppLocalizations {
     String size,
     String languages,
     String version,
-    String license,
     String hash,
   ) {
-    return 'Size: $size\nLanguages: $languages\nVersion: $version\nLicence: $license\n\nSHA-256 of the file:\n$hash\n\nCompare this with the value from the publisher.';
+    return 'Size: $size\nLanguages: $languages\nVersion: $version\n\nSHA-256 of the file:\n$hash\n\nCompare this with the value from the publisher.';
   }
-
-  @override
-  String get unknownLicence => 'not stated, check the source';
 
   @override
   String get modelUnsupported => 'Choose a .tar.bz2 or .zip file.';
@@ -1624,4 +1620,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String highlightsCount(int n) {
     return 'Highlights ($n)';
   }
+
+  @override
+  String get bookStart => 'Start of the book';
+
+  @override
+  String get bookRepaired =>
+      'This book was already in your library. Its chapters are now up to date.';
 }

@@ -225,6 +225,32 @@ class ChapterBuilder {
     }
   }
 
+  /// Parts that a book holds for reading apps and does not mean to show, such
+  /// as the page numbers of the printed edition.
+  static bool _forDevices(dom.Element e) {
+    final type = '${e.attributes['epub:type'] ?? ''} ${e.attributes['role'] ?? ''}';
+    if (e.localName == 'nav' && RegExp('page-list|pagelist|landmarks').hasMatch(type)) return true;
+    // Notes are often hidden to be shown in a popup. Here their links need them.
+    if (e.localName == 'aside') return false;
+    return e.attributes.containsKey('hidden') || RegExp(r'display\s*:\s*none').hasMatch(e.attributes['style'] ?? '');
+  }
+
+  static String _itemPrefix(dom.Element item) {
+    final list = item.parent;
+    for (dom.Element? e = list; e != null; e = e.parent) {
+      if (e.localName == 'nav') return ''; // a contents list has its own numbers
+    }
+    if (RegExp(r'list-style(-type)?\s*:\s*none').hasMatch(list?.attributes['style'] ?? '')) return '';
+    if (list?.localName != 'ol') return '• ';
+    var number = int.tryParse(list!.attributes['start'] ?? '') ?? 1;
+    for (final e in list.children.where((c) => c.localName == 'li')) {
+      number = int.tryParse(e.attributes['value'] ?? '') ?? number;
+      if (identical(e, item)) break;
+      number++;
+    }
+    return '$number. ';
+  }
+
   void _walk(dom.Node node, bool bold, bool italic, String? link) {
     if (node is dom.Text) {
       var s = node.text;
@@ -242,6 +268,7 @@ class ChapterBuilder {
     if (node is! dom.Element) return;
     final tag = node.localName ?? '';
     if (_skipped.contains(tag)) return;
+    if (_forDevices(node)) return;
     final isBlock = _blockTags.contains(tag);
     if (isBlock) _flush();
     final id = node.id.isNotEmpty ? node.id : (tag == 'a' ? node.attributes['name'] ?? '' : '');
@@ -272,8 +299,7 @@ class ChapterBuilder {
       _type = BlockType.preformatted;
     } else if (tag == 'li') {
       _type = BlockType.listItem;
-      final parent = node.parent;
-      _prefix = parent?.localName == 'ol' ? '${parent!.children.where((c) => c.localName == 'li').toList().indexOf(node) + 1}. ' : '• ';
+      _prefix = _itemPrefix(node);
     }
     final href = tag == 'a' ? node.attributes['href'] : null;
     for (final child in node.nodes) {
@@ -299,9 +325,48 @@ dom.Document parsePage(String source) => html.parse(
       ),
 );
 
+/// An entry of a book's table of contents. [anchor] is a place in the document,
+/// or empty for its start; [depth] is 1 for the outer level.
+typedef TocEntry = ({String anchor, String title, int depth});
+
+/// Finds the blocks of [b] where a chapter from the table of contents starts.
+Map<int, String> _chapterStarts(ChapterBuilder b, List<TocEntry> toc) {
+  final entries = [
+    for (final e in toc)
+      if (e.anchor.isEmpty ? 0 : b.anchors[e.anchor] case final at?) (at: at, title: e.title, depth: e.depth),
+  ];
+  if (entries.isEmpty) return toc.isEmpty ? const {} : {0: toc.first.title};
+  var depth = entries.map((e) => e.depth).reduce((a, b) => a < b ? a : b);
+  // A long document may hold whole parts. Go a level deeper when these are only
+  // a title above their chapters, but do not cut chapters into sections.
+  while (b.buffer.length > 60000) {
+    final leads = [
+      for (var i = 0; i + 1 < entries.length; i++)
+        if (entries[i].depth == depth && entries[i + 1].depth == depth + 1) entries[i + 1].at - entries[i].at,
+    ];
+    if (leads.isEmpty || leads.any((n) => n > 300)) break;
+    depth++;
+  }
+  final starts = <int, String>{};
+  for (final e in entries.where((e) => e.depth <= depth)) {
+    var i = b.blocks.indexWhere((x) => x.start >= e.at && x.end > x.start);
+    if (i < 0) continue;
+    // A picture or line right above belongs to it, and so do a few loose words at the start.
+    while (i > 0 && b.blocks[i - 1].end == b.blocks[i - 1].start && b.blocks[i - 1].start >= e.at) {
+      i--;
+    }
+    if (starts.isEmpty && b.blocks[i].start < 40) i = 0;
+    starts.putIfAbsent(i, () => e.title);
+  }
+  return starts;
+}
+
 /// A piece of a parsed document that becomes one chapter.
 class _Section {
-  _Section(this.source, this.first, this.last);
+  _Section(this.source, this.first, this.last, this.title);
+
+  /// Its name in the table of contents.
+  final String? title;
   final ChapterBuilder source;
 
   /// Blocks from [first] up to but not including [last].
@@ -311,8 +376,8 @@ class _Section {
   int get start => source.blocks[first].start;
   int get end => source.blocks[last - 1].end;
 
-  String? get heading {
-    final h = blocks.where((b) => b.type == BlockType.heading).firstOrNull;
+  String? heading({required int upTo}) {
+    final h = blocks.where((b) => b.type == BlockType.heading && b.level <= upTo).firstOrNull;
     return h == null ? null : source.buffer.toString().substring(h.start, h.end).replaceAll('\n', ' ');
   }
 }
@@ -321,24 +386,30 @@ class _Section {
 ///
 /// Formats without real chapters pass [longest], so that a whole book in one
 /// document is divided at a paragraph, and [byHeading] to divide at headings.
-List<ParsedChapter> assemble(List<ChapterBuilder> builders, {Map<String, String> titles = const {}, int? longest, bool byHeading = false}) {
+List<ParsedChapter> assemble(
+  List<ChapterBuilder> builders, {
+  Map<String, List<TocEntry>> toc = const {},
+  int? longest,
+  bool byHeading = false,
+}) {
   final sections = <_Section>[];
   for (final b in builders) {
     if (b.blocks.isEmpty) continue;
+    final starts = _chapterStarts(b, toc[b.path] ?? const []);
     var first = 0;
     var text = false; // more than headings so far
     for (var i = 0; i < b.blocks.length; i++) {
       final block = b.blocks[i];
       final heading = block.type == BlockType.heading;
       final tooLong = longest != null && block.end > block.start && block.end - b.blocks[first].start > longest;
-      if (i > first && text && ((byHeading && heading && block.level <= 2) || tooLong)) {
-        sections.add(_Section(b, first, i));
+      if (i > first && starts.containsKey(i) || i > first && text && ((byHeading && heading && block.level <= 2) || tooLong)) {
+        sections.add(_Section(b, first, i, starts[first]));
         first = i;
         text = false;
       }
       if (!heading) text = true;
     }
-    sections.add(_Section(b, first, b.blocks.length));
+    sections.add(_Section(b, first, b.blocks.length, starts[first]));
   }
 
   // Resolve internal links once every document's anchors are known.
@@ -359,7 +430,8 @@ List<ParsedChapter> assemble(List<ChapterBuilder> builders, {Map<String, String>
   return [
     for (final s in sections)
       ParsedChapter(
-        title: (s.first == 0 ? titles[s.source.path] : null) ?? s.heading,
+        // Small headings are not chapters when the book names its chapters.
+        title: s.title ?? s.heading(upTo: toc.isEmpty ? 6 : 2),
         text: s.source.buffer.toString().substring(s.start, s.end),
         blocks: [
           for (final block in s.blocks)
