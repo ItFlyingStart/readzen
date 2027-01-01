@@ -6,6 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:readzen/core/database/database.dart';
 import 'package:readzen/core/theme/app_theme.dart';
 import 'package:readzen/features/reader/reader_view.dart';
 import 'package:readzen/features/zen/retreats.dart';
@@ -131,17 +132,35 @@ void main() {
       await h.back();
       await h.back();
       await look('home');
+      await tester.runAsync(() async {
+        for (final (source, wpm, understanding) in [
+          ('test', 210, 80),
+          ('lesson', 232, 60),
+          ('test', 226, 100),
+          ('lesson', 241, 80),
+          ('pace', 230, 50),
+        ]) {
+          await h.db
+              .into(h.db.speedResults)
+              .insert(SpeedResultsCompanion.insert(source: source, wpm: wpm, understanding: understanding, createdAt: DateTime(2027)));
+        }
+      });
       for (final s in ['library', 'zen', 'progress']) {
         h.open('/$s');
         await h.settle();
         await look(s);
       }
+      await tester.scrollUntilVisible(find.text(l.understanding), 200, scrollable: find.byType(Scrollable).first);
+      await look('speed_chart');
       for (final (screen, path) in [
         ('settings', '/settings'),
         ('privacy', '/privacy'),
         ('retreat', '/retreat/lake'),
         ('breathing', '/break/breathing'),
         ('speak', '/speak/1/0/4/200'),
+        ('course', '/course'),
+        ('lesson', '/course/lesson/goal'),
+        ('exercise', '/course/exercise?lesson=preview'),
       ]) {
         await h.go(path);
         await look(screen);

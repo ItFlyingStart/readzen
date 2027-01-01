@@ -658,6 +658,7 @@ class ReaderViewState extends State<ReaderView> with SingleTickerProviderStateMi
 class _BlockPainter extends CustomPainter {
   _BlockPainter(this.layout, this.index, this.c, this.chapter, this.palette)
     : marks = c.marks,
+      skimming = c.skimming,
       super(repaint: Listenable.merge([c.marks, c.selection, c.found, c.highlights]));
   final ReaderController c;
 
@@ -667,9 +668,23 @@ class _BlockPainter extends CustomPainter {
   final int index;
   final ValueNotifier<ReaderMarks> marks;
   final ReaderPalette palette;
+  final bool skimming;
 
   @override
   void paint(Canvas canvas, Size size) {
+    _paintText(canvas);
+    final b = layout.blocks[index];
+    final rest = skimming ? c.near(chapter)?.skipped[b.block.start] : null;
+    if (rest == null) return;
+    // One path, so that lines that touch are not dimmed twice.
+    final veil = Path();
+    for (final r in layout.boxesFor(b, rest)) {
+      veil.addRect(r);
+    }
+    canvas.drawPath(veil, Paint()..color = palette.background.withValues(alpha: palette.dimLimit));
+  }
+
+  void _paintText(Canvas canvas) {
     final b = layout.blocks[index];
     final m = marks.value;
     final fill = Paint();
@@ -702,5 +717,6 @@ class _BlockPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_BlockPainter old) => old.layout != layout || old.index != index || old.palette != palette || old.marks != marks;
+  bool shouldRepaint(_BlockPainter old) =>
+      old.layout != layout || old.index != index || old.palette != palette || old.marks != marks || old.skimming != skimming;
 }

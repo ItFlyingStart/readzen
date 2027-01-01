@@ -15,6 +15,7 @@ void main() {
       for (final path in [
         '/library', '/zen', '/progress', '/settings', '/book/1', '/break/eyeRest', '/break/eyesClosed', '/break/breathing', //
         '/retreat/garden', '/speak/1/0/4/200',
+        '/course', '/course/lesson/start', '/course/exercise', '/course/exercise?lesson=preview', '/course/exercise?lesson=goal',
       ]) {
         await h.go(path);
         expect(tester.takeException(), isNull, reason: path);

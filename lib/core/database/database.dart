@@ -123,6 +123,22 @@ class Sprints extends Table {
   BoolColumn get completed => boolean()();
 }
 
+/// Speed together with understanding, never one without the other.
+class SpeedResults extends Table {
+  IntColumn get id => integer().autoIncrement()();
+
+  /// 'test', 'lesson', 'skim' or 'pace' (a round in the reader's own book).
+  TextColumn get source => text()();
+  TextColumn get lesson => text().nullable()();
+  TextColumn get passage => text().nullable()();
+  IntColumn get bookId => integer().nullable().references(Books, #id, onDelete: KeyAction.setNull)();
+  IntColumn get wpm => integer()();
+
+  /// Percent of the questions answered well; in a book the reader's own judgement.
+  IntColumn get understanding => integer()();
+  DateTimeColumn get createdAt => dateTime()();
+}
+
 class Checkpoints extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get bookId => integer().references(Books, #id, onDelete: KeyAction.cascade)();
@@ -202,14 +218,24 @@ class Preferences extends Table {
 @DriftDatabase(
   tables: [
     Categories, Books, Chapters, ReadingPositions, Bookmarks, ReadingSessions, ReadRanges, DailyGoals, DailyProgress, //
-    Sprints, Checkpoints, AlertnessChecks, BreakEvents, ListeningSessions, Recordings, Assessments, SpeechModels, Preferences, Highlights,
+    Sprints,
+    Checkpoints,
+    AlertnessChecks,
+    BreakEvents,
+    ListeningSessions,
+    Recordings,
+    Assessments,
+    SpeechModels,
+    Preferences,
+    Highlights,
+    SpeedResults,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? e]) : super(e ?? driftDatabase(name: 'readzen'));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -219,6 +245,7 @@ class AppDatabase extends _$AppDatabase {
     },
     onUpgrade: (m, from, _) async {
       if (from < 2) await m.createTable(highlights);
+      if (from < 3) await m.createTable(speedResults);
     },
     beforeOpen: (_) async {
       await customStatement('PRAGMA foreign_keys = ON');
@@ -322,7 +349,7 @@ class AppDatabase extends _$AppDatabase {
   /// Removes everything about reading behaviour; books, places and notes stay.
   Future<void> deleteHistory() => transaction(() async {
     for (final t in <TableInfo>[
-      readingSessions, readRanges, dailyProgress, sprints, checkpoints, alertnessChecks, breakEvents, listeningSessions, //
+      readingSessions, readRanges, dailyProgress, sprints, checkpoints, alertnessChecks, breakEvents, listeningSessions, speedResults, //
     ]) {
       await delete(t).go();
     }

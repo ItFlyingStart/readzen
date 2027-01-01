@@ -1867,7 +1867,7 @@ abstract class AppLocalizations {
   /// No description provided for @deleteHistoryBody.
   ///
   /// In en, this message translates to:
-  /// **'Daily totals, streak, sessions, recall answers, alertness ratings and breaks are removed. This cannot be undone.'**
+  /// **'Daily totals, streak, sessions, speed tests, recall answers, alertness ratings and breaks are removed. This cannot be undone.'**
   String get deleteHistoryBody;
 
   /// No description provided for @deleteEverything.
@@ -3027,6 +3027,348 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'adverb'**
   String get adverb;
+
+  /// No description provided for @readingCourse.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading course'**
+  String get readingCourse;
+
+  /// No description provided for @courseIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Read a little faster and still understand it. Eight short lessons, each with an exercise.'**
+  String get courseIntro;
+
+  /// No description provided for @speedTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed test'**
+  String get speedTest;
+
+  /// No description provided for @speedTestHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Read a short text and answer five questions. Takes about three minutes.'**
+  String get speedTestHint;
+
+  /// No description provided for @lessonsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Lessons'**
+  String get lessonsTitle;
+
+  /// No description provided for @lessonOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Lesson {number}'**
+  String lessonOf(int number);
+
+  /// No description provided for @lessonFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished'**
+  String get lessonFinished;
+
+  /// No description provided for @courseSources.
+  ///
+  /// In en, this message translates to:
+  /// **'About the advice'**
+  String get courseSources;
+
+  /// No description provided for @courseSourcesBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The advice follows research on reading: reading speed of adults (Brysbaert, 2019), what speed reading can and cannot do (Rayner and others, 2016), and why looking back helps understanding (Schotter and others, 2014). The texts were written for this course. People and places in them are made up.'**
+  String get courseSourcesBody;
+
+  /// No description provided for @exercise.
+  ///
+  /// In en, this message translates to:
+  /// **'Exercise'**
+  String get exercise;
+
+  /// No description provided for @startExercise.
+  ///
+  /// In en, this message translates to:
+  /// **'Start the exercise'**
+  String get startExercise;
+
+  /// No description provided for @textLength.
+  ///
+  /// In en, this message translates to:
+  /// **'{words} words. The time starts when you tap the button.'**
+  String textLength(int words);
+
+  /// No description provided for @startReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Start reading'**
+  String get startReading;
+
+  /// No description provided for @finishedReading.
+  ///
+  /// In en, this message translates to:
+  /// **'I have read it'**
+  String get finishedReading;
+
+  /// No description provided for @skimDone.
+  ///
+  /// In en, this message translates to:
+  /// **'I have skimmed it'**
+  String get skimDone;
+
+  /// No description provided for @goalQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Look for the answer to this question:'**
+  String get goalQuestion;
+
+  /// No description provided for @previewHint.
+  ///
+  /// In en, this message translates to:
+  /// **'These are the first sentences:'**
+  String get previewHint;
+
+  /// No description provided for @recallPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you remember? Write a few words without looking back. This is not saved.'**
+  String get recallPrompt;
+
+  /// No description provided for @recallField.
+  ///
+  /// In en, this message translates to:
+  /// **'What I remember'**
+  String get recallField;
+
+  /// No description provided for @toQuestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to the questions'**
+  String get toQuestions;
+
+  /// No description provided for @questions.
+  ///
+  /// In en, this message translates to:
+  /// **'Questions'**
+  String get questions;
+
+  /// No description provided for @checkAnswers.
+  ///
+  /// In en, this message translates to:
+  /// **'Check my answers'**
+  String get checkAnswers;
+
+  /// No description provided for @yourResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Your result'**
+  String get yourResult;
+
+  /// No description provided for @understanding.
+  ///
+  /// In en, this message translates to:
+  /// **'Understanding'**
+  String get understanding;
+
+  /// No description provided for @percent.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}%'**
+  String percent(int value);
+
+  /// No description provided for @resultGood.
+  ///
+  /// In en, this message translates to:
+  /// **'You understood the text well. Next time you can try a little faster.'**
+  String get resultGood;
+
+  /// No description provided for @resultFair.
+  ///
+  /// In en, this message translates to:
+  /// **'You understood most of it. Stay at this speed for now.'**
+  String get resultFair;
+
+  /// No description provided for @resultLow.
+  ///
+  /// In en, this message translates to:
+  /// **'You missed a lot. Read a little slower next time. Understanding comes first.'**
+  String get resultLow;
+
+  /// No description provided for @resultTooFast.
+  ///
+  /// In en, this message translates to:
+  /// **'This went too fast to have read the whole text, so the result is not saved.'**
+  String get resultTooFast;
+
+  /// No description provided for @skimFound.
+  ///
+  /// In en, this message translates to:
+  /// **'You found the main idea without reading everything. That is what skimming is for.'**
+  String get skimFound;
+
+  /// No description provided for @skimMissed.
+  ///
+  /// In en, this message translates to:
+  /// **'That was not the main idea. When a text matters, read it in full.'**
+  String get skimMissed;
+
+  /// No description provided for @readBefore.
+  ///
+  /// In en, this message translates to:
+  /// **'You have read this text before, so the result says less.'**
+  String get readBefore;
+
+  /// No description provided for @answerWas.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer: {answer}'**
+  String answerWas(String answer);
+
+  /// No description provided for @answerRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct'**
+  String get answerRight;
+
+  /// No description provided for @answerWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Not correct'**
+  String get answerWrong;
+
+  /// No description provided for @nextLesson.
+  ///
+  /// In en, this message translates to:
+  /// **'Next lesson'**
+  String get nextLesson;
+
+  /// No description provided for @speedAndUnderstanding.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed and understanding'**
+  String get speedAndUnderstanding;
+
+  /// No description provided for @speedCardEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a speed test to see how fast you read and how much you understand.'**
+  String get speedCardEmpty;
+
+  /// No description provided for @speedCardHint.
+  ///
+  /// In en, this message translates to:
+  /// **'A higher speed only counts when understanding stays high. Left is oldest, right is newest.'**
+  String get speedCardHint;
+
+  /// No description provided for @testsFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'Tests'**
+  String get testsFilter;
+
+  /// No description provided for @booksFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'In your books'**
+  String get booksFilter;
+
+  /// No description provided for @booksFilterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'In your books, understanding is your own judgement.'**
+  String get booksFilterHint;
+
+  /// No description provided for @paceTraining.
+  ///
+  /// In en, this message translates to:
+  /// **'Pace training'**
+  String get paceTraining;
+
+  /// No description provided for @paceTrainingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The lens moves at a set pace for a few minutes. Afterwards you say how well you understood the text. The next round goes up 5 percent, stays the same or goes down.'**
+  String get paceTrainingHint;
+
+  /// No description provided for @paceStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Pace of this round'**
+  String get paceStart;
+
+  /// No description provided for @paceSlower.
+  ///
+  /// In en, this message translates to:
+  /// **'Slower'**
+  String get paceSlower;
+
+  /// No description provided for @paceFaster.
+  ///
+  /// In en, this message translates to:
+  /// **'Faster'**
+  String get paceFaster;
+
+  /// No description provided for @roundLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Length of the round'**
+  String get roundLength;
+
+  /// No description provided for @startRound.
+  ///
+  /// In en, this message translates to:
+  /// **'Start the round'**
+  String get startRound;
+
+  /// No description provided for @endRound.
+  ///
+  /// In en, this message translates to:
+  /// **'End the round'**
+  String get endRound;
+
+  /// No description provided for @paceQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Round finished at {wpm} words/min. How well did you understand the text?'**
+  String paceQuestion(int wpm);
+
+  /// No description provided for @paceWell.
+  ///
+  /// In en, this message translates to:
+  /// **'Well'**
+  String get paceWell;
+
+  /// No description provided for @pacePartly.
+  ///
+  /// In en, this message translates to:
+  /// **'Partly'**
+  String get pacePartly;
+
+  /// No description provided for @paceHardly.
+  ///
+  /// In en, this message translates to:
+  /// **'Hardly'**
+  String get paceHardly;
+
+  /// No description provided for @skimChapter.
+  ///
+  /// In en, this message translates to:
+  /// **'Skim'**
+  String get skimChapter;
+
+  /// No description provided for @skimming.
+  ///
+  /// In en, this message translates to:
+  /// **'Skimming: does not count as reading'**
+  String get skimming;
+
+  /// No description provided for @stopSkimming.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop skimming'**
+  String get stopSkimming;
 }
 
 class _AppLocalizationsDelegate

@@ -7757,6 +7757,515 @@ class HighlightsCompanion extends UpdateCompanion<Highlight> {
   }
 }
 
+class $SpeedResultsTable extends SpeedResults
+    with TableInfo<$SpeedResultsTable, SpeedResult> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SpeedResultsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _lessonMeta = const VerificationMeta('lesson');
+  @override
+  late final GeneratedColumn<String> lesson = GeneratedColumn<String>(
+    'lesson',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _passageMeta = const VerificationMeta(
+    'passage',
+  );
+  @override
+  late final GeneratedColumn<String> passage = GeneratedColumn<String>(
+    'passage',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _bookIdMeta = const VerificationMeta('bookId');
+  @override
+  late final GeneratedColumn<int> bookId = GeneratedColumn<int>(
+    'book_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES books (id) ON DELETE SET NULL',
+    ),
+  );
+  static const VerificationMeta _wpmMeta = const VerificationMeta('wpm');
+  @override
+  late final GeneratedColumn<int> wpm = GeneratedColumn<int>(
+    'wpm',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _understandingMeta = const VerificationMeta(
+    'understanding',
+  );
+  @override
+  late final GeneratedColumn<int> understanding = GeneratedColumn<int>(
+    'understanding',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    source,
+    lesson,
+    passage,
+    bookId,
+    wpm,
+    understanding,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'speed_results';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SpeedResult> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceMeta);
+    }
+    if (data.containsKey('lesson')) {
+      context.handle(
+        _lessonMeta,
+        lesson.isAcceptableOrUnknown(data['lesson']!, _lessonMeta),
+      );
+    }
+    if (data.containsKey('passage')) {
+      context.handle(
+        _passageMeta,
+        passage.isAcceptableOrUnknown(data['passage']!, _passageMeta),
+      );
+    }
+    if (data.containsKey('book_id')) {
+      context.handle(
+        _bookIdMeta,
+        bookId.isAcceptableOrUnknown(data['book_id']!, _bookIdMeta),
+      );
+    }
+    if (data.containsKey('wpm')) {
+      context.handle(
+        _wpmMeta,
+        wpm.isAcceptableOrUnknown(data['wpm']!, _wpmMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_wpmMeta);
+    }
+    if (data.containsKey('understanding')) {
+      context.handle(
+        _understandingMeta,
+        understanding.isAcceptableOrUnknown(
+          data['understanding']!,
+          _understandingMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_understandingMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SpeedResult map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SpeedResult(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source'],
+      )!,
+      lesson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}lesson'],
+      ),
+      passage: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}passage'],
+      ),
+      bookId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}book_id'],
+      ),
+      wpm: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}wpm'],
+      )!,
+      understanding: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}understanding'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $SpeedResultsTable createAlias(String alias) {
+    return $SpeedResultsTable(attachedDatabase, alias);
+  }
+}
+
+class SpeedResult extends DataClass implements Insertable<SpeedResult> {
+  final int id;
+
+  /// 'test', 'lesson', 'skim' or 'pace' (a round in the reader's own book).
+  final String source;
+  final String? lesson;
+  final String? passage;
+  final int? bookId;
+  final int wpm;
+
+  /// Percent of the questions answered well; in a book the reader's own judgement.
+  final int understanding;
+  final DateTime createdAt;
+  const SpeedResult({
+    required this.id,
+    required this.source,
+    this.lesson,
+    this.passage,
+    this.bookId,
+    required this.wpm,
+    required this.understanding,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['source'] = Variable<String>(source);
+    if (!nullToAbsent || lesson != null) {
+      map['lesson'] = Variable<String>(lesson);
+    }
+    if (!nullToAbsent || passage != null) {
+      map['passage'] = Variable<String>(passage);
+    }
+    if (!nullToAbsent || bookId != null) {
+      map['book_id'] = Variable<int>(bookId);
+    }
+    map['wpm'] = Variable<int>(wpm);
+    map['understanding'] = Variable<int>(understanding);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  SpeedResultsCompanion toCompanion(bool nullToAbsent) {
+    return SpeedResultsCompanion(
+      id: Value(id),
+      source: Value(source),
+      lesson: lesson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lesson),
+      passage: passage == null && nullToAbsent
+          ? const Value.absent()
+          : Value(passage),
+      bookId: bookId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bookId),
+      wpm: Value(wpm),
+      understanding: Value(understanding),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory SpeedResult.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SpeedResult(
+      id: serializer.fromJson<int>(json['id']),
+      source: serializer.fromJson<String>(json['source']),
+      lesson: serializer.fromJson<String?>(json['lesson']),
+      passage: serializer.fromJson<String?>(json['passage']),
+      bookId: serializer.fromJson<int?>(json['bookId']),
+      wpm: serializer.fromJson<int>(json['wpm']),
+      understanding: serializer.fromJson<int>(json['understanding']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'source': serializer.toJson<String>(source),
+      'lesson': serializer.toJson<String?>(lesson),
+      'passage': serializer.toJson<String?>(passage),
+      'bookId': serializer.toJson<int?>(bookId),
+      'wpm': serializer.toJson<int>(wpm),
+      'understanding': serializer.toJson<int>(understanding),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  SpeedResult copyWith({
+    int? id,
+    String? source,
+    Value<String?> lesson = const Value.absent(),
+    Value<String?> passage = const Value.absent(),
+    Value<int?> bookId = const Value.absent(),
+    int? wpm,
+    int? understanding,
+    DateTime? createdAt,
+  }) => SpeedResult(
+    id: id ?? this.id,
+    source: source ?? this.source,
+    lesson: lesson.present ? lesson.value : this.lesson,
+    passage: passage.present ? passage.value : this.passage,
+    bookId: bookId.present ? bookId.value : this.bookId,
+    wpm: wpm ?? this.wpm,
+    understanding: understanding ?? this.understanding,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  SpeedResult copyWithCompanion(SpeedResultsCompanion data) {
+    return SpeedResult(
+      id: data.id.present ? data.id.value : this.id,
+      source: data.source.present ? data.source.value : this.source,
+      lesson: data.lesson.present ? data.lesson.value : this.lesson,
+      passage: data.passage.present ? data.passage.value : this.passage,
+      bookId: data.bookId.present ? data.bookId.value : this.bookId,
+      wpm: data.wpm.present ? data.wpm.value : this.wpm,
+      understanding: data.understanding.present
+          ? data.understanding.value
+          : this.understanding,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SpeedResult(')
+          ..write('id: $id, ')
+          ..write('source: $source, ')
+          ..write('lesson: $lesson, ')
+          ..write('passage: $passage, ')
+          ..write('bookId: $bookId, ')
+          ..write('wpm: $wpm, ')
+          ..write('understanding: $understanding, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    source,
+    lesson,
+    passage,
+    bookId,
+    wpm,
+    understanding,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SpeedResult &&
+          other.id == this.id &&
+          other.source == this.source &&
+          other.lesson == this.lesson &&
+          other.passage == this.passage &&
+          other.bookId == this.bookId &&
+          other.wpm == this.wpm &&
+          other.understanding == this.understanding &&
+          other.createdAt == this.createdAt);
+}
+
+class SpeedResultsCompanion extends UpdateCompanion<SpeedResult> {
+  final Value<int> id;
+  final Value<String> source;
+  final Value<String?> lesson;
+  final Value<String?> passage;
+  final Value<int?> bookId;
+  final Value<int> wpm;
+  final Value<int> understanding;
+  final Value<DateTime> createdAt;
+  const SpeedResultsCompanion({
+    this.id = const Value.absent(),
+    this.source = const Value.absent(),
+    this.lesson = const Value.absent(),
+    this.passage = const Value.absent(),
+    this.bookId = const Value.absent(),
+    this.wpm = const Value.absent(),
+    this.understanding = const Value.absent(),
+    this.createdAt = const Value.absent(),
+  });
+  SpeedResultsCompanion.insert({
+    this.id = const Value.absent(),
+    required String source,
+    this.lesson = const Value.absent(),
+    this.passage = const Value.absent(),
+    this.bookId = const Value.absent(),
+    required int wpm,
+    required int understanding,
+    required DateTime createdAt,
+  }) : source = Value(source),
+       wpm = Value(wpm),
+       understanding = Value(understanding),
+       createdAt = Value(createdAt);
+  static Insertable<SpeedResult> custom({
+    Expression<int>? id,
+    Expression<String>? source,
+    Expression<String>? lesson,
+    Expression<String>? passage,
+    Expression<int>? bookId,
+    Expression<int>? wpm,
+    Expression<int>? understanding,
+    Expression<DateTime>? createdAt,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (source != null) 'source': source,
+      if (lesson != null) 'lesson': lesson,
+      if (passage != null) 'passage': passage,
+      if (bookId != null) 'book_id': bookId,
+      if (wpm != null) 'wpm': wpm,
+      if (understanding != null) 'understanding': understanding,
+      if (createdAt != null) 'created_at': createdAt,
+    });
+  }
+
+  SpeedResultsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? source,
+    Value<String?>? lesson,
+    Value<String?>? passage,
+    Value<int?>? bookId,
+    Value<int>? wpm,
+    Value<int>? understanding,
+    Value<DateTime>? createdAt,
+  }) {
+    return SpeedResultsCompanion(
+      id: id ?? this.id,
+      source: source ?? this.source,
+      lesson: lesson ?? this.lesson,
+      passage: passage ?? this.passage,
+      bookId: bookId ?? this.bookId,
+      wpm: wpm ?? this.wpm,
+      understanding: understanding ?? this.understanding,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
+    }
+    if (lesson.present) {
+      map['lesson'] = Variable<String>(lesson.value);
+    }
+    if (passage.present) {
+      map['passage'] = Variable<String>(passage.value);
+    }
+    if (bookId.present) {
+      map['book_id'] = Variable<int>(bookId.value);
+    }
+    if (wpm.present) {
+      map['wpm'] = Variable<int>(wpm.value);
+    }
+    if (understanding.present) {
+      map['understanding'] = Variable<int>(understanding.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SpeedResultsCompanion(')
+          ..write('id: $id, ')
+          ..write('source: $source, ')
+          ..write('lesson: $lesson, ')
+          ..write('passage: $passage, ')
+          ..write('bookId: $bookId, ')
+          ..write('wpm: $wpm, ')
+          ..write('understanding: $understanding, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -7786,6 +8295,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $SpeechModelsTable speechModels = $SpeechModelsTable(this);
   late final $PreferencesTable preferences = $PreferencesTable(this);
   late final $HighlightsTable highlights = $HighlightsTable(this);
+  late final $SpeedResultsTable speedResults = $SpeedResultsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -7810,6 +8320,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     speechModels,
     preferences,
     highlights,
+    speedResults,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -7903,6 +8414,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('highlights', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'books',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('speed_results', kind: UpdateKind.update)],
     ),
   ]);
 }
@@ -8395,6 +8913,24 @@ final class $$BooksTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$SpeedResultsTable, List<SpeedResult>>
+  _speedResultsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.speedResults,
+    aliasName: 'books__id__speed_results__book_id',
+  );
+
+  $$SpeedResultsTableProcessedTableManager get speedResultsRefs {
+    final manager = $$SpeedResultsTableTableManager(
+      $_db,
+      $_db.speedResults,
+    ).filter((f) => f.bookId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_speedResultsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$BooksTableFilterComposer extends Composer<_$AppDatabase, $BooksTable> {
@@ -8759,6 +9295,31 @@ class $$BooksTableFilterComposer extends Composer<_$AppDatabase, $BooksTable> {
           }) => $$HighlightsTableFilterComposer(
             $db: $db,
             $table: $db.highlights,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> speedResultsRefs(
+    Expression<bool> Function($$SpeedResultsTableFilterComposer f) f,
+  ) {
+    final $$SpeedResultsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.speedResults,
+      getReferencedColumn: (t) => t.bookId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SpeedResultsTableFilterComposer(
+            $db: $db,
+            $table: $db.speedResults,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -9219,6 +9780,31 @@ class $$BooksTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> speedResultsRefs<T extends Object>(
+    Expression<T> Function($$SpeedResultsTableAnnotationComposer a) f,
+  ) {
+    final $$SpeedResultsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.speedResults,
+      getReferencedColumn: (t) => t.bookId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$SpeedResultsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.speedResults,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$BooksTableTableManager
@@ -9247,6 +9833,7 @@ class $$BooksTableTableManager
             bool listeningSessionsRefs,
             bool recordingsRefs,
             bool highlightsRefs,
+            bool speedResultsRefs,
           })
         > {
   $$BooksTableTableManager(_$AppDatabase db, $BooksTable table)
@@ -9346,6 +9933,7 @@ class $$BooksTableTableManager
                 listeningSessionsRefs = false,
                 recordingsRefs = false,
                 highlightsRefs = false,
+                speedResultsRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
@@ -9361,6 +9949,7 @@ class $$BooksTableTableManager
                     if (listeningSessionsRefs) db.listeningSessions,
                     if (recordingsRefs) db.recordings,
                     if (highlightsRefs) db.highlights,
+                    if (speedResultsRefs) db.speedResults,
                   ],
                   addJoins:
                       <
@@ -9610,6 +10199,26 @@ class $$BooksTableTableManager
                           referencedColumn: 'book_id',
                           typedResults: items,
                         ),
+                      if (speedResultsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          Book,
+                          $BooksTable,
+                          SpeedResult,
+                          $SpeedResultsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$BooksTableReferences
+                              ._speedResultsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$BooksTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).speedResultsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'book_id',
+                          typedResults: items,
+                        ),
                     ];
                   },
                 );
@@ -9643,6 +10252,7 @@ typedef $$BooksTableProcessedTableManager =
         bool listeningSessionsRefs,
         bool recordingsRefs,
         bool highlightsRefs,
+        bool speedResultsRefs,
       })
     >;
 typedef $$ChaptersTableCreateCompanionBuilder = ChaptersCompanion Function({
@@ -14809,6 +15419,374 @@ typedef $$HighlightsTableProcessedTableManager =
       Highlight,
       PrefetchHooks Function({bool bookId})
     >;
+typedef $$SpeedResultsTableCreateCompanionBuilder =
+    SpeedResultsCompanion Function({
+      Value<int> id,
+      required String source,
+      Value<String?> lesson,
+      Value<String?> passage,
+      Value<int?> bookId,
+      required int wpm,
+      required int understanding,
+      required DateTime createdAt,
+    });
+typedef $$SpeedResultsTableUpdateCompanionBuilder =
+    SpeedResultsCompanion Function({
+      Value<int> id,
+      Value<String> source,
+      Value<String?> lesson,
+      Value<String?> passage,
+      Value<int?> bookId,
+      Value<int> wpm,
+      Value<int> understanding,
+      Value<DateTime> createdAt,
+    });
+
+final class $$SpeedResultsTableReferences
+    extends BaseReferences<_$AppDatabase, $SpeedResultsTable, SpeedResult> {
+  $$SpeedResultsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $BooksTable _bookIdTable(_$AppDatabase db) =>
+      db.books.createAlias('speed_results__book_id__books__id');
+
+  $$BooksTableProcessedTableManager? get bookId {
+    final $_column = $_itemColumn<int>('book_id');
+    if ($_column == null) return null;
+    final manager = $$BooksTableTableManager(
+      $_db,
+      $_db.books,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_bookIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$SpeedResultsTableFilterComposer
+    extends Composer<_$AppDatabase, $SpeedResultsTable> {
+  $$SpeedResultsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get lesson => $composableBuilder(
+    column: $table.lesson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get passage => $composableBuilder(
+    column: $table.passage,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get wpm => $composableBuilder(
+    column: $table.wpm,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get understanding => $composableBuilder(
+    column: $table.understanding,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$BooksTableFilterComposer get bookId {
+    final $$BooksTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.bookId,
+      referencedTable: $db.books,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BooksTableFilterComposer(
+            $db: $db,
+            $table: $db.books,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SpeedResultsTableOrderingComposer
+    extends Composer<_$AppDatabase, $SpeedResultsTable> {
+  $$SpeedResultsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get lesson => $composableBuilder(
+    column: $table.lesson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get passage => $composableBuilder(
+    column: $table.passage,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get wpm => $composableBuilder(
+    column: $table.wpm,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get understanding => $composableBuilder(
+    column: $table.understanding,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$BooksTableOrderingComposer get bookId {
+    final $$BooksTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.bookId,
+      referencedTable: $db.books,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BooksTableOrderingComposer(
+            $db: $db,
+            $table: $db.books,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SpeedResultsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $SpeedResultsTable> {
+  $$SpeedResultsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<String> get lesson =>
+      $composableBuilder(column: $table.lesson, builder: (column) => column);
+
+  GeneratedColumn<String> get passage =>
+      $composableBuilder(column: $table.passage, builder: (column) => column);
+
+  GeneratedColumn<int> get wpm =>
+      $composableBuilder(column: $table.wpm, builder: (column) => column);
+
+  GeneratedColumn<int> get understanding => $composableBuilder(
+    column: $table.understanding,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  $$BooksTableAnnotationComposer get bookId {
+    final $$BooksTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.bookId,
+      referencedTable: $db.books,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$BooksTableAnnotationComposer(
+            $db: $db,
+            $table: $db.books,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$SpeedResultsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $SpeedResultsTable,
+          SpeedResult,
+          $$SpeedResultsTableFilterComposer,
+          $$SpeedResultsTableOrderingComposer,
+          $$SpeedResultsTableAnnotationComposer,
+          $$SpeedResultsTableCreateCompanionBuilder,
+          $$SpeedResultsTableUpdateCompanionBuilder,
+          (SpeedResult, $$SpeedResultsTableReferences),
+          SpeedResult,
+          PrefetchHooks Function({bool bookId})
+        > {
+  $$SpeedResultsTableTableManager(_$AppDatabase db, $SpeedResultsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$SpeedResultsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$SpeedResultsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$SpeedResultsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> source = const Value.absent(),
+                Value<String?> lesson = const Value.absent(),
+                Value<String?> passage = const Value.absent(),
+                Value<int?> bookId = const Value.absent(),
+                Value<int> wpm = const Value.absent(),
+                Value<int> understanding = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+              }) => SpeedResultsCompanion(
+                id: id,
+                source: source,
+                lesson: lesson,
+                passage: passage,
+                bookId: bookId,
+                wpm: wpm,
+                understanding: understanding,
+                createdAt: createdAt,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String source,
+                Value<String?> lesson = const Value.absent(),
+                Value<String?> passage = const Value.absent(),
+                Value<int?> bookId = const Value.absent(),
+                required int wpm,
+                required int understanding,
+                required DateTime createdAt,
+              }) => SpeedResultsCompanion.insert(
+                id: id,
+                source: source,
+                lesson: lesson,
+                passage: passage,
+                bookId: bookId,
+                wpm: wpm,
+                understanding: understanding,
+                createdAt: createdAt,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$SpeedResultsTable, SpeedResult>(table),
+                  $$SpeedResultsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({bookId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (bookId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.bookId,
+                        referencedTable: $$SpeedResultsTableReferences
+                            ._bookIdTable(db),
+                        referencedColumn: $$SpeedResultsTableReferences
+                            ._bookIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$SpeedResultsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $SpeedResultsTable,
+      SpeedResult,
+      $$SpeedResultsTableFilterComposer,
+      $$SpeedResultsTableOrderingComposer,
+      $$SpeedResultsTableAnnotationComposer,
+      $$SpeedResultsTableCreateCompanionBuilder,
+      $$SpeedResultsTableUpdateCompanionBuilder,
+      (SpeedResult, $$SpeedResultsTableReferences),
+      SpeedResult,
+      PrefetchHooks Function({bool bookId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -14851,4 +15829,6 @@ class $AppDatabaseManager {
       $$PreferencesTableTableManager(_db, _db.preferences);
   $$HighlightsTableTableManager get highlights =>
       $$HighlightsTableTableManager(_db, _db.highlights);
+  $$SpeedResultsTableTableManager get speedResults =>
+      $$SpeedResultsTableTableManager(_db, _db.speedResults);
 }

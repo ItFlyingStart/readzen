@@ -1,0 +1,175 @@
+{
+"lessons": [
+{"id": "start", "title": "Ken je beginpunt", "mode": "test", "body": [
+"De meeste volwassenen lezen ongeveer 240 tot 260 woorden per minuut in hun eigen taal. Moeilijke teksten gaan langzamer, en dat is normaal.",
+"Sneller lezen helpt alleen als je de tekst nog begrijpt. Daarom meet elke test in deze cursus twee dingen: je snelheid en je begrip.",
+"Met oefening kun je wat sneller worden. Beloftes van 1000 woorden per minuut met volledig begrip worden niet ondersteund door onderzoek."],
+"task": "Lees een korte tekst op je normale snelheid. Beantwoord daarna vijf vragen. Dit is je beginpunt."},
+{"id": "goal", "title": "Lees met een vraag", "mode": "goal", "body": [
+"Bedenk voor je begint wat je uit de tekst wilt halen. Wil je ervan genieten, één feit vinden, of het aan iemand kunnen uitleggen?",
+"Een duidelijke vraag vertelt je wat belangrijk is. Die delen lees je met zorg, en door de rest ga je sneller heen.",
+"Maak bij een hoofdstuk in een studieboek een vraag van de titel. \"Oorzaken van de oorlog\" wordt \"Waardoor ontstond de oorlog?\""],
+"task": "Je krijgt één vraag voordat je leest. Zoek het antwoord, maar lees de hele tekst."},
+{"id": "preview", "title": "Kijk eerst vooruit", "mode": "preview", "body": [
+"Besteed een minuut aan de grote lijn voordat je leest. Bekijk de titel, de kopjes en de eerste zin van elke alinea.",
+"Je weet dan waar de tekst heen gaat. Nieuwe informatie krijgt een plek, waardoor je minder vaak hoeft te stoppen.",
+"Dit werkt het best bij non-fictie. Bij een roman zou je alleen het verhaal verklappen."],
+"task": "Eerst zie je alleen de titel en de eerste zinnen. Kies waar de tekst over gaat en lees dan alles."},
+{"id": "guide", "title": "Leid je ogen", "mode": "guided", "body": [
+"Je raakt makkelijk de regel kwijt of dwaalt af. Iets wat met de tekst meebeweegt helpt je om je plek en je aandacht vast te houden.",
+"Je kunt een vinger gebruiken, een kaartje, of de focuslens in ReadZen. Zet automatisch bewegen aan bij de instellingen van de lens om die vanzelf te laten lopen.",
+"Terugkijken is geen slechte gewoonte. Je ogen gaan terug als iets niet duidelijk was, en dat helpt je om het te begrijpen. Probeer alleen niet terug te gaan omdat je was afgeleid."],
+"task": "Volg de gemarkeerde woorden. Ze bewegen ongeveer op je eigen snelheid. Pauzeer wanneer je wilt."},
+{"id": "faster", "title": "Neem kleine stappen", "mode": "faster", "body": [
+"Snelheid groeit in kleine stappen. Lees een paar minuten iets sneller dan prettig is en kijk of je de tekst nog volgt.",
+"Begreep je het goed? Doe er dan ongeveer 5 procent bij. Raakte je de draad kwijt? Ga dan weer langzamer. Dat is geen mislukking, zo vind je je grens.",
+"Kort oefenen op de meeste dagen werkt beter dan één lange sessie."],
+"task": "Volg de gemarkeerde woorden, 10 procent boven je eigen snelheid. Kijk wat dat met je begrip doet."},
+{"id": "gears", "title": "Schakel", "mode": "gears", "body": [
+"Goede lezers lezen niet alles even snel. Ze vertragen bij nieuwe ideeën, getallen en redeneringen, en versnellen bij voorbeelden en dingen die ze al weten.",
+"Veel mensen horen de woorden in hun hoofd tijdens het lezen. Tegen die stem hoef je niet te vechten. Ze helpt je bij moeilijke zinnen.",
+"Veel woorden kennen maakt je ook sneller. Zoek woorden op die steeds terugkomen. Houd in Engelse boeken een woord ingedrukt om de betekenis te zien."],
+"task": "Lees op je eigen snelheid, maar vertraag bewust bij namen, getallen en redenen."},
+{"id": "skim", "title": "Scan met een doel", "mode": "skim", "body": [
+"Scannen is niet hetzelfde als snel lezen. Je slaat bewust tekst over, om te ontdekken waar die over gaat of of die je tijd waard is.",
+"De eerste zin van een alinea vertelt vaak waar de rest over gaat. Lees die zinnen en stop alleen waar je meer wilt weten.",
+"Scannen is handig bij nieuws, rapporten en het kiezen van een boek. Het is niet geschikt voor teksten die je moet onthouden, want je mist veel."],
+"task": "Lees alleen de heldere zinnen. Kies daarna de hoofdgedachte."},
+{"id": "remember", "title": "Houd het vast", "mode": "recall", "body": [
+"Je vergeet het grootste deel van een tekst snel als je er niets mee doet. Proberen het terug te halen, zonder te kijken, is een van de beste manieren om te onthouden.",
+"Stop na een hoofdstuk en vertel jezelf de hoofdgedachte in één of twee zinnen. Kijk pas terug nadat je het hebt geprobeerd.",
+"Doe het de volgende dag nog eens. Een paar minuten terughalen is meer waard dan het hoofdstuk opnieuw lezen."],
+"task": "Lees de tekst en schrijf op wat je nog weet. Beantwoord daarna de vragen."}
+],
+"passages": [
+{"id": "lamp", "title": "De lamp op Harrow Point", "text": [
+"De lamp op Harrow Point werd bijna negentig jaar met de hand aangestoken. Elke avond klom een wachter 142 treden op met een kan olie, knipte de pit bij en wond het uurwerk op dat de lens liet draaien. Als het uurwerk stopte, stopte de lichtbundel ook, en konden schepen dit licht niet meer van het volgende onderscheiden.",
+"Ida Marsh was de laatste wachter die dit werk deed. Ze kwam als lerares naar het eiland, maar de school sloot na twee winters omdat er nog maar drie kinderen waren. Het havenkantoor vroeg haar om een maand op de lamp te passen. Ze bleef negentien jaar.",
+"Haar schriften zijn nu het waardevolste bezit van het kleine museum. Ida schreef het weer op, zoals de regels vroegen, maar ook de vogels die op de reling uitrustten en de eerste dag waarop ze zeehonden hoorde. Onderzoekers gebruiken haar bladzijden nu om te zien hoe de aankomst van de ganzen is verschoven.",
+"De overgang naar elektrisch licht kwam op een rustige dinsdag. Twee monteurs hadden maar vier uur nodig om het werk van een leven te vervangen. Ida maakte soep voor hen, schreef \"lamp brandt zonder mij\" in haar schrift en liep de trap af.",
+"Ze verliet het eiland niet, zoals iedereen had verwacht. Ze trok in de oude school en ging weer lesgeven, nu aan zomergasten die de namen van de vogels wilden leren."],
+"main": {"q": "Waar gaat deze tekst over?", "a": ["De laatste wachter van een lamp en wat ze naliet", "Hoe elektrisch licht in een vuurtoren werkt", "Waarom scholen op eilanden moeten sluiten"]},
+"questions": [
+{"q": "Wat deed het uurwerk?", "a": ["Het liet de lens draaien", "Het pompte de olie", "Het luidde een bel"]},
+{"q": "Waarom was Ida eerst naar het eiland gekomen?", "a": ["Om les te geven", "Om vogels te bestuderen", "Om de lamp te repareren"]},
+{"q": "Wie gebruikt haar schriften nu?", "a": ["Onderzoekers", "Kapiteins", "Monteurs"]},
+{"q": "Hoelang duurde de overgang naar elektrisch licht?", "a": ["Vier uur", "Een maand", "Twee winters"]},
+{"q": "Wat deed Ida daarna?", "a": ["Ze bleef en gaf les aan gasten", "Ze verhuisde naar het vasteland", "Ze werd hoofd van het museum"]}]},
+{"id": "bakery", "title": "Brood zonder winkel", "text": [
+"Tomas Reyl verkoopt vierhonderd broden per week, maar hij heeft geen winkel. Zijn oven staat in een oude busgarage aan de rand van de stad. Klanten bestellen voor woensdagavond en halen hun brood op vrijdag op bij een buur in hun eigen straat.",
+"Het idee kwam voort uit een fout. In zijn eerste jaar had Tomas een gewone bakkerij, en elke avond gooide hij één op de vijf broden weg. Hij schreef het aantal met krijt op de muur. Na elf maanden was de muur vol, en zijn hoofd ook, van de zorgen over de huur.",
+"Vooraf bestellen loste de verspilling op. Tomas weet nu precies hoeveel meel hij nodig heeft, en op een gewone vrijdag blijft er niets over. Het geld dat hij bespaart gaat naar beter graan, dat hij koopt bij twee boeren die hij bij naam kent.",
+"De buren die het brood uitdelen zijn het hart van het plan. Het zijn er drieëntwintig, en elk van hen krijgt een gratis brood in plaats van loon. Sommigen hebben een tafel buiten gezet. In de Molensteeg blijven mensen nu zo lang praten dat iemand een bank heeft neergezet.",
+"Niet iedereen is blij. Bezoekers die langs de garage lopen ruiken het brood en kunnen niets kopen. Voor hen heeft Tomas een bordje op de deur. Daarop staat: \"Sorry. Klop aan bij een buur.\""],
+"main": {"q": "Waar gaat deze tekst over?", "a": ["Een bakker die alleen op bestelling verkoopt, via buren", "Een recept voor beter brood", "Een busbedrijf dat een keten van bakkerijen werd"]},
+"questions": [
+{"q": "Wanneer kunnen klanten hun brood ophalen?", "a": ["Op vrijdag", "Op woensdag", "Elke avond"]},
+{"q": "Wat schreef Tomas op de muur?", "a": ["Hoeveel brood hij weggooide", "De namen van zijn klanten", "De prijs van meel"]},
+{"q": "Waaraan geeft hij het bespaarde geld uit?", "a": ["Beter graan", "Een grotere oven", "Reclame"]},
+{"q": "Wat krijgen de buren die helpen?", "a": ["Een gratis brood", "Een klein loon", "Korting op de huur"]},
+{"q": "Wie is soms teleurgesteld?", "a": ["Mensen die langs de garage lopen", "De twee boeren", "De mensen in de Molensteeg"]}]},
+{"id": "map", "title": "De kaart met een gat", "text": [
+"De oudste kaart van Ferren heeft een gat in het midden, precies waar het marktplein hoort te staan. Jarenlang kregen bezoekers te horen dat een muis het had opgegeten. De waarheid bleek interessanter.",
+"Restaurator Lena Oduya vond de eerste aanwijzing. Ze bekeek de rand van het gat onder sterk licht en zag dat die aan twee kanten kaarsrecht was. Een muis snijdt niet in rechte lijnen. Iemand had een mes gebruikt.",
+"De tweede aanwijzing stond in de rekeningen van de stad. In het jaar waarin de kaart werd gemaakt betaalde de raad de kaartenmaker het volle bedrag. Een week later betaalde de raad een andere man een klein bedrag \"voor het weghalen van een huis\". Dat jaar was er geen huis gesloopt.",
+"Lena denkt dat het huis van de kaart is gehaald, niet van het plein. Het was van een koopman die met de raad ruzie had over belasting. Zijn huis van de kaart weglaten was een openlijke belediging, en iedereen in de stad zou die hebben begrepen.",
+"Het stukje zelf bestaat misschien nog. Kleine vierkantjes perkament werden vaak opnieuw gebruikt, bijvoorbeeld om de rug van een boek te verstevigen. Lena heeft tot nu toe eenenzestig banden in de stadsbibliotheek bekeken. Er zijn er nog ongeveer negenhonderd, en ze zegt dat ze geen haast heeft."],
+"main": {"q": "Waar gaat deze tekst over?", "a": ["Uitzoeken waarom er een stuk uit een oude kaart ontbreekt", "Hoe muizen oud papier beschadigen", "Hoe je een stadskaart tekent"]},
+"questions": [
+{"q": "Wat kregen bezoekers jarenlang te horen?", "a": ["Dat een muis de kaart had aangevreten", "Dat de kaart was verbrand", "Dat de kaart nooit was afgemaakt"]},
+{"q": "Wat was bijzonder aan de rand van het gat?", "a": ["Twee kanten waren recht", "De rand was verbrand", "De rand was gelijmd"]},
+{"q": "Waarvoor betaalde de raad een tweede man?", "a": ["Voor het weghalen van een huis", "Voor het tekenen van een nieuwe kaart", "Voor het innen van belasting"]},
+{"q": "Waarover had de koopman ruzie gehad?", "a": ["Belasting", "De markt", "Een boek"]},
+{"q": "Waar zoekt Lena het stukje?", "a": ["In de banden van boeken", "Onder het marktplein", "In het huis van de koopman"]}]},
+{"id": "garden", "title": "Een tuin op het dak", "text": [
+"Het dak van het Calder-ziekenhuis was vroeger een plek voor buizen en duiven. Nu staan er tomaten, bonen en een rij perenbomen in grote houten bakken. Patiënten kunnen ze zien vanuit de ramen op de derde verdieping.",
+"Het begon met een verpleegkundige die een plek zocht om te zitten. Noor Vance had nachtdiensten, en in de vroege ochtend zocht ze ergens lucht en licht. Ze nam een stoel mee naar het dak, en een week later een pot munt.",
+"Het ziekenhuis zei eerst dat ze moest stoppen. Het dak was niet gemaakt om mensen te dragen, en niemand wist hoeveel gewicht het aankon. Een ingenieur rekende het gratis uit, omdat zijn moeder er patiënt was. Het antwoord was: genoeg, zolang de bakken boven de muren stonden.",
+"Vandaag heeft de tuin een verrassend nut. Patiënten die weer moeten leren lopen oefenen er, met een doel dat aantrekkelijker is dan het eind van een gang. Eén man zette zijn eerste tien stappen om een boon te plukken.",
+"De oogst is klein en gaat naar de keuken. De kok zet een groen blaadje achter de naam van elk gerecht waar iets van het dak in zit. Op die dagen, zegt ze, komen de borden leger terug."],
+"main": {"q": "Waar gaat deze tekst over?", "a": ["Een ziekenhuisdak dat een nuttige tuin werd", "Hoe je perenbomen in bakken kweekt", "Waarom ziekenhuiseten goedkoper moet"]},
+"questions": [
+{"q": "Wie begon de tuin?", "a": ["Een verpleegkundige", "Een ingenieur", "De kok"]},
+{"q": "Waarom had het ziekenhuis eerst bezwaar?", "a": ["Om het gewicht op het dak", "Om de kosten", "Om de duiven"]},
+{"q": "Waarom werkte de ingenieur gratis?", "a": ["Zijn moeder was patiënt", "Hij wilde bakken verkopen", "Hij hield van peren"]},
+{"q": "Wat oefenen patiënten op het dak?", "a": ["Lopen", "Koken", "Lezen"]},
+{"q": "Wat betekent een groen blaadje op het menu?", "a": ["Iets in het gerecht komt van het dak", "Er zit geen vlees in het gerecht", "Het gerecht is alleen voor patiënten"]}]},
+{"id": "bridge", "title": "De brug die zong", "text": [
+"Toen de nieuwe voetgangersbrug in Osmond openging, maakte die een geluid dat niemand had bedacht. Op winderige dagen klonk er een lage, aanhoudende toon, alsof iemand over een fles blies. Kinderen vonden het prachtig. De mensen die ernaast woonden niet.",
+"De oorzaak werd in de reling gevonden. Die was gemaakt van holle stalen buizen, en elke buis had onderaan een gaatje om regenwater weg te laten lopen. Als de wind uit het westen kwam, blies die over alle 318 gaatjes tegelijk.",
+"De gaatjes dichtmaken leek de makkelijke oplossing. Maar dan zou het water erin blijven staan, en zou de reling binnen een paar jaar van binnenuit roesten. De buizen vervangen zou meer dan de helft van de prijs van de brug kosten.",
+"Een muziekdocent kwam met de oplossing. Ze legde uit dat de toon zo sterk was omdat alle buizen even lang waren, en dus dezelfde noot zongen. Als ze vanbinnen verschillend van lengte waren, zouden de noten elkaar verstoren.",
+"De stad zette in elke tweede buis een houten prop, steeds op een andere hoogte. De lage toon is weg. Bij harde westenwind hoor je nog een zacht geruis, en in het voorjaar laat de stad één weekend acht buizen open, voor de kinderen."],
+"main": {"q": "Waar gaat deze tekst over?", "a": ["Hoe een ongewenst geluid in een brug werd opgelost", "Hoe je een stalen brug bouwt", "Een concert op een brug"]},
+"questions": [
+{"q": "Wanneer maakte de brug geluid?", "a": ["Bij wind uit het westen", "Als er veel mensen overheen liepen", "Als het regende"]},
+{"q": "Waarom hadden de buizen gaatjes?", "a": ["Om water weg te laten lopen", "Om ze lichter te maken", "Om de lampen vast te zetten"]},
+{"q": "Wat was het nadeel van de gaatjes dichtmaken?", "a": ["De reling zou roesten", "De toon zou harder worden", "Kinderen zouden klagen"]},
+{"q": "Wie bedacht de oplossing?", "a": ["Een muziekdocent", "De architect", "Een buur"]},
+{"q": "Wat werd er in de buizen gezet?", "a": ["Houten proppen", "Zand", "Rubberen ringen"]}]},
+{"id": "letters", "title": "Brieven aan niemand", "text": [
+"Het postkantoor in Brisk heeft één plank voor brieven die niet bezorgd kunnen worden. Sommige hebben geen adres, andere een adres dat niet meer bestaat. Volgens de wet mogen ze na een jaar worden vernietigd. Postmeester Emil Dorn heeft dat nooit gedaan.",
+"Hij begon met alleen de buitenkant te lezen. Postzegels, handschrift en een veeg verf kunnen veel vertellen. Zo vond hij de eigenaar van een brief waarop alleen stond: \"voor de man met de twee grijze honden\". Het kostte hem drie dagen en een wandeling in het park.",
+"Sindsdien heeft ongeveer één op de zes brieven de weg naar huis gevonden. Emil hangt elke maand een lijst voor het raam met wat hij weet: de kleur van de inkt, de plek van de postzegel, een voornaam. Hij opent nooit een brief. \"Dat is de enige regel,\" zegt hij.",
+"Het opmerkelijkste geval was een verjaardagskaart van eenenveertig jaar oud. Die was achter een kast gegleden en kwam tevoorschijn bij een verbouwing. Het meisje voor wie de kaart bedoeld was had nu een dochter van dezelfde leeftijd, en de dochter las de kaart voor aan de balie.",
+"Emil gaat komend voorjaar met pensioen. Zijn opvolger heeft al gevraagd of de plank weg mag, omdat die ruimte inneemt. Emil heeft hem de sleutel van het postkantoor gegeven, maar nog niet de sleutel van de plank."],
+"main": {"q": "Waar gaat deze tekst over?", "a": ["Een postmeester die eigenaars van verloren brieven zoekt", "Nieuwe regels voor de post", "Hoe postzegels worden gemaakt"]},
+"questions": [
+{"q": "Wat mag er na een jaar met de brieven gebeuren?", "a": ["Ze mogen worden vernietigd", "Ze mogen worden geopend", "Ze mogen worden verkocht"]},
+{"q": "Hoeveel brieven vinden hun eigenaar?", "a": ["Ongeveer één op de zes", "Ongeveer de helft", "Bijna allemaal"]},
+{"q": "Wat is Emils enige regel?", "a": ["Hij opent nooit een brief", "Hij bewaart een brief nooit langer dan een jaar", "Hij vraagt nooit geld"]},
+{"q": "Waar had de verjaardagskaart gelegen?", "a": ["Achter een kast", "In een park", "In een postzak"]},
+{"q": "Wat wil de opvolger?", "a": ["De plank weghalen", "De brieven openen", "Een tweede plank erbij"]}]},
+{"id": "clock", "title": "Vijf minuten te laat", "text": [
+"De klok op het stadhuis van Veldry loopt altijd vijf minuten achter, en dat wil de stad zo houden. Twee keer per jaar maakt een monteur haar schoon, oliet haar en zet haar weer vijf minuten terug.",
+"De gewoonte gaat terug tot de spoorweg. Het station lag buiten de stad, boven op een steile heuvel, en mensen misten steeds de laatste trein. De stationschef weigerde treinen te laten wachten. De burgemeester kon het station niet verplaatsen, maar wel de klok op het station, en die zette hij voor.",
+"Dat gaf jarenlang verwarring. Het station liep voor, de kerk liep gelijk, en het stadhuis was te laat gezet door een burgemeester die een hekel had aan de stationschef. Wie een afspraak maakte, moest erbij zeggen: volgens welke klok?",
+"De spoorlijn is al lang gesloten. De stationsklok hangt nu in een café en heeft geen wijzers meer. Alleen het stadhuis laat de oude ruzie nog zien, en de mensen in Veldry hebben er een omgangsvorm van gemaakt. Wie tot vijf minuten te laat komt, is \"op stadhuistijd\" en hoeft geen excuus te maken.",
+"Enkele jaren geleden werd een nieuwe klok met een radiosignaal als geschenk aangeboden. De raad bedankte het bedrijf vriendelijk en weigerde. \"We weten hoe laat het is,\" stond in de brief. \"We hebben er alleen graag wat meer van.\""],
+"main": {"q": "Waar gaat deze tekst over?", "a": ["Waarom een stad haar klok bewust laat achterlopen", "Hoe een radioklok werkt", "Waarom treinen vaak te laat zijn"]},
+"questions": [
+{"q": "Hoe vaak komt de monteur?", "a": ["Twee keer per jaar", "Elke maand", "Eens in de vijf jaar"]},
+{"q": "Waarom misten mensen de laatste trein?", "a": ["Het station lag boven op een steile heuvel", "De treinen vertrokken te vroeg", "Er was geen klok op het station"]},
+{"q": "Welke klok liep gelijk?", "a": ["Die van de kerk", "Die van het station", "Die van het stadhuis"]},
+{"q": "Waar is de stationsklok nu?", "a": ["In een café", "In een museum", "Op de kerk"]},
+{"q": "Wat deed de raad met het geschenk?", "a": ["Die weigerde het", "Die verkocht het", "Die hing het in de school"]}]},
+{"id": "swim", "title": "De koude zwemmers", "text": [
+"Elke zondag om acht uur loopt een groep mensen het meer van Torvik in, ook in januari. De jongste is zeventien en de oudste drieëntachtig. Niemand blijft langer dan drie minuten in het water.",
+"De regels zijn strenger dan je zou verwachten. Niemand zwemt alleen, niemand duikt, en iedereen draagt een feloranje muts. Gunnar, vroeger ambulancechauffeur, staat op de steiger met een stopwatch en een fluitje. Als hij fluit komt iedereen eruit, zonder discussie.",
+"De meeste leden kwamen niet voor de kou. In een kleine enquête werd gevraagd waarom ze elke week terugkomen. Maar vier van de zesendertig noemden hun gezondheid. De rest schreef dingen als \"de soep\", \"de stilte\" en \"omdat ze het merken als ik er niet ben\".",
+"De soep is een traditie met een lijst. Elke week brengt iemand anders een pan mee, en het recept moet nieuw zijn. Er is een schrift met meer dan tweehonderd recepten, waaronder een met de naam \"Nooit Meer\", met een tekening van een biet.",
+"Nieuwkomers beginnen met hun voeten. De eerste vier weken mogen ze niet dieper dan tot hun knieën. Sommigen vinden dat kinderachtig. Gunnar vertelt hun dat het meer er al tienduizend jaar ligt en er over een maand ook nog is."],
+"main": {"q": "Waar gaat deze tekst over?", "a": ["Een groep die in koud water zwemt, en wat hen bindt", "Een zwemwedstrijd in de winter", "Hoe je buiten soep kookt"]},
+"questions": [
+{"q": "Hoelang duurt het zwemmen hooguit?", "a": ["Drie minuten", "Acht minuten", "Een half uur"]},
+{"q": "Wat doet Gunnar?", "a": ["Hij houdt op de steiger de tijd bij", "Hij zwemt voorop", "Hij kookt de soep"]},
+{"q": "Waarom komen de meeste leden terug?", "a": ["Om het gezelschap en het moment", "Om hun gezondheid", "Om prijzen te winnen"]},
+{"q": "Wat moet elke week nieuw zijn?", "a": ["Het soeprecept", "De oranje muts", "De plek in het meer"]},
+{"q": "Hoe diep mogen nieuwkomers eerst?", "a": ["Tot hun knieën", "Tot hun schouders", "Alleen met hun voeten"]}]},
+{"id": "piano", "title": "De reizende piano", "text": [
+"Al zeven jaar reist er een piano door de dorpen van het Ardendal. Op elke plek blijft hij een maand. Daarna moet het dorp een manier vinden om hem naar het volgende te brengen.",
+"De piano was van een school die een nieuwe kreeg. Niemand wilde het oude instrument kopen, en weggooien zou geld kosten. De conciërge, Marta Lind, zette hem voor de school met een briefje: \"Neem me mee, maar geef me door.\"",
+"De manier van reizen is een wedstrijd geworden. Hij ging per tractor, per boot en een keer op een kar die door het hele voetbalteam werd getrokken. Het steilste stuk, tussen Holt en Boven-Holt, duurde anderhalve dag. De twee dorpen hadden al jaren niets samen gedaan.",
+"Elk dorp voegt iets toe en er mag niets af. Er is een plankje voor een kopje, een lamp gemaakt van een fietsbel en een laatje met bladmuziek. Twee keer per jaar komt er een stemmer. Hij zegt dat de piano elke keer slechter klinkt en elke keer beter wordt bespeeld.",
+"Niemand weet hoelang hij het nog volhoudt. Het hout is aan de linkerkant gescheurd, en twee toetsen geven geen geluid meer. In Dorrel schreef een meisje een stuk dat die toetsen niet gebruikt. Ze noemde het \"Wat Overblijft\"."],
+"main": {"q": "Waar gaat deze tekst over?", "a": ["Een oude piano die al reizend dorpen verbindt", "Hoe je een piano stemt", "Een muziekschool die moest sluiten"]},
+"questions": [
+{"q": "Hoelang blijft de piano in een dorp?", "a": ["Een maand", "Een week", "Een jaar"]},
+{"q": "Waarom werd de piano weggegeven?", "a": ["De school kreeg een nieuwe en niemand kocht hem", "Hij was gescheurd", "De conciërge hield niet van muziek"]},
+{"q": "Wat was bijzonder aan Holt en Boven-Holt?", "a": ["Ze werkten voor het eerst in jaren samen", "Ze raakten de piano kwijt", "Ze weigerden de piano"]},
+{"q": "Wat is de regel voor wat dorpen toevoegen?", "a": ["Er mag niets af", "Er mag alleen muziek bij", "Het moet van hout zijn"]},
+{"q": "Wat is bijzonder aan het stuk van het meisje?", "a": ["Het gebruikt de twee stille toetsen niet", "Het wordt met één hand gespeeld", "Het is voor een tractor geschreven"]}]},
+{"id": "library", "title": "Een ladder lenen", "text": [
+"In de bibliotheek aan de Kadestraat kun je een boek lenen, maar ook een ladder, een tent of een naaimachine. De spullen staan in de oude leeszaal, op planken die voor kranten waren gemaakt. Het zijn er nu meer dan zevenhonderd.",
+"Bibliothecaris Priya Shaw begon met één boormachine. Ze had gelezen dat de meeste boormachines in hun hele leven maar een paar minuten worden gebruikt. Ze kocht er een, plakte er een etiket van de bibliotheek op en zette hem tussen de boeken over bouwen. Dezelfde middag was hij uitgeleend.",
+"Kapotte spullen bleken het grootste probleem. Eerst vroeg de bibliotheek een boete, maar toen kwamen mensen gewoon niet meer terug. Nu wordt wie iets kapotmaakt uitgenodigd voor de reparatieavond op donderdag. Vrijwilligers laten zien hoe je het maakt, en de lener doet het werk.",
+"Het populairste voorwerp is geen gereedschap. Het is een doos met alles voor een kinderfeestje: vlaggetjes, bekers, een taartvorm en een spel. Die is tot de herfst elk weekend besproken. Elk gezin doet er een kaartje bij met een tip voor het volgende.",
+"Het effect op de boeken verraste iedereen. Mensen die voor een ladder kwamen liepen langs de kasten, en velen namen iets te lezen mee. In twee jaar leende de bibliotheek negen procent meer boeken uit. Priya heeft de eerste boormachine nog op haar bureau staan. Hij is vijf keer gerepareerd."],
+"main": {"q": "Waar gaat deze tekst over?", "a": ["Een bibliotheek die ook spullen uitleent", "Een winkel voor tweedehands gereedschap", "Hoe je een kinderfeestje organiseert"]},
+"questions": [
+{"q": "Wat werd als eerste uitgeleend?", "a": ["Een boormachine", "Een ladder", "Een tent"]},
+{"q": "Wat gebeurt er als iemand iets kapotmaakt?", "a": ["Die helpt het te repareren", "Die betaalt een boete", "Die mag niets meer lenen"]},
+{"q": "Wat is het populairste voorwerp?", "a": ["Een doos voor een kinderfeestje", "Een naaimachine", "Een taartvorm"]},
+{"q": "Wat doet elk gezin bij de doos?", "a": ["Een kaartje met een tip", "Een nieuwe beker", "Een foto"]},
+{"q": "Wat gebeurde er met het uitlenen van boeken?", "a": ["Dat nam toe", "Dat nam af", "Dat bleef gelijk"]}]}
+]}

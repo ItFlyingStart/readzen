@@ -550,7 +550,7 @@
   "privacyText": "Books, notes, recordings and statistics stay on this phone. ReadZen has no internet permission, account or tracking.",
   "deleteHistory": "Delete reading history",
   "deleteHistoryHint": "Books, bookmarks and notes stay.",
-  "deleteHistoryBody": "Daily totals, streak, sessions, recall answers, alertness ratings and breaks are removed. This cannot be undone.",
+  "deleteHistoryBody": "Daily totals, streak, sessions, speed tests, recall answers, alertness ratings and breaks are removed. This cannot be undone.",
   "deleteEverything": "Delete everything",
   "deleteEverythingHint": "Returns the app to how it was when installed.",
   "deleteEverythingBody": "All books, notes, recordings, speech models, statistics and settings are removed. This cannot be undone.",
@@ -951,5 +951,97 @@
   "noun": "noun",
   "verb": "verb",
   "adjective": "adjective",
-  "adverb": "adverb"
+  "adverb": "adverb",
+  "readingCourse": "Reading course",
+  "courseIntro": "Read a little faster and still understand it. Eight short lessons, each with an exercise.",
+  "speedTest": "Speed test",
+  "speedTestHint": "Read a short text and answer five questions. Takes about three minutes.",
+  "lessonsTitle": "Lessons",
+  "lessonOf": "Lesson {number}",
+  "@lessonOf": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "lessonFinished": "Finished",
+  "courseSources": "About the advice",
+  "courseSourcesBody": "The advice follows research on reading: reading speed of adults (Brysbaert, 2019), what speed reading can and cannot do (Rayner and others, 2016), and why looking back helps understanding (Schotter and others, 2014). The texts were written for this course. People and places in them are made up.",
+  "exercise": "Exercise",
+  "startExercise": "Start the exercise",
+  "textLength": "{words} words. The time starts when you tap the button.",
+  "@textLength": {
+    "placeholders": {
+      "words": {
+        "type": "int"
+      }
+    }
+  },
+  "startReading": "Start reading",
+  "finishedReading": "I have read it",
+  "skimDone": "I have skimmed it",
+  "goalQuestion": "Look for the answer to this question:",
+  "previewHint": "These are the first sentences:",
+  "recallPrompt": "What do you remember? Write a few words without looking back. This is not saved.",
+  "recallField": "What I remember",
+  "toQuestions": "Go to the questions",
+  "questions": "Questions",
+  "checkAnswers": "Check my answers",
+  "yourResult": "Your result",
+  "understanding": "Understanding",
+  "percent": "{value}%",
+  "@percent": {
+    "placeholders": {
+      "value": {
+        "type": "int"
+      }
+    }
+  },
+  "resultGood": "You understood the text well. Next time you can try a little faster.",
+  "resultFair": "You understood most of it. Stay at this speed for now.",
+  "resultLow": "You missed a lot. Read a little slower next time. Understanding comes first.",
+  "resultTooFast": "This went too fast to have read the whole text, so the result is not saved.",
+  "skimFound": "You found the main idea without reading everything. That is what skimming is for.",
+  "skimMissed": "That was not the main idea. When a text matters, read it in full.",
+  "readBefore": "You have read this text before, so the result says less.",
+  "answerWas": "Answer: {answer}",
+  "@answerWas": {
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "answerRight": "Correct",
+  "answerWrong": "Not correct",
+  "nextLesson": "Next lesson",
+  "speedAndUnderstanding": "Speed and understanding",
+  "speedCardEmpty": "Take a speed test to see how fast you read and how much you understand.",
+  "speedCardHint": "A higher speed only counts when understanding stays high. Left is oldest, right is newest.",
+  "testsFilter": "Tests",
+  "booksFilter": "In your books",
+  "booksFilterHint": "In your books, understanding is your own judgement.",
+  "paceTraining": "Pace training",
+  "paceTrainingHint": "The lens moves at a set pace for a few minutes. Afterwards you say how well you understood the text. The next round goes up 5 percent, stays the same or goes down.",
+  "paceStart": "Pace of this round",
+  "paceSlower": "Slower",
+  "paceFaster": "Faster",
+  "roundLength": "Length of the round",
+  "startRound": "Start the round",
+  "endRound": "End the round",
+  "paceQuestion": "Round finished at {wpm} words/min. How well did you understand the text?",
+  "@paceQuestion": {
+    "placeholders": {
+      "wpm": {
+        "type": "int"
+      }
+    }
+  },
+  "paceWell": "Well",
+  "pacePartly": "Partly",
+  "paceHardly": "Hardly",
+  "skimChapter": "Skim",
+  "skimming": "Skimming: does not count as reading",
+  "stopSkimming": "Stop skimming"
 }

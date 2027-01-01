@@ -16,6 +16,7 @@ import '../../core/text/segmentation.dart';
 import '../../core/theme/app_theme.dart';
 import '../../engines/tts/local_tts.dart' show TtsException;
 import '../alert/sprint.dart';
+import '../course/course.dart';
 import '../dictionary/dictionary.dart';
 import '../dictionary/word_panel.dart';
 import '../focus_lens/focus_sheet.dart';
@@ -37,6 +38,9 @@ String formatDuration(Duration d) {
 }
 
 /// Words a minute, measured once there is enough reading to measure.
+final _paceStartProvider = Provider.autoDispose.family<int, int>(
+  (ref, bookId) => startPace(bookId, ref.watch(speedResultsProvider).value ?? const [], ref.watch(sessionsProvider).value ?? const []),
+);
 final _paceProvider = Provider.autoDispose<int>((ref) => personalPace(ref.watch(sessionsProvider).value ?? const []));
 
 class ReaderScreen extends ConsumerStatefulWidget {
@@ -376,6 +380,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
   }
 
   Future<void> _focusSheet() async {
+    c.stopSkimming(); // the lens takes its place
     final before = ref.read(prefsProvider).focus(widget.bookId);
     setState(() => _controls = false); // show the page with the new lens
     await _sheet<void>(context.l.focusLens, FocusPanel(bookId: widget.bookId));
@@ -410,6 +415,38 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
       time: r.minutes == null ? null : Duration(minutes: r.minutes!),
       words: r.words,
     );
+  }
+
+  Future<void> _paceSetup({int? suggested, int minutes = 3}) async {
+    final r = await _sheet<({int wpm, int minutes})>(
+      context.l.paceTraining,
+      PacePanel(wpm: suggested ?? ref.read(_paceStartProvider(widget.bookId)), minutes: minutes),
+    );
+    if (r == null || !mounted) return;
+    narration.stop();
+    c.stopSkimming();
+    final prefs = ref.read(prefsProvider);
+    final focus = prefs.focus(widget.bookId);
+    if (!focus.on) await ref.read(prefsProvider.notifier).put('focus:${widget.bookId}', focus.change('on', true).toJson());
+    if (!mounted) return;
+    setState(() => _controls = false);
+    c
+      ..applyPrefs()
+      ..startPace(r.wpm, Duration(minutes: r.minutes));
+  }
+
+  /// Keeps the judgement and proposes the next round.
+  Future<void> _ratePace(int understanding) async {
+    final round = c.pace!;
+    await c.endPace(understanding);
+    if (mounted) await _paceSetup(suggested: nextPace(round.wpm, understanding), minutes: round.target.inMinutes);
+  }
+
+  void _skim() {
+    if (c.skimming) return c.stopSkimming();
+    narration.stop();
+    setState(() => _controls = false);
+    c.startSkimming();
   }
 
   Future<void> _mode() async {
@@ -523,6 +560,8 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
           _item(modeIcon(c.mode), '${l.readingMode}: ${modeName(context, c.mode)}', _mode),
           _item(Icons.route_outlined, l.strategy, _strategy),
           _item(Icons.timer_outlined, l.startSprint, _sprintSetup),
+          _item(Icons.speed, l.paceTraining, _paceSetup),
+          _item(Icons.filter_list, c.skimming ? l.stopSkimming : l.skimChapter, _skim),
           _item(Icons.record_voice_over_outlined, l.practiseAloud, _speakHere),
           _item(Icons.spa_outlined, l.takeBreak, _breakMenu),
           _item(Icons.bolt_outlined, l.howAlert, _alertness),
@@ -542,8 +581,10 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
     }
     ref.listen(prefsProvider, (_, _) => c.applyPrefs());
     final settings = ref.watch(prefsProvider).reader(widget.bookId);
-    final focus = ref.watch(prefsProvider).focus(widget.bookId);
+    final lens = ref.watch(prefsProvider).focus(widget.bookId);
+    final skimLens = lens.change('on', false);
     final pace = ref.watch(_paceProvider);
+    ref.watch(_paceStartProvider(widget.bookId)); // ready for the next round
     final palette = ReaderPalette.of(settings.palette);
     final base = appTheme(palette.brightness);
     final theme = base.copyWith(
@@ -553,6 +594,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
     return ListenableBuilder(
       listenable: Listenable.merge([c, c.selection]),
       builder: (context, _) {
+        final focus = c.skimming ? skimLens : lens;
         if (c.saveFailed && !_warned) {
           _warned = true;
           WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -668,6 +710,16 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
                     children: [
                       // First, so it stays in sight when the rest must scroll.
                       _toolbar(context, focus),
+                      if (c.pace != null)
+                        Row(
+                          children: [
+                            const SizedBox(width: 8),
+                            const Icon(Icons.speed, size: 20),
+                            const SizedBox(width: 8),
+                            Expanded(child: Text(context.l.paceTraining)),
+                            TextButton(onPressed: c.endPace, child: Text(context.l.endRound)),
+                          ],
+                        ),
                       if (open) ...[
                         _session(context),
                         if (c.sprint.isOpen) _sprint(context),
@@ -752,7 +804,11 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
                     children: [
                       Expanded(
                         child: Text(
-                          c.named
+                          c.skimming
+                              ? context.l.skimming
+                              : c.pace != null
+                              ? context.l.wpm(c.pace!.wpm)
+                              : c.named
                               ? chapterName(context, c, c.chapter!.index)
                               : context.l.chapterOf(c.chapter!.index + 1, c.chapters.length),
                           maxLines: 1,
@@ -760,16 +816,28 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
                           style: context.type.labelSmall,
                         ),
                       ),
-                      Flexible(
-                        child: Text(
-                          '${context.l.chapterLeft((c.wordsLeftInChapter / pace).ceil())} · ${(c.progress * 100).round()}%',
-                          semanticsLabel:
-                              '${context.l.chapterLeft((c.wordsLeftInChapter / pace).ceil())}, ${context.l.percentRead((c.progress * 100).round())}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: context.type.labelSmall,
+                      if (c.skimming)
+                        const SizedBox.shrink()
+                      else if (c.pace case final round?)
+                        Flexible(
+                          child: Text(
+                            context.l.timeRemaining(formatDuration(round.remaining)),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.type.labelSmall,
+                          ),
+                        )
+                      else
+                        Flexible(
+                          child: Text(
+                            '${context.l.chapterLeft((c.wordsLeftInChapter / pace).ceil())} · ${(c.progress * 100).round()}%',
+                            semanticsLabel:
+                                '${context.l.chapterLeft((c.wordsLeftInChapter / pace).ceil())}, ${context.l.percentRead((c.progress * 100).round())}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.type.labelSmall,
+                          ),
                         ),
-                      ),
                     ],
                   ),
                   ExcludeSemantics(
@@ -780,7 +848,8 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
             ),
           ),
         const SizedBox(width: 8),
-        if (focus.on && (focus.auto || c.autoAdvance) && !narration.active)
+        if (c.skimming) IconButton(tooltip: context.l.stopSkimming, onPressed: c.stopSkimming, icon: const Icon(Icons.close)),
+        if (focus.on && (focus.auto || c.autoAdvance || c.pace != null) && !narration.active)
           IconButton(
             tooltip: c.autoAdvance ? context.l.stopAuto : context.l.startAuto,
             onPressed: c.toggleAuto,
@@ -885,6 +954,15 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
   Widget _notice(BuildContext context, ReaderNotice n) {
     final l = context.l;
     final (icon, text, actions) = switch (n) {
+      ReaderNotice.paceDone => (
+        Icons.speed,
+        l.paceQuestion(c.pace?.wpm ?? 0),
+        [
+          for (final (label, understanding) in [(l.paceWell, paceWell), (l.pacePartly, pacePartly), (l.paceHardly, paceHardly)])
+            FilledButton.tonal(onPressed: () => _ratePace(understanding), child: Text(label)),
+          TextButton(onPressed: c.endPace, child: Text(l.skip)),
+        ],
+      ),
       ReaderNotice.sprintDone => (
         Icons.flag_outlined,
         l.sprintDone(formatDuration(c.sprint.elapsed), c.sprint.words),

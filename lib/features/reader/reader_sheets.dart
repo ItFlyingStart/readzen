@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/database/database.dart';
 import '../../core/providers.dart';
+import '../../core/settings/focus_settings.dart';
 import '../../core/theme/app_theme.dart';
 import '../narration/narration_bar.dart';
 import '../progress/progress_screen.dart';
@@ -365,6 +366,57 @@ class SprintPanel extends ConsumerWidget {
           ],
         ),
         CheckpointChoice(value: checkpoint),
+      ],
+    );
+  }
+}
+
+/// Chooses pace and length of a round. Pops with both, or null.
+class PacePanel extends StatefulWidget {
+  const PacePanel({super.key, required this.wpm, this.minutes = 3});
+  final int wpm;
+  final int minutes;
+  @override
+  State<PacePanel> createState() => _PacePanelState();
+}
+
+class _PacePanelState extends State<PacePanel> {
+  late int _wpm = widget.wpm;
+  late int _minutes = widget.minutes;
+
+  void _change(int by) => setState(() => _wpm = (_wpm + by).clamp(FocusSettings.minWpm, FocusSettings.maxWpm));
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 12,
+      children: [
+        Text(l.paceTrainingHint),
+        Text(l.paceStart, style: context.type.titleSmall),
+        Row(
+          children: [
+            IconButton.filledTonal(tooltip: l.paceSlower, onPressed: () => _change(-10), icon: const Icon(Icons.remove)),
+            Expanded(
+              child: Semantics(
+                liveRegion: true,
+                child: Text(l.wpm(_wpm), textAlign: TextAlign.center, style: context.type.titleMedium),
+              ),
+            ),
+            IconButton.filledTonal(tooltip: l.paceFaster, onPressed: () => _change(10), icon: const Icon(Icons.add)),
+          ],
+        ),
+        Text(l.roundLength, style: context.type.titleSmall),
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          children: [
+            for (final m in [2, 3, 5, 10])
+              ChoiceChip(label: Text(l.minutesShort(m)), selected: m == _minutes, onSelected: (_) => setState(() => _minutes = m)),
+          ],
+        ),
+        FilledButton(onPressed: () => Navigator.pop(context, (wpm: _wpm, minutes: _minutes)), child: Text(l.startRound)),
       ],
     );
   }

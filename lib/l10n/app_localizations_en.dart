@@ -1015,7 +1015,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deleteHistoryBody =>
-      'Daily totals, streak, sessions, recall answers, alertness ratings and breaks are removed. This cannot be undone.';
+      'Daily totals, streak, sessions, speed tests, recall answers, alertness ratings and breaks are removed. This cannot be undone.';
 
   @override
   String get deleteEverything => 'Delete everything';
@@ -1750,4 +1750,200 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adverb => 'adverb';
+
+  @override
+  String get readingCourse => 'Reading course';
+
+  @override
+  String get courseIntro =>
+      'Read a little faster and still understand it. Eight short lessons, each with an exercise.';
+
+  @override
+  String get speedTest => 'Speed test';
+
+  @override
+  String get speedTestHint =>
+      'Read a short text and answer five questions. Takes about three minutes.';
+
+  @override
+  String get lessonsTitle => 'Lessons';
+
+  @override
+  String lessonOf(int number) {
+    return 'Lesson $number';
+  }
+
+  @override
+  String get lessonFinished => 'Finished';
+
+  @override
+  String get courseSources => 'About the advice';
+
+  @override
+  String get courseSourcesBody =>
+      'The advice follows research on reading: reading speed of adults (Brysbaert, 2019), what speed reading can and cannot do (Rayner and others, 2016), and why looking back helps understanding (Schotter and others, 2014). The texts were written for this course. People and places in them are made up.';
+
+  @override
+  String get exercise => 'Exercise';
+
+  @override
+  String get startExercise => 'Start the exercise';
+
+  @override
+  String textLength(int words) {
+    return '$words words. The time starts when you tap the button.';
+  }
+
+  @override
+  String get startReading => 'Start reading';
+
+  @override
+  String get finishedReading => 'I have read it';
+
+  @override
+  String get skimDone => 'I have skimmed it';
+
+  @override
+  String get goalQuestion => 'Look for the answer to this question:';
+
+  @override
+  String get previewHint => 'These are the first sentences:';
+
+  @override
+  String get recallPrompt =>
+      'What do you remember? Write a few words without looking back. This is not saved.';
+
+  @override
+  String get recallField => 'What I remember';
+
+  @override
+  String get toQuestions => 'Go to the questions';
+
+  @override
+  String get questions => 'Questions';
+
+  @override
+  String get checkAnswers => 'Check my answers';
+
+  @override
+  String get yourResult => 'Your result';
+
+  @override
+  String get understanding => 'Understanding';
+
+  @override
+  String percent(int value) {
+    return '$value%';
+  }
+
+  @override
+  String get resultGood =>
+      'You understood the text well. Next time you can try a little faster.';
+
+  @override
+  String get resultFair =>
+      'You understood most of it. Stay at this speed for now.';
+
+  @override
+  String get resultLow =>
+      'You missed a lot. Read a little slower next time. Understanding comes first.';
+
+  @override
+  String get resultTooFast =>
+      'This went too fast to have read the whole text, so the result is not saved.';
+
+  @override
+  String get skimFound =>
+      'You found the main idea without reading everything. That is what skimming is for.';
+
+  @override
+  String get skimMissed =>
+      'That was not the main idea. When a text matters, read it in full.';
+
+  @override
+  String get readBefore =>
+      'You have read this text before, so the result says less.';
+
+  @override
+  String answerWas(String answer) {
+    return 'Answer: $answer';
+  }
+
+  @override
+  String get answerRight => 'Correct';
+
+  @override
+  String get answerWrong => 'Not correct';
+
+  @override
+  String get nextLesson => 'Next lesson';
+
+  @override
+  String get speedAndUnderstanding => 'Speed and understanding';
+
+  @override
+  String get speedCardEmpty =>
+      'Take a speed test to see how fast you read and how much you understand.';
+
+  @override
+  String get speedCardHint =>
+      'A higher speed only counts when understanding stays high. Left is oldest, right is newest.';
+
+  @override
+  String get testsFilter => 'Tests';
+
+  @override
+  String get booksFilter => 'In your books';
+
+  @override
+  String get booksFilterHint =>
+      'In your books, understanding is your own judgement.';
+
+  @override
+  String get paceTraining => 'Pace training';
+
+  @override
+  String get paceTrainingHint =>
+      'The lens moves at a set pace for a few minutes. Afterwards you say how well you understood the text. The next round goes up 5 percent, stays the same or goes down.';
+
+  @override
+  String get paceStart => 'Pace of this round';
+
+  @override
+  String get paceSlower => 'Slower';
+
+  @override
+  String get paceFaster => 'Faster';
+
+  @override
+  String get roundLength => 'Length of the round';
+
+  @override
+  String get startRound => 'Start the round';
+
+  @override
+  String get endRound => 'End the round';
+
+  @override
+  String paceQuestion(int wpm) {
+    return 'Round finished at $wpm words/min. How well did you understand the text?';
+  }
+
+  @override
+  String get paceWell => 'Well';
+
+  @override
+  String get pacePartly => 'Partly';
+
+  @override
+  String get paceHardly => 'Hardly';
+
+  @override
+  String get skimChapter => 'Skim';
+
+  @override
+  String get skimming => 'Skimming: does not count as reading';
+
+  @override
+  String get stopSkimming => 'Stop skimming';
 }

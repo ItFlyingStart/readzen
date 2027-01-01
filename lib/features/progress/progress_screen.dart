@@ -11,6 +11,7 @@ import '../../core/database/database.dart';
 import '../../core/providers.dart';
 import '../../core/theme/app_theme.dart';
 import '../../engines/assessment/reading_assessment.dart' show Alignment, AssessedWord;
+import '../course/speed_card.dart';
 import '../goals/goal_rules.dart';
 import '../home/home_screen.dart';
 
@@ -75,6 +76,8 @@ class ProgressScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 8),
           _WeekCard(week, today.goal),
+          const SizedBox(height: 16),
+          const SpeedCard(),
           SectionTitle(l.measured),
           stat(Icons.schedule, l.activeMinutesWeek, n.format(week.fold(0, (a, d) => a + d.activeSeconds) ~/ 60)),
           stat(Icons.task_alt, l.booksFinished, n.format(books.where((b) => b.progress >= 0.99).length)),

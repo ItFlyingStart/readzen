@@ -1,11 +1,11 @@
-# Test report, version 1.11.0
+# Test report, version 1.12.0
 
-Date: 30 December 2026. Device: Android 16 emulator (x86_64, 1080×2400; earlier checks at 1280×2856). No physical phone was available.
+Date: 1 January 2027. Device: Android 16 emulator (x86_64, 1080×2400; earlier checks at 1280×2856). No physical phone was available.
 
 ## Passed
 
 - `flutter analyze`: no issues.
-- `flutter test`: 185 tests for parsing, layout, reading statistics, goals, streaks, sprints,
+- `flutter test`: 196 tests for parsing, layout, reading statistics, goals, streaks, sprints,
   narration, folder import, categories, strategies, natural voices, speech model import, recordings, database and screens. Every screen fits in
   English and Dutch, at 200% text and in landscape. Colour contrast, button sizes and button
   names are checked in the dark and light theme. To save a picture of every screen, set
@@ -13,7 +13,8 @@ Date: 30 December 2026. Device: Android 16 emulator (x86_64, 1080×2400; earlier
   The lens is tested for its place, taps, dragging, timed movement, pausing, chapter ends,
   speech and settings of older versions. The moving scenes are rendered to check that they
   move, repeat without a jump and never flash, that the waterfall falls down its curve, that waves come towards the viewer and that the sea runs up the beach and back. Set `SCENES` to a folder to save frames.
-  Pages are tested to hold every line once and whole, at several sizes, and a library of database version 1 is upgraded.
+  Pages are tested to hold every line once and whole, at several sizes, and a library of database version 1 is upgraded, as is one of version 2.
+  The course texts are checked to be complete and alike in both languages.
 - `integration_test`: import, read, restart and resume with a real database. Offline
   speech with word positions, looping sound, free space and microphone recording.
 - By hand on the emulator: import with the Android file picker, focus lens, forced stop and
@@ -35,6 +36,10 @@ Date: 30 December 2026. Device: Android 16 emulator (x86_64, 1080×2400; earlier
 - By hand in 1.8.1: the chooser for the voice file opens in Download, also when another folder was used last.
 - A real EPUB with several hundred page numbers in its contents, imported with 1.6.1 and again with 1.8.1:
   the page numbers disappeared from the contents page and all chapter names were right.
+- The reading course on the emulator, in English: a whole speed test, the moving mark, the skim exercise and
+  the chart. In a book: a round of pace training of two minutes that went on into the next chapter, the
+  faster pace proposed after it, and skimming with the way back. Dutch and large text were checked in
+  pictures of the screens. Whether the course makes people read faster was not tested with readers.
 - The dictionary on the emulator: meanings at the top and bottom of a page, spoken words, Wikipedia in
   the browser, and text at 200%. Sideways there is no room for the meaning on a phone.
 - Translate and Explain on the emulator, in English and Dutch: Android offered the apps that accept

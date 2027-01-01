@@ -18,7 +18,7 @@ import 'chapter_layout.dart';
 
 enum ReadingMode { zen, alert, training }
 
-enum ReaderNotice { sprintDone, breakDue, checkpoint, chapterEnd }
+enum ReaderNotice { paceDone, sprintDone, breakDue, checkpoint, chapterEnd }
 
 /// What is highlighted, in canonical chapter offsets. Changing this only
 /// repaints; it never lays out text.
@@ -28,6 +28,15 @@ class ReaderMarks {
   final int? lens;
   final TextSpanRange? sentence;
   final TextSpanRange? word;
+}
+
+/// One round of pace training: the lens moves at [wpm] for [target].
+class PaceRound {
+  PaceRound(this.wpm, this.target);
+  final int wpm;
+  final Duration target;
+  Duration elapsed = Duration.zero;
+  Duration get remaining => elapsed < target ? target - elapsed : Duration.zero;
 }
 
 class OpenChapter {
@@ -42,6 +51,14 @@ class OpenChapter {
   final List<TextBlock> blocks;
   final List<int> starts;
   final List<TextSpanRange> sentences;
+
+  /// What to skip when skimming: all but the first sentence, by paragraph start.
+  late final Map<int, TextSpanRange> skipped = {
+    for (final b in blocks)
+      if (b.type == BlockType.paragraph || b.type == BlockType.quote || b.type == BlockType.listItem)
+        if (sentences.where((s) => s.end > b.start).firstOrNull case final first? when first.end < b.end)
+          b.start: TextSpanRange(first.end, b.end),
+  };
 }
 
 /// Runs one open book: position, lens, active time, goals, sprint and prompts.
@@ -97,6 +114,15 @@ class ReaderController extends ChangeNotifier {
   /// A finger is on the page, so nothing may move under it.
   bool holding = false;
   bool _continueAuto = false;
+
+  /// Pace training in progress. Its time only runs while the lens moves.
+  PaceRound? pace;
+
+  /// Only the first sentences stand out, and nothing counts as read.
+  bool skimming = false;
+
+  /// The reading place, kept while skimming.
+  (int, int)? _skimFrom;
   bool saveFailed = false;
   bool lensOn = true;
   int sessionWords = 0;
@@ -161,7 +187,8 @@ class ReaderController extends ChangeNotifier {
     reminder
       ..enabled = p.breakReminders
       ..interval = Duration(minutes: p.breakMinutes);
-    if (chapter != null && focus.on != lensOn) _setLens(focus.on);
+    final lens = focus.on && !skimming;
+    if (chapter != null && lens != lensOn) _setLens(lens);
   }
 
   Future<void> _open(int index, int at) async {
@@ -358,6 +385,7 @@ class ReaderController extends ChangeNotifier {
 
   void startAuto() {
     if (autoAdvance || !lensOn || lensLine < 0 || clock.isPaused) return;
+    if (_notices.remove(ReaderNotice.paceDone)) pace = null;
     autoAdvance = true;
     touch();
     _scheduleAuto();
@@ -376,9 +404,12 @@ class ReaderController extends ChangeNotifier {
     final line = lensLine;
     if (line < 0) return stopAuto();
     final r = layout!.lines[line].range;
-    final ended = chapter!.sentences.any((s) => s.end > r.start && s.end <= r.end);
-    _auto = Timer(dwell(wordsInRange(chapter!.starts, r.start, r.end), focus, sentenceEnd: ended), _advance);
+    final round = pace;
+    final settings = round == null ? focus : focus.change('wpm', round.wpm).change('sentencePause', false);
+    _auto = Timer(dwell(wordsInRange(chapter!.starts, r.start, r.end), settings, sentenceEnd: _endsSentence(r)), _advance);
   }
+
+  bool _endsSentence(TextSpanRange r) => chapter!.sentences.any((s) => s.end > r.start && s.end <= r.end);
 
   void _advance() {
     if (holding) {
@@ -388,8 +419,18 @@ class ReaderController extends ChangeNotifier {
     // Do not keep running for a reader who has put the phone down.
     if (clock.elapsed - _lastTouch > const Duration(minutes: 10)) return stopAuto();
     clock.activity();
+    if (pace case final round? when round.remaining == Duration.zero) {
+      // Not in the middle of a sentence, unless it goes on for very long.
+      final late = round.elapsed - round.target > const Duration(seconds: 20);
+      if (late || _endsSentence(layout!.lines[lensLine].range)) return _finishPace();
+    }
     if (move(1)) return;
     stopAuto();
+    if (pace case final round? when !hasNext) {
+      // The book is finished. A few lines are too little to judge.
+      if (round.elapsed >= const Duration(seconds: 30)) return _finishPace();
+      pace = null;
+    }
     if (hasNext && focus.askNextChapter) _notices.add(ReaderNotice.chapterEnd);
     notifyListeners();
   }
@@ -398,6 +439,73 @@ class ReaderController extends ChangeNotifier {
   Future<void> continueAuto() async {
     await nextChapter();
     layout == null ? _continueAuto = true : startAuto();
+  }
+
+  // --- Pace training and skimming -----------------------------------------
+
+  void startPace(int wpm, Duration target) {
+    stopSkimming();
+    stopAuto();
+    _notices.remove(ReaderNotice.paceDone);
+    pace = PaceRound(wpm, target);
+    startAuto();
+    notifyListeners();
+  }
+
+  void _finishPace() {
+    stopAuto();
+    _notices.add(ReaderNotice.paceDone);
+    notifyListeners();
+  }
+
+  /// Ends the round. Without the reader's judgement it is not recorded.
+  Future<void> endPace([int? understanding]) async {
+    final round = pace;
+    pace = null;
+    stopAuto();
+    _notices.remove(ReaderNotice.paceDone);
+    notifyListeners();
+    if (round == null || understanding == null) return;
+    await db
+        .into(db.speedResults)
+        .insert(
+          SpeedResultsCompanion.insert(
+            source: 'pace',
+            bookId: Value(book.id),
+            wpm: round.wpm,
+            understanding: understanding,
+            createdAt: now(),
+          ),
+        );
+  }
+
+  void startSkimming() {
+    if (skimming) return;
+    stopAuto();
+    pace = null;
+    _notices.remove(ReaderNotice.paceDone);
+    tick();
+    unawaited(flush());
+    _skimFrom = (chapter!.index, offset);
+    skimming = true;
+    clock.pause('skimming'); // no time, no words
+    tracker.openChapter(chapter!.starts);
+    applyPrefs();
+    notifyListeners();
+  }
+
+  /// Reading goes on here, with a way back to where it stopped.
+  void stopSkimming() {
+    if (!skimming) return;
+    skimming = false;
+    clock.resume('skimming');
+    tracker.openChapter(chapter!.starts);
+    _from = _skimFrom == (chapter!.index, offset) ? null : _skimFrom;
+    _wordsSinceJump = 0;
+    _skimFrom = null;
+    applyPrefs();
+    _enqueue(_savePosition);
+    notifyListeners();
   }
 
   /// Any interaction with the page.
@@ -438,7 +546,7 @@ class ReaderController extends ChangeNotifier {
     if (_from != null && (_wordsSinceJump += words) >= 250) forgetReturn();
     if (sprint.advance(words: words)) _finishSprint();
     final ended = c.sentences.any((s) => s.end > range.start && s.end <= range.end);
-    if (checkpoints.onRead(words, sentenceEnded: ended)) {
+    if (pace == null && checkpoints.onRead(words, sentenceEnded: ended)) {
       stopAuto();
       _notices.add(ReaderNotice.checkpoint);
       notifyListeners();
@@ -451,6 +559,7 @@ class ReaderController extends ChangeNotifier {
     final delta = total - _lastTotal;
     _lastTotal = total;
     _unsavedTime += delta;
+    if (autoAdvance) pace?.elapsed += delta;
     if (sprint.advance(time: delta)) _finishSprint();
     if (reminder.onActive(total)) {
       _notices.add(ReaderNotice.breakDue);
@@ -559,7 +668,10 @@ class ReaderController extends ChangeNotifier {
     });
   }
 
-  Future<void> _savePosition() => db.savePosition(book.id, chapter!.index, offset, progress, now());
+  /// Skimming ahead does not move the place where reading stopped.
+  Future<void> _savePosition() async {
+    if (!skimming) await db.savePosition(book.id, chapter!.index, offset, progress, now());
+  }
 
   (int?, int)? _savedAt;
 

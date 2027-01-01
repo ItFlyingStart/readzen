@@ -1020,7 +1020,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get deleteHistoryBody =>
-      'Dagtotalen, reeks, sessies, terugblikken, alertheid en pauzes worden verwijderd. Dit kan niet ongedaan worden gemaakt.';
+      'Dagtotalen, reeks, sessies, snelheidstests, terugblikken, alertheid en pauzes worden verwijderd. Dit kan niet ongedaan worden gemaakt.';
 
   @override
   String get deleteEverything => 'Alles verwijderen';
@@ -1757,4 +1757,199 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get adverb => 'bijwoord';
+
+  @override
+  String get readingCourse => 'Leescursus';
+
+  @override
+  String get courseIntro =>
+      'Lees wat sneller en begrijp het nog steeds. Acht korte lessen, elk met een oefening.';
+
+  @override
+  String get speedTest => 'Snelheidstest';
+
+  @override
+  String get speedTestHint =>
+      'Lees een korte tekst en beantwoord vijf vragen. Duurt ongeveer drie minuten.';
+
+  @override
+  String get lessonsTitle => 'Lessen';
+
+  @override
+  String lessonOf(int number) {
+    return 'Les $number';
+  }
+
+  @override
+  String get lessonFinished => 'Afgerond';
+
+  @override
+  String get courseSources => 'Over de adviezen';
+
+  @override
+  String get courseSourcesBody =>
+      'De adviezen volgen onderzoek naar lezen: de leessnelheid van volwassenen (Brysbaert, 2019), wat snellezen wel en niet kan (Rayner en anderen, 2016) en waarom terugkijken helpt om te begrijpen (Schotter en anderen, 2014). De teksten zijn voor deze cursus geschreven. De mensen en plaatsen erin zijn verzonnen.';
+
+  @override
+  String get exercise => 'Oefening';
+
+  @override
+  String get startExercise => 'Start de oefening';
+
+  @override
+  String textLength(int words) {
+    return '$words woorden. De tijd begint als je op de knop tikt.';
+  }
+
+  @override
+  String get startReading => 'Begin met lezen';
+
+  @override
+  String get finishedReading => 'Ik heb het gelezen';
+
+  @override
+  String get skimDone => 'Ik heb het gescand';
+
+  @override
+  String get goalQuestion => 'Zoek het antwoord op deze vraag:';
+
+  @override
+  String get previewHint => 'Dit zijn de eerste zinnen:';
+
+  @override
+  String get recallPrompt =>
+      'Wat weet je nog? Schrijf een paar woorden op zonder terug te kijken. Dit wordt niet bewaard.';
+
+  @override
+  String get recallField => 'Wat ik nog weet';
+
+  @override
+  String get toQuestions => 'Naar de vragen';
+
+  @override
+  String get questions => 'Vragen';
+
+  @override
+  String get checkAnswers => 'Controleer mijn antwoorden';
+
+  @override
+  String get yourResult => 'Je resultaat';
+
+  @override
+  String get understanding => 'Begrip';
+
+  @override
+  String percent(int value) {
+    return '$value%';
+  }
+
+  @override
+  String get resultGood =>
+      'Je begreep de tekst goed. De volgende keer kun je iets sneller proberen.';
+
+  @override
+  String get resultFair =>
+      'Je begreep het meeste. Blijf voorlopig op deze snelheid.';
+
+  @override
+  String get resultLow =>
+      'Je hebt veel gemist. Lees de volgende keer iets langzamer. Begrip gaat voor.';
+
+  @override
+  String get resultTooFast =>
+      'Dit ging te snel om de hele tekst gelezen te hebben, dus het resultaat wordt niet bewaard.';
+
+  @override
+  String get skimFound =>
+      'Je vond de hoofdgedachte zonder alles te lezen. Daar is scannen voor bedoeld.';
+
+  @override
+  String get skimMissed =>
+      'Dat was niet de hoofdgedachte. Lees een tekst die ertoe doet helemaal.';
+
+  @override
+  String get readBefore =>
+      'Je hebt deze tekst eerder gelezen, dus het resultaat zegt minder.';
+
+  @override
+  String answerWas(String answer) {
+    return 'Antwoord: $answer';
+  }
+
+  @override
+  String get answerRight => 'Goed';
+
+  @override
+  String get answerWrong => 'Niet goed';
+
+  @override
+  String get nextLesson => 'Volgende les';
+
+  @override
+  String get speedAndUnderstanding => 'Snelheid en begrip';
+
+  @override
+  String get speedCardEmpty =>
+      'Doe een snelheidstest en zie hoe snel je leest en hoeveel je begrijpt.';
+
+  @override
+  String get speedCardHint =>
+      'Een hogere snelheid telt alleen als je begrip hoog blijft. Links is het oudst, rechts het nieuwst.';
+
+  @override
+  String get testsFilter => 'Tests';
+
+  @override
+  String get booksFilter => 'In je boeken';
+
+  @override
+  String get booksFilterHint => 'In je boeken is begrip je eigen oordeel.';
+
+  @override
+  String get paceTraining => 'Tempotraining';
+
+  @override
+  String get paceTrainingHint =>
+      'De lens beweegt een paar minuten op een vast tempo. Daarna zeg je hoe goed je de tekst begreep. De volgende ronde gaat 5 procent omhoog, blijft gelijk of gaat omlaag.';
+
+  @override
+  String get paceStart => 'Tempo van deze ronde';
+
+  @override
+  String get paceSlower => 'Langzamer';
+
+  @override
+  String get paceFaster => 'Sneller';
+
+  @override
+  String get roundLength => 'Lengte van de ronde';
+
+  @override
+  String get startRound => 'Start de ronde';
+
+  @override
+  String get endRound => 'Beëindig de ronde';
+
+  @override
+  String paceQuestion(int wpm) {
+    return 'Ronde klaar op $wpm woorden/min. Hoe goed begreep je de tekst?';
+  }
+
+  @override
+  String get paceWell => 'Goed';
+
+  @override
+  String get pacePartly => 'Deels';
+
+  @override
+  String get paceHardly => 'Nauwelijks';
+
+  @override
+  String get skimChapter => 'Scannen';
+
+  @override
+  String get skimming => 'Scannen: telt niet als lezen';
+
+  @override
+  String get stopSkimming => 'Stop met scannen';
 }

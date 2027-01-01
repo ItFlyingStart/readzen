@@ -7,7 +7,7 @@ developer account exists, and the app is signed on your own computer. Last chang
 ## Already done
 
 - App ID `com.itflyingstart.readzen`. It is fixed after the first upload.
-- Version `1.11.0+16`, for Android 7 and later, made for Android 16 (API 36).
+- Version `1.12.0+17`, for Android 7 and later, made for Android 16 (API 36).
 - Privacy policy: in the app under **Settings > About**, and in
   [docs/PRIVACY.md](../docs/PRIVACY.md) for the store link.
 - Store texts, release notes, screenshots, icon and feature graphic in English and Dutch:

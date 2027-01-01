@@ -1,0 +1,175 @@
+{
+"lessons": [
+{"id": "start", "title": "Know your starting point", "mode": "test", "body": [
+"Most adults read about 240 to 260 words per minute in their own language. Difficult texts go slower, and that is normal.",
+"Reading faster only helps if you still understand the text. That is why every test in this course measures two things: your speed and your understanding.",
+"You can become somewhat faster with practice. Promises of 1,000 words per minute with full understanding are not supported by research."],
+"task": "Read a short text at your normal speed. Then answer five questions about it. This is your starting point."},
+{"id": "goal", "title": "Read with a question", "mode": "goal", "body": [
+"Before you start, decide what you want from the text. Do you want to enjoy it, find one fact, or be able to explain it to someone?",
+"A clear question tells you what matters. You can read those parts with care and move quickly through the rest.",
+"For a chapter in a study book, turn its title into a question. \"Causes of the war\" becomes \"What caused the war?\""],
+"task": "You get one question before you read. Look for the answer, but read the whole text."},
+{"id": "preview", "title": "Look ahead first", "mode": "preview", "body": [
+"Spend a minute on the outline before you read. Look at the title, the headings and the first sentence of each paragraph.",
+"You then know where the text is going. New information has a place to land, so you need to stop less often.",
+"This works best for non-fiction. For a novel it would only spoil the story."],
+"task": "First you see only the title and the first sentences. Choose what the text is about, and then read all of it."},
+{"id": "guide", "title": "Guide your eyes", "mode": "guided", "body": [
+"It is easy to lose your line or to drift away. Something that moves along the text helps you to keep your place and your attention.",
+"You can use a finger, a card, or the focus lens in ReadZen. Turn on automatic movement in the lens settings to let it move by itself.",
+"Looking back is not a bad habit. Your eyes go back when something was not clear, and that helps you to understand it. Only try to avoid going back out of distraction."],
+"task": "Follow the marked words. They move at about your own speed. Pause whenever you like."},
+{"id": "faster", "title": "Take small steps", "mode": "faster", "body": [
+"Speed grows in small steps. Read a few minutes a little faster than is comfortable, and check whether you still follow the text.",
+"Did you understand it well? Then add about 5 percent. Did you lose the thread? Then slow down again. That is not a failure, it is how you find your limit.",
+"Short practice on most days works better than one long session."],
+"task": "Follow the marked words at 10 percent above your own speed. See what it does to your understanding."},
+{"id": "gears", "title": "Change gear", "mode": "gears", "body": [
+"Good readers do not read everything at the same speed. They slow down for new ideas, numbers and arguments, and speed up for examples and things they already know.",
+"Many people hear the words in their head while reading. You do not have to fight that voice. It helps you with difficult sentences.",
+"Knowing many words also makes you faster. Look up words that keep returning. In English books, press and hold a word to see its meaning."],
+"task": "Read at your own speed, but slow down on purpose for names, numbers and reasons."},
+{"id": "skim", "title": "Skim on purpose", "mode": "skim", "body": [
+"Skimming is not fast reading. You skip text on purpose, to find out what it is about or whether it is worth your time.",
+"The first sentence of a paragraph often tells what the rest is about. Read those, and stop only where you want to know more.",
+"Skimming is good for news, reports and choosing a book. It is not good for texts you must remember, because you will miss a lot."],
+"task": "Read only the bright sentences. Then choose the main idea."},
+{"id": "remember", "title": "Hold on to it", "mode": "recall", "body": [
+"You forget most of a text quickly if you do nothing with it. Trying to recall it, without looking, is one of the best ways to remember.",
+"Stop after a chapter and tell yourself the main idea in one or two sentences. Look back only after you have tried.",
+"Do it again the next day. A few minutes of recalling is worth more than reading the chapter again."],
+"task": "Read the text and write down what you remember. Then answer the questions."}
+],
+"passages": [
+{"id": "lamp", "title": "The Lamp on Harrow Point", "text": [
+"The lamp on Harrow Point was lit by hand for almost ninety years. Every evening a keeper climbed 142 steps with a can of oil, trimmed the wick and wound the clockwork that turned the lens. If the clockwork stopped, the beam stopped too, and ships could no longer tell this light from the next one.",
+"Ida Marsh was the last keeper who did this work. She came to the island as a teacher, but the school closed after two winters because only three children were left. The harbour office asked her to look after the lamp for one month. She stayed for nineteen years.",
+"Her notebooks are the most valuable thing in the small museum today. Ida wrote down the weather, as the rules asked, but also the birds that rested on the railing and the first day she heard seals. Researchers now use her pages to see how the arrival of the geese has shifted.",
+"The change to electric light came on a quiet Tuesday. Two engineers needed only four hours to replace the work of a lifetime. Ida made them soup, wrote \"lamp lit without me\" in her notebook and walked down the steps.",
+"She did not leave the island, as everyone had expected. She moved into the old school and began to teach again, this time to summer visitors who wanted to learn the names of the birds."],
+"main": {"q": "What is this text about?", "a": ["The last keeper of a lamp and what she left behind", "How electric light works in a lighthouse", "Why schools on islands have to close"]},
+"questions": [
+{"q": "What did the clockwork do?", "a": ["It turned the lens", "It pumped the oil", "It rang a bell"]},
+{"q": "Why had Ida first come to the island?", "a": ["To teach", "To study birds", "To repair the lamp"]},
+{"q": "Who uses her notebooks now?", "a": ["Researchers", "Ship captains", "Engineers"]},
+{"q": "How long did the change to electric light take?", "a": ["Four hours", "One month", "Two winters"]},
+{"q": "What did Ida do afterwards?", "a": ["She stayed and taught visitors", "She moved to the mainland", "She became head of the museum"]}]},
+{"id": "bakery", "title": "Bread Without a Shop", "text": [
+"Tomas Reyl sells four hundred loaves a week, but he has no shop. His oven stands in a former bus garage at the edge of town. Customers order before Wednesday evening and collect their bread on Friday from a neighbour in their own street.",
+"The idea came from a mistake. In his first year Tomas had an ordinary bakery, and each evening he threw away one loaf in five. He wrote the number on the wall in chalk. After eleven months the wall was full, and so was he with worry about the rent.",
+"Ordering in advance solved the waste. Tomas now knows exactly how much flour he needs, and on a normal Friday nothing is left. The money he saves goes into better grain, which he buys from two farmers he knows by name.",
+"The neighbours who hand out the bread are the heart of the plan. There are twenty-three of them, and each gets a free loaf instead of pay. Some have set a table outside. In Mill Lane people now stay so long to talk that somebody brought a bench.",
+"Not everyone is pleased. Visitors who walk past the garage smell the bread and cannot buy any. Tomas keeps a small sign on the door for them. It says: \"Sorry. Knock on a neighbour.\""],
+"main": {"q": "What is this text about?", "a": ["A baker who sells only on order, through neighbours", "A recipe for better bread", "A bus company that became a bakery chain"]},
+"questions": [
+{"q": "When can customers collect their bread?", "a": ["On Friday", "On Wednesday", "Every evening"]},
+{"q": "What did Tomas write on the wall?", "a": ["How much bread he threw away", "The names of his customers", "The price of flour"]},
+{"q": "What does he spend the saved money on?", "a": ["Better grain", "A bigger oven", "Advertising"]},
+{"q": "What do the helping neighbours get?", "a": ["A free loaf", "A small wage", "A discount on the rent"]},
+{"q": "Who is sometimes disappointed?", "a": ["People who walk past the garage", "The two farmers", "The people in Mill Lane"]}]},
+{"id": "map", "title": "The Map With a Hole", "text": [
+"The oldest map of Ferren has a hole in the middle, right where the market square should be. For years visitors were told that a mouse had eaten it. The truth turned out to be more interesting.",
+"A restorer named Lena Oduya found the first clue. She looked at the edge of the hole under strong light and saw that it was perfectly straight on two sides. A mouse does not cut in straight lines. Somebody had used a knife.",
+"The second clue was in the town's account books. In the year the map was made, the council paid the mapmaker in full. A week later it paid a different man a small amount \"for removing a house\". No house had been pulled down that year.",
+"Lena believes that the house was removed from the map, not from the square. It belonged to a merchant who had quarrelled with the council about taxes. Leaving his house off the map was a public insult, and everybody in town would have understood it.",
+"The piece itself may still exist. Small squares of parchment were often used again, for example to strengthen the back of a book. Lena has checked sixty-one bindings in the town library so far. There are about nine hundred left, and she says she is in no hurry."],
+"main": {"q": "What is this text about?", "a": ["Solving why a piece is missing from an old map", "How mice damage old paper", "How to draw a map of a town"]},
+"questions": [
+{"q": "What were visitors told for years?", "a": ["That a mouse ate the map", "That the map was burnt", "That the map was never finished"]},
+{"q": "What was special about the edge of the hole?", "a": ["Two sides were straight", "It was burnt", "It had been glued"]},
+{"q": "What did the council pay a second man for?", "a": ["Removing a house", "Drawing a new map", "Collecting taxes"]},
+{"q": "What had the merchant quarrelled about?", "a": ["Taxes", "The market", "A book"]},
+{"q": "Where is Lena looking for the piece?", "a": ["In the bindings of books", "Under the market square", "In the merchant's house"]}]},
+{"id": "garden", "title": "A Garden on the Roof", "text": [
+"The roof of the Calder hospital used to be a place for pipes and pigeons. Now there are tomatoes, beans and a row of pear trees in large wooden tubs. Patients can see them from the windows of the third floor.",
+"It began with a nurse who wanted a place to sit. Noor Vance had night shifts, and in the early morning she looked for somewhere with air and light. She took a chair up to the roof, and a week later a pot with mint.",
+"The hospital first told her to stop. The roof was not made to carry people, and nobody knew how much weight it could hold. An engineer calculated it for free because his mother was a patient. The answer was: enough, as long as the tubs stood above the walls.",
+"Today the garden has a surprising use. Patients who have to learn to walk again practise there, with a goal that is more attractive than the end of a corridor. One man walked his first ten steps to pick a bean.",
+"The harvest is small and goes to the kitchen. The cook puts a green leaf beside the name of each dish with something from the roof in it. On those days, she says, the plates come back emptier."],
+"main": {"q": "What is this text about?", "a": ["A hospital roof that became a useful garden", "How to grow pear trees in tubs", "Why hospital food should be cheaper"]},
+"questions": [
+{"q": "Who started the garden?", "a": ["A nurse", "An engineer", "The cook"]},
+{"q": "Why did the hospital first object?", "a": ["Because of the weight on the roof", "Because of the cost", "Because of the pigeons"]},
+{"q": "Why did the engineer work for free?", "a": ["His mother was a patient", "He wanted to sell tubs", "He liked pears"]},
+{"q": "What do patients practise on the roof?", "a": ["Walking", "Cooking", "Reading"]},
+{"q": "What does a green leaf on the menu mean?", "a": ["Something in the dish came from the roof", "The dish contains no meat", "The dish is for patients only"]}]},
+{"id": "bridge", "title": "The Bridge That Sang", "text": [
+"When the new footbridge in Osmond opened, it made a sound nobody had planned. On windy days it gave a low, steady tone, like someone blowing across a bottle. Children loved it. The people who lived beside it did not.",
+"The cause was found in the railing. It was made of hollow steel tubes, and every tube had a small hole at the bottom to let rainwater out. When the wind came from the west, it blew across all 318 holes at once.",
+"Closing the holes seemed the easy answer. But then the water would stay inside, and the railing would rust from the inside out within a few years. Changing the tubes would cost more than half of the price of the bridge.",
+"A music teacher came up with the solution. She explained that the tone was so strong because all the tubes had the same length, and so sang the same note. If they had different lengths inside, the notes would disturb each other.",
+"The town put a wooden plug in every second tube, each at a different height. The low tone has gone. In a strong west wind you can still hear a soft rustling, and in spring the town leaves eight tubes open for one weekend, for the children."],
+"main": {"q": "What is this text about?", "a": ["How an unwanted sound in a bridge was solved", "How to build a steel bridge", "A concert on a bridge"]},
+"questions": [
+{"q": "When did the bridge make its sound?", "a": ["In wind from the west", "When many people crossed it", "When it rained"]},
+{"q": "Why did the tubes have holes?", "a": ["To let water out", "To make them lighter", "To fix the lamps"]},
+{"q": "What was wrong with closing the holes?", "a": ["The railing would rust", "The tone would get louder", "Children would complain"]},
+{"q": "Who thought of the solution?", "a": ["A music teacher", "The architect", "A neighbour"]},
+{"q": "What was put in the tubes?", "a": ["Wooden plugs", "Sand", "Rubber rings"]}]},
+{"id": "letters", "title": "Letters to Nobody", "text": [
+"The post office in Brisk keeps one shelf for letters that cannot be delivered. Some have no address, some have an address that no longer exists. By law they may be destroyed after a year. Postmaster Emil Dorn has never done that.",
+"He began by reading the outsides only. Stamps, handwriting and a smudge of paint can tell a lot. In this way he found the owner of a letter that carried only the words \"for the man with the two grey dogs\". It took him three days and one walk in the park.",
+"Since then about one letter in six has found its way home. Emil puts a list in the window every month with what he knows: the colour of the ink, the place of the stamp, a first name. He never opens a letter. \"That is the one rule,\" he says.",
+"The most remarkable case was a birthday card that was forty-one years old. It had slipped behind a cupboard and came to light during a renovation. The girl it was meant for now had a daughter of the same age, and the daughter read the card aloud at the counter.",
+"Emil will retire next spring. His successor has already asked whether the shelf can go, as it takes up space. Emil has given him the key to the post office, but not yet the key to the shelf."],
+"main": {"q": "What is this text about?", "a": ["A postmaster who finds owners for lost letters", "New rules for the post", "How stamps are made"]},
+"questions": [
+{"q": "What may happen to the letters after a year?", "a": ["They may be destroyed", "They may be opened", "They may be sold"]},
+{"q": "How many letters find their owner?", "a": ["About one in six", "About half", "Almost all"]},
+{"q": "What is Emil's one rule?", "a": ["He never opens a letter", "He never keeps a letter over a year", "He never asks for money"]},
+{"q": "Where had the birthday card been?", "a": ["Behind a cupboard", "In a park", "In a mailbag"]},
+{"q": "What does the successor want?", "a": ["To remove the shelf", "To open the letters", "To add a second shelf"]}]},
+{"id": "clock", "title": "Five Minutes Late", "text": [
+"The clock on the town hall of Veldry is always five minutes late, and the town wants to keep it that way. Twice a year a mechanic cleans it, oils it and sets it five minutes back again.",
+"The habit goes back to the railway. The station lay outside the town, at the top of a steep hill, and people kept missing the last train. The stationmaster refused to let trains wait. The mayor could not move the station, but he could move the clock on the station, and he set that one early.",
+"This led to confusion for years. The station was early, the church was on time, and the town hall had been set late by a mayor who disliked the stationmaster. Anyone who made an appointment had to add: by which clock?",
+"The railway line closed long ago. The station clock hangs in a café now and has no hands. Only the town hall still shows the old quarrel, and people in Veldry have made it part of their manners. Whoever arrives up to five minutes late is \"on hall time\" and need not apologise.",
+"A new clock with a radio signal was offered as a gift some years ago. The council thanked the company politely and declined. \"We know what time it is,\" the letter said. \"We just like to have a little more of it.\""],
+"main": {"q": "What is this text about?", "a": ["Why a town keeps its clock late on purpose", "How a radio clock works", "Why trains are often late"]},
+"questions": [
+{"q": "How often does the mechanic come?", "a": ["Twice a year", "Every month", "Once in five years"]},
+{"q": "Why did people miss the last train?", "a": ["The station was on top of a steep hill", "The trains left early", "There was no clock at the station"]},
+{"q": "Which clock was on time?", "a": ["That of the church", "That of the station", "That of the town hall"]},
+{"q": "Where is the station clock now?", "a": ["In a café", "In a museum", "On the church"]},
+{"q": "What did the council do with the gift?", "a": ["It declined it", "It sold it", "It put it in the school"]}]},
+{"id": "swim", "title": "The Cold Swimmers", "text": [
+"Every Sunday at eight, a group of people walks into the lake at Torvik, also in January. The youngest is seventeen and the oldest is eighty-three. Nobody stays in the water longer than three minutes.",
+"The rules are stricter than you might expect. No one swims alone, no one dives, and everyone wears a bright orange hat. A retired ambulance driver, Gunnar, stands on the jetty with a stopwatch and a whistle. When he blows, everybody comes out, without discussion.",
+"Most members did not come for the cold. In a small survey they were asked why they return every week. Only four of the thirty-six named their health. The rest wrote things like \"the soup\", \"the silence\" and \"because they notice when I am not there\".",
+"The soup is a tradition with a list. Each week someone else brings a pot, and the recipe has to be new. There is a notebook with more than two hundred recipes, including one called \"Never Again\", with a drawing of a beetroot.",
+"Newcomers start with their feet. For the first four weeks they may go in no deeper than their knees. Some find this childish. Gunnar tells them that the lake has been there for ten thousand years and will still be there in a month."],
+"main": {"q": "What is this text about?", "a": ["A group that swims in cold water, and what binds them", "A swimming race in winter", "How to cook soup outdoors"]},
+"questions": [
+{"q": "How long does a swim last at most?", "a": ["Three minutes", "Eight minutes", "Half an hour"]},
+{"q": "What does Gunnar do?", "a": ["He watches the time from the jetty", "He swims in front", "He cooks the soup"]},
+{"q": "Why do most members come back?", "a": ["For the company and the moment", "For their health", "To win prizes"]},
+{"q": "What must be new every week?", "a": ["The soup recipe", "The orange hat", "The place in the lake"]},
+{"q": "How deep may newcomers go at first?", "a": ["To their knees", "To their shoulders", "To their feet only"]}]},
+{"id": "piano", "title": "The Travelling Piano", "text": [
+"A piano has been travelling through the villages of the Arden valley for seven years. It stays in each place for one month. Then the village has to find a way to bring it to the next one.",
+"The piano belonged to a school that was getting a new one. Nobody wanted to buy the old instrument, and throwing it away would cost money. The caretaker, Marta Lind, put it in front of the school with a note: \"Take me along, but pass me on.\"",
+"The way it travels has become a contest. It has gone by tractor, by boat and once on a cart pulled by the whole football team. The steepest part, between Holt and Upper Holt, took a day and a half. The two villages had not done anything together for years.",
+"Every village adds something and nothing may be taken off. There is a shelf for a cup, a lamp made from a bicycle bell and a small drawer with sheet music. A tuner visits twice a year. He says that the piano sounds worse each time and is played better each time.",
+"Nobody knows how long it will last. The wood has cracked on the left side, and two keys no longer make a sound. In Dorrel a girl wrote a piece that does not use them. She called it \"What Is Left\"."],
+"main": {"q": "What is this text about?", "a": ["An old piano that connects villages as it travels", "How to tune a piano", "A music school that had to close"]},
+"questions": [
+{"q": "How long does the piano stay in a village?", "a": ["One month", "One week", "A year"]},
+{"q": "Why was the piano given away?", "a": ["The school got a new one and nobody bought it", "It had cracked", "The caretaker disliked music"]},
+{"q": "What was special about Holt and Upper Holt?", "a": ["They worked together for the first time in years", "They lost the piano", "They refused the piano"]},
+{"q": "What is the rule about additions?", "a": ["Nothing may be taken off", "Only music may be added", "They must be made of wood"]},
+{"q": "What is special about the girl's piece?", "a": ["It avoids the two silent keys", "It is played with one hand", "It was written for a tractor"]}]},
+{"id": "library", "title": "Borrowing a Ladder", "text": [
+"In the library of Quay Street you can borrow a book, but also a ladder, a tent or a sewing machine. The things stand in the old reading room, on shelves that were made for newspapers. There are now more than seven hundred of them.",
+"The librarian, Priya Shaw, started with a single drill. She had read that most drills are used for only a few minutes in their whole life. She bought one, put a library label on it, and placed it between the books about building. It was borrowed the same afternoon.",
+"Broken things turned out to be the biggest problem. At first the library charged a fine, but then people simply did not come back. Now whoever breaks something is invited to the repair evening on Thursday. Volunteers show how to mend it, and the borrower does the work.",
+"The most popular object is not a tool. It is a box with everything for a children's party: flags, cups, a cake tin and a game. It is booked every weekend until autumn. Each family adds a card with one tip for the next.",
+"The effect on the books surprised everybody. People who came for a ladder walked past the shelves, and many took something to read. In two years the library lent nine per cent more books. Priya still keeps the first drill on her desk. It has been repaired five times."],
+"main": {"q": "What is this text about?", "a": ["A library that also lends things", "A shop for second-hand tools", "How to organise a children's party"]},
+"questions": [
+{"q": "What was the first thing to be lent?", "a": ["A drill", "A ladder", "A tent"]},
+{"q": "What happens when someone breaks something?", "a": ["They help to repair it", "They pay a fine", "They may not borrow again"]},
+{"q": "What is the most popular object?", "a": ["A box for a children's party", "A sewing machine", "A cake tin"]},
+{"q": "What does each family add to the box?", "a": ["A card with a tip", "A new cup", "A photograph"]},
+{"q": "What happened to the lending of books?", "a": ["It went up", "It went down", "It stayed the same"]}]}
+]}

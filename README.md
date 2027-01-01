@@ -25,6 +25,11 @@ permission. Books, notes, recordings and statistics stay on the phone.
 - The time left in the chapter, at your own reading pace.
 - Five reading palettes, text size up to 200%, spacing, margins, notes and bookmarks.
 - A library as covers or a list, sorted by last read, title, author or progress.
+- A reading course: eight short lessons and a speed test with questions. Speed is always shown
+  together with understanding, and no wonders are promised.
+- Pace training in your own books: the lens moves at a set pace, and the next round follows
+  from how well you understood the text.
+- Skimming: the first sentence of each paragraph stands out. It does not count as reading.
 - Daily goals in estimated words or active minutes, with streaks and history.
 - Alert and Training modes: voluntary sprints, recall questions and alertness ratings.
 - Eye rest, movement and breathing breaks, and six full-screen nature retreats with
@@ -63,6 +68,8 @@ Compare the SHA-256 value shown during import with the publisher's.
   Put the books in a folder inside it, such as `Download/Books`.
 - TXT files hold no genre, so their category comes from the folder, or is "Other".
 - A strategy is an estimate from length, sentence difficulty (LIX), category and pace.
+- The speed test uses ten short texts. Once you know them all, a result says less. In pace
+  training, understanding is your own judgement.
 - Words and pace are estimates from the lines moved through, not proof of reading.
 - Feedback is a reading accuracy and fluency estimate. It does not judge pronunciation.
 - ReadZen gives no medical advice and does not measure alertness.

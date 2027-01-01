@@ -83,6 +83,16 @@ final assessmentsProvider = StreamProvider<List<Assessment>>((ref) {
   final db = ref.watch(dbProvider);
   return (db.select(db.assessments)..orderBy([(a) => OrderingTerm(expression: a.createdAt, mode: OrderingMode.desc)])).watch();
 });
+final speedResultsProvider = StreamProvider<List<SpeedResult>>((ref) {
+  final db = ref.watch(dbProvider);
+  return (db.select(db.speedResults)..orderBy([(r) => OrderingTerm(expression: r.id)])).watch();
+});
+
+/// Time that clock changes cannot influence.
+final monotonicProvider = Provider<Duration Function()>((_) {
+  final watch = Stopwatch()..start();
+  return () => watch.elapsed;
+});
 final modelsProvider = StreamProvider<List<SpeechModel>>((ref) {
   final db = ref.watch(dbProvider);
   return db.select(db.speechModels).watch();

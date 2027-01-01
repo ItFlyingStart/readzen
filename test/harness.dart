@@ -25,6 +25,9 @@ class Harness {
   final recognizer = FakeRecognizer();
   final folders = FakeFolders();
 
+  /// Time for the exercises of the course.
+  Duration mono = Duration.zero;
+
   static Future<Harness> start(
     WidgetTester tester, {
     String locale = 'en',
@@ -50,7 +53,10 @@ class Harness {
         await BookRepository(db, storage).import(
           'a.epub',
           Stream.value(
-            buildEpub(['<h1>One</h1>${'<p>${'The morning sun slowly rose above the distant mountains. ' * 4}</p>' * 12}', '<p>The end of it.</p>']),
+            buildEpub([
+              '<h1>One</h1>${'<p>${'The morning sun slowly rose above the distant mountains. ' * 4}</p>' * 12}',
+              '<p>The end of it.</p>',
+            ]),
           ),
         );
       }
@@ -66,6 +72,10 @@ class Harness {
         soundPlayerProvider.overrideWith((_) => FakePlayer.new),
         recorderProvider.overrideWith((_) => h.recorder),
         recognizerProvider.overrideWith((_) => h.recognizer),
+        monotonicProvider.overrideWith(
+          (_) =>
+              () => h.mono,
+        ),
         folderAccessProvider.overrideWith((_) => h.folders),
       ],
     );
@@ -119,4 +129,3 @@ class Harness {
     });
   }
 }
-

@@ -7,7 +7,7 @@ ReadZen does not collect, send or share any personal data.
 - **Offline.** The app does not ask for permission to use the internet, so it
   cannot send anything.
 - **No account, advertising, analytics or tracking.**
-- **Your data stays on your phone.** Books, reading progress, notes, alertness
+- **Your data stays on your phone.** Books, reading progress, speed tests, notes, alertness
   ratings, breaks, recordings and settings are stored in the app's private
   storage. Android's cloud backup is switched off for the app.
 - **Files you choose.** The app only reads a book, folder, voice file or speech
@@ -42,7 +42,7 @@ ReadZen verzamelt, verstuurt en deelt geen persoonsgegevens.
 - **Offline.** De app vraagt geen toestemming om internet te gebruiken en kan
   dus niets versturen.
 - **Geen account, reclame, statistieken of tracking.**
-- **Je gegevens blijven op je telefoon.** Boeken, leesvoortgang, notities,
+- **Je gegevens blijven op je telefoon.** Boeken, leesvoortgang, snelheidstests, notities,
   antwoorden over hoe wakker je bent, pauzes, opnames en instellingen staan in de
   privéopslag van de app. De cloudback-up van Android staat voor deze app uit.
 - **Bestanden die je zelf kiest.** De app leest alleen een boek, map, stembestand

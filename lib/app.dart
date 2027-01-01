@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import 'core/providers.dart';
 import 'core/theme/app_theme.dart';
+import 'features/course/course_screen.dart';
+import 'features/course/exercise_screen.dart';
 import 'features/home/home_screen.dart';
 import 'features/library/library_screen.dart';
 import 'features/progress/progress_screen.dart';
@@ -37,6 +39,9 @@ final routerProvider = Provider((ref) {
       ),
       full('/settings', (_) => const SettingsScreen()),
       full('/privacy', (_) => const PrivacyScreen()),
+      full('/course', (_) => const CourseScreen()),
+      full('/course/lesson/:id', (s) => LessonScreen(key: s.pageKey, id: s.pathParameters['id']!)),
+      full('/course/exercise', (s) => ExerciseScreen(lesson: s.uri.queryParameters['lesson'])),
       full('/book/:id', (s) => ReaderScreen(bookId: int.parse(s.pathParameters['id']!), practise: s.uri.queryParameters['speak'] == '1')),
       full('/break/:type', (s) => BreakScreen(type: BreakType.values.byName(s.pathParameters['type']!))),
       full('/retreat/:id', (s) => RetreatScreen(id: s.pathParameters['id']!)),
