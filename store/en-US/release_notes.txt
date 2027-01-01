@@ -1,1 +1,1 @@
-The first version of ReadZen: read your own ebooks with a focus lens, have them read aloud, keep a daily reading goal and take calm breaks. Completely offline.
+New: select text and tap Translate or Explain. ReadZen opens your own translation or AI app, with a ready question: as if I am 5, as if I am 12, or in plain words.

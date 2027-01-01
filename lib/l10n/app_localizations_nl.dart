@@ -1699,4 +1699,44 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get sourceCodeHint =>
       'ReadZen is vrije software onder de GPL-3.0-licentie.';
+
+  @override
+  String get translate => 'Vertalen';
+
+  @override
+  String get explain => 'Uitleggen';
+
+  @override
+  String get translateParagraph => 'Alinea vertalen';
+
+  @override
+  String get explainParagraph => 'Alinea uitleggen';
+
+  @override
+  String explainAge(int age) {
+    return 'Alsof ik $age ben';
+  }
+
+  @override
+  String explainAgeQuestion(int age) {
+    return 'Leg de tekst hieronder uit alsof ik $age jaar ben. Gebruik korte zinnen, makkelijke woorden en een voorbeeld uit het dagelijks leven. Antwoord in het Nederlands.';
+  }
+
+  @override
+  String get explainPlain => 'In gewone taal';
+
+  @override
+  String get explainPlainQuestion =>
+      'Leg de tekst hieronder in gewone taal uit voor een volwassene. Houd het kort en leg moeilijke woorden uit. Antwoord in het Nederlands.';
+
+  @override
+  String get explainHint =>
+      'Kies een app die vragen beantwoordt, zoals een AI-app. Die krijgt deze tekst en de vraag, en kan internet gebruiken. Het antwoord kan fout zijn.';
+
+  @override
+  String get noAppForText =>
+      'Geen app gevonden op deze telefoon die tekst aanneemt.';
+
+  @override
+  String get textTooLong => 'Deze tekst is te lang. Selecteer een korter stuk.';
 }

@@ -2925,6 +2925,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'ReadZen is free software under the GPL-3.0 licence.'**
   String get sourceCodeHint;
+
+  /// No description provided for @translate.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate'**
+  String get translate;
+
+  /// No description provided for @explain.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain'**
+  String get explain;
+
+  /// No description provided for @translateParagraph.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate paragraph'**
+  String get translateParagraph;
+
+  /// No description provided for @explainParagraph.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain paragraph'**
+  String get explainParagraph;
+
+  /// No description provided for @explainAge.
+  ///
+  /// In en, this message translates to:
+  /// **'As if I am {age}'**
+  String explainAge(int age);
+
+  /// No description provided for @explainAgeQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain the text below as if I am {age} years old. Use short sentences, easy words and an example from daily life. Answer in English.'**
+  String explainAgeQuestion(int age);
+
+  /// No description provided for @explainPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'In plain words'**
+  String get explainPlain;
+
+  /// No description provided for @explainPlainQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain the text below in plain words for an adult. Keep it short and explain difficult terms. Answer in English.'**
+  String get explainPlainQuestion;
+
+  /// No description provided for @explainHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an app that answers questions, such as an AI app. It receives this text and the question, and may use the internet. Its answer can be wrong.'**
+  String get explainHint;
+
+  /// No description provided for @noAppForText.
+  ///
+  /// In en, this message translates to:
+  /// **'No app found on this phone that accepts text.'**
+  String get noAppForText;
+
+  /// No description provided for @textTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'This text is too long. Select a shorter part.'**
+  String get textTooLong;
 }
 
 class _AppLocalizationsDelegate

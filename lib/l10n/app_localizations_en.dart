@@ -1693,4 +1693,43 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sourceCodeHint =>
       'ReadZen is free software under the GPL-3.0 licence.';
+
+  @override
+  String get translate => 'Translate';
+
+  @override
+  String get explain => 'Explain';
+
+  @override
+  String get translateParagraph => 'Translate paragraph';
+
+  @override
+  String get explainParagraph => 'Explain paragraph';
+
+  @override
+  String explainAge(int age) {
+    return 'As if I am $age';
+  }
+
+  @override
+  String explainAgeQuestion(int age) {
+    return 'Explain the text below as if I am $age years old. Use short sentences, easy words and an example from daily life. Answer in English.';
+  }
+
+  @override
+  String get explainPlain => 'In plain words';
+
+  @override
+  String get explainPlainQuestion =>
+      'Explain the text below in plain words for an adult. Keep it short and explain difficult terms. Answer in English.';
+
+  @override
+  String get explainHint =>
+      'Choose an app that answers questions, such as an AI app. It receives this text and the question, and may use the internet. Its answer can be wrong.';
+
+  @override
+  String get noAppForText => 'No app found on this phone that accepts text.';
+
+  @override
+  String get textTooLong => 'This text is too long. Select a shorter part.';
 }

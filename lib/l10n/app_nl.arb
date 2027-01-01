@@ -470,5 +470,16 @@
   "noBrowser": "Geen browser gevonden op deze telefoon.",
   "privacyPolicy": "Privacybeleid",
   "sourceCode": "Broncode",
-  "sourceCodeHint": "ReadZen is vrije software onder de GPL-3.0-licentie."
+  "sourceCodeHint": "ReadZen is vrije software onder de GPL-3.0-licentie.",
+  "translate": "Vertalen",
+  "explain": "Uitleggen",
+  "translateParagraph": "Alinea vertalen",
+  "explainParagraph": "Alinea uitleggen",
+  "explainAge": "Alsof ik {age} ben",
+  "explainAgeQuestion": "Leg de tekst hieronder uit alsof ik {age} jaar ben. Gebruik korte zinnen, makkelijke woorden en een voorbeeld uit het dagelijks leven. Antwoord in het Nederlands.",
+  "explainPlain": "In gewone taal",
+  "explainPlainQuestion": "Leg de tekst hieronder in gewone taal uit voor een volwassene. Houd het kort en leg moeilijke woorden uit. Antwoord in het Nederlands.",
+  "explainHint": "Kies een app die vragen beantwoordt, zoals een AI-app. Die krijgt deze tekst en de vraag, en kan internet gebruiken. Het antwoord kan fout zijn.",
+  "noAppForText": "Geen app gevonden op deze telefoon die tekst aanneemt.",
+  "textTooLong": "Deze tekst is te lang. Selecteer een korter stuk."
 }

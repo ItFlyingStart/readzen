@@ -12,6 +12,7 @@ import '../../core/settings/focus_settings.dart';
 import '../../core/settings/prefs.dart';
 import '../../core/system/system_channel.dart';
 import '../../core/text/blocks.dart';
+import '../../core/text/segmentation.dart';
 import '../../core/theme/app_theme.dart';
 import '../alert/sprint.dart';
 import '../focus_lens/focus_sheet.dart';
@@ -169,9 +170,9 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
 
   String _selected() => c.chapter!.text.substring(c.selection.value!.start, c.selection.value!.end);
 
-  Future<void> _highlight({bool withNote = false}) async {
+  Future<void> _highlight(TextSpanRange range, {bool withNote = false}) async {
     final db = ref.read(dbProvider);
-    final row = await db.addHighlight(c.book.id, c.chapter!.index, c.selection.value!, c.chapter!.text);
+    final row = await db.addHighlight(c.book.id, c.chapter!.index, range, c.chapter!.text);
     c.selection.value = null;
     if (withNote && mounted) await editHighlightNote(context, db, row);
   }
@@ -181,9 +182,19 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
     if (mounted) toast(context, context.l.copied);
   }
 
-  Future<void> _lookUp(String text) async {
+  /// Hands [text] to another app with [open]. ReadZen itself has no internet.
+  Future<void> _handOver(String text, Future<bool> Function(String) open, String noApp) async {
     c.selection.value = null;
-    if (!await SystemChannel.lookUp(text) && mounted) toast(context, context.l.noDictionary);
+    if (text.length > 5000) return toast(context, context.l.textTooLong); // the limit of most translation apps
+    if (!await open(text) && mounted) toast(context, noApp);
+  }
+
+  void _translate(String text) => _handOver(text, SystemChannel.translate, context.l.noDictionary);
+
+  Future<void> _explain(String text) async {
+    c.selection.value = null;
+    final question = await _sheet<String>(context.l.explain, const ExplainPanel());
+    if (question != null && mounted) await _handOver('$question\n\n$text', SystemChannel.send, context.l.noAppForText);
   }
 
   Widget _selectionBar(ThemeData theme) => Theme(
@@ -200,9 +211,9 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
             padding: const EdgeInsets.all(8),
             child: Row(
               children: [
-                _Tool(Icons.border_color_outlined, l.highlight, _highlight),
-                _Tool(Icons.menu_book_outlined, l.lookUp, () => _lookUp(_selected())),
-                _Tool(Icons.edit_note, l.note, () => _highlight(withNote: true)),
+                _Tool(Icons.border_color_outlined, l.highlight, () => _highlight(c.selection.value!)),
+                _Tool(Icons.translate, l.translate, () => _translate(_selected())),
+                _Tool(Icons.lightbulb_outline, l.explain, () => _explain(_selected())),
                 _Tool(Icons.copy, l.copy, () {
                   final text = _selected();
                   c.selection.value = null;
@@ -210,9 +221,9 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
                 }),
                 _Tool(Icons.more_horiz, l.more, () {
                   final at = c.selection.value!.start;
-                  c.selection.value = null;
                   final block = c.chapter!.blocks.where((b) => at >= b.start && at < b.end).firstOrNull;
-                  if (block != null) _blockMenu(block, at);
+                  if (block != null) _blockMenu(block, at, selected: c.selection.value);
+                  c.selection.value = null;
                 }),
               ],
             ),
@@ -270,16 +281,31 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
     ),
   );
 
-  void _blockMenu(TextBlock block, int offset) {
+  /// Options for a paragraph, and for the [selected] words in it.
+  void _blockMenu(TextBlock block, int offset, {TextSpanRange? selected}) {
     final l = context.l;
+    final text = c.chapter!.text;
+    final paragraph = text.substring(block.start, block.end);
     _sheet<void>(
       l.paragraphOptions,
       Column(
         children: [
+          if (selected != null)
+            _item(
+              Icons.menu_book_outlined,
+              l.lookUp,
+              () => _handOver(text.substring(selected.start, selected.end), SystemChannel.lookUp, l.noDictionary),
+            ),
+          _item(Icons.translate, l.translateParagraph, () => _translate(paragraph)),
+          _item(Icons.lightbulb_outline, l.explainParagraph, () => _explain(paragraph)),
           _item(Icons.headphones, l.listenFromHere, () => _listen(offset)),
           _item(Icons.record_voice_over_outlined, l.practiseAloud, () => _speak(block)),
           _item(Icons.bookmark_add_outlined, l.addBookmark, () => _bookmark(offset)),
-          _item(Icons.edit_note, l.addNote, () => _bookmark(offset, withNote: true)),
+          _item(
+            Icons.edit_note,
+            l.addNote,
+            () => selected == null ? _bookmark(offset, withNote: true) : _highlight(selected, withNote: true),
+          ),
         ],
       ),
     );

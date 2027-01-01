@@ -265,6 +265,28 @@ class _TextDialogState extends State<_TextDialog> {
   );
 }
 
+/// How simple an explanation should be. Pops with the question for the other app.
+class ExplainPanel extends StatelessWidget {
+  const ExplainPanel({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (icon, label, question) in [
+          (Icons.child_care, l.explainAge(5), l.explainAgeQuestion(5)),
+          (Icons.school_outlined, l.explainAge(12), l.explainAgeQuestion(12)),
+          (Icons.notes, l.explainPlain, l.explainPlainQuestion),
+        ])
+          ListTile(contentPadding: EdgeInsets.zero, leading: Icon(icon), title: Text(label), onTap: () => Navigator.pop(context, question)),
+        const SizedBox(height: 8),
+        Text(l.explainHint, style: context.type.bodyMedium?.copyWith(color: context.colors.onSurfaceVariant)),
+      ],
+    );
+  }
+}
+
 /// Zen, Alert or Training. Pops with the chosen mode.
 class ModePanel extends StatelessWidget {
   const ModePanel({super.key, required this.current});

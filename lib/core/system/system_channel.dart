@@ -17,6 +17,13 @@ abstract final class SystemChannel {
   /// Returns false when there are none.
   static Future<bool> lookUp(String text) async => await _call<bool>('lookUp', text) ?? false;
 
+  /// Opens [text] in the translation app, or offers a choice of apps.
+  /// Returns false when there are none.
+  static Future<bool> translate(String text) async => await _call<bool>('translate', text) ?? false;
+
+  /// Offers [text] to all apps that accept text. Returns false when there are none.
+  static Future<bool> send(String text) async => await _call<bool>('send', text) ?? false;
+
   static Future<T?> _call<T>(String method, [Object? arguments]) async {
     try {
       return await _channel.invokeMethod<T>(method, arguments);

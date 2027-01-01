@@ -212,7 +212,8 @@ void main() {
     // Marking across it makes one mark, and tapping it opens it.
     await tester.longPressAt(_at(h, above + 2));
     await h.settle();
-    await h.tap(find.text('Note'));
+    await h.tap(find.text('More'));
+    await h.tap(find.text('Add note'));
     await tester.enterText(find.byType(TextField), 'Lovely');
     await h.tap(find.text('Save'));
     expect((await _marks(h)).map((m) => (m.excerpt, m.note)), [('sun slowly rose above', 'Lovely')]);
@@ -242,17 +243,55 @@ void main() {
     final at = _c(h).chapter!.text.indexOf('mountains') + 2;
     await tester.longPressAt(_at(h, at));
     await h.settle();
+    await h.tap(find.text('More'));
     await h.tap(find.text('Look up'));
     expect((calls.last.method, calls.last.arguments), ('lookUp', 'mountains'));
     apps = false;
     await tester.longPressAt(_at(h, at));
     await h.settle();
+    await h.tap(find.text('More'));
     await h.tap(find.text('Look up'));
     expect(find.textContaining('No dictionary'), findsOneWidget);
     await tester.longPressAt(_at(h, at));
     await h.settle();
     await h.tap(find.text('Copy'));
     expect(copied, 'mountains');
+    await h.end();
+  });
+
+  testWidgets('text goes to another app to be translated or explained', (tester) async {
+    final h = await Harness.start(tester);
+    final calls = <MethodCall>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('readzen/system'), (call) async {
+      calls.add(call);
+      return call.method == 'translate';
+    });
+    await h.go('/book/1');
+    final text = _c(h).chapter!.text, at = text.indexOf('mountains') + 2;
+    Future<void> select() async {
+      await tester.longPressAt(_at(h, at));
+      await h.settle();
+    }
+
+    await select();
+    await h.tap(find.text('Translate'));
+    expect((calls.last.method, calls.last.arguments), ('translate', 'mountains'));
+    expect(_c(h).selection.value, isNull);
+
+    await select();
+    await h.tap(find.text('Explain'));
+    expect(calls.where((c) => c.method == 'send'), isEmpty); // first the level
+    await h.tap(find.text('As if I am 12'));
+    expect(calls.last.method, 'send');
+    expect(calls.last.arguments, allOf(contains('12 years old'), endsWith('\n\nmountains')));
+    expect(find.textContaining('No app found'), findsOneWidget);
+
+    await select();
+    await h.tap(find.text('More'));
+    await h.tap(find.text('Explain paragraph'));
+    await h.tap(find.text('In plain words'));
+    final block = _c(h).chapter!.blocks.firstWhere((b) => at >= b.start && at < b.end);
+    expect(calls.last.arguments, endsWith('\n\n${text.substring(block.start, block.end)}'));
     await h.end();
   });
 

@@ -19,7 +19,8 @@ permission. Books, notes, recordings and statistics stay on the phone.
 - Pages that fit the screen, without cut lines. Turn them by swiping, by tapping the edges,
   with a keyboard or with the volume buttons, also from one chapter into the next.
 - Search in a book, highlights with notes, and a way back after following a link.
-- Look up selected words in a dictionary or translation app that is on the phone.
+- Look up or translate selected text in an app that is on the phone, or send it to an AI app
+  with a ready question: explain it as if I am 5, as if I am 12, or in plain words.
 - The time left in the chapter, at your own reading pace.
 - Five reading palettes, text size up to 200%, spacing, margins, notes and bookmarks.
 - A library as covers or a list, sorted by last read, title, author or progress.
@@ -51,8 +52,8 @@ Compare the SHA-256 value shown during import with the publisher's.
 
 ## Limitations
 
-- ReadZen has no dictionary of its own. Looking up a word hands it to the app you choose,
-  which may use the internet.
+- ReadZen has no dictionary, translation or AI of its own. It hands the text to another app,
+  which shows the answer and may use the internet.
 - A selection or highlight stays within one page.
 - No PDF or KFX (the newest Kindle format), no books with DRM, and no publisher styling.
 - Pictures next to an HTML file are not imported.

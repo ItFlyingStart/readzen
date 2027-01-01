@@ -1,11 +1,11 @@
-# Test report, version 1.9.0
+# Test report, version 1.10.0
 
 Date: 30 December 2026. Device: Android 16 emulator (x86_64, 1080×2400; earlier checks at 1280×2856). No physical phone was available.
 
 ## Passed
 
 - `flutter analyze`: no issues.
-- `flutter test`: 180 tests for parsing, layout, reading statistics, goals, streaks, sprints,
+- `flutter test`: 181 tests for parsing, layout, reading statistics, goals, streaks, sprints,
   narration, folder import, categories, strategies, natural voices, speech model import, recordings, database and screens. Every screen fits in
   English and Dutch, at 200% text and in landscape. Colour contrast, button sizes and button
   names are checked in the dark and light theme. To save a picture of every screen, set
@@ -35,6 +35,8 @@ Date: 30 December 2026. Device: Android 16 emulator (x86_64, 1080×2400; earlier
 - By hand in 1.8.1: the chooser for the voice file opens in Download, also when another folder was used last.
 - A real EPUB with several hundred page numbers in its contents, imported with 1.6.1 and again with 1.8.1:
   the page numbers disappeared from the contents page and all chapter names were right.
+- Translate and Explain on the emulator, in English and Dutch: Android offered the apps that accept
+  text, and showed the question with the selected text.
 - The bundle of 1.9.0 for Google Play: all 64-bit libraries fit phones with 16 KB memory pages. The
   release version with the new app ID opened, and showed the privacy policy.
 - One public-domain novel from Project Gutenberg as MOBI and as AZW3. Both gave the same
@@ -56,4 +58,4 @@ Date: 30 December 2026. Device: Android 16 emulator (x86_64, 1080×2400; earlier
   generated books. No real FB2 file, and no real Kindle file with Huffman compression or
   with pictures in the text, has been tried yet.
 - Folders with hundreds of books, and folders in cloud storage apps.
-- Volume buttons for turning pages, and looking up a word in a real dictionary app.
+- Volume buttons for turning pages, and the answer of a real dictionary, translation or AI app.

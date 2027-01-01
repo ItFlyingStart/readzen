@@ -1,7 +1,7 @@
 name: readzen
 description: "Offline ebook reader with focus lens"
 publish_to: 'none'
-version: 1.9.0+14
+version: 1.10.0+15
 
 environment:
   sdk: ^3.14.4

@@ -1,6 +1,6 @@
 # Privacy policy
 
-*ReadZen for Android. Last changed: 30 December 2026.*
+*ReadZen for Android. Last changed: 1 January 2027.*
 
 ReadZen does not collect, send or share any personal data.
 
@@ -15,7 +15,9 @@ ReadZen does not collect, send or share any personal data.
 - **Microphone.** Only used by Practise aloud, after you agree and while you
   record. Recordings are compared with the text on your phone. A recording is
   deleted unless you save it, and you can delete saved recordings at any time.
-- **Other apps.** When you look up a word, the app you choose receives that word.
+- **Other apps.** When you look up, translate or explain text, the app that opens
+  receives that text, and for an explanation also the question. This only happens
+  when you ask for it, and that app may use the internet.
   The voices of Android receive the text they read aloud; ReadZen only uses voices
   that work without internet. The download link for natural voices opens your
   browser. These apps have privacy policies of their own.
@@ -32,7 +34,7 @@ Questions: write to <letsgetbettereveryday@gmail.com>, or open an issue at
 
 # Privacybeleid
 
-*ReadZen voor Android. Laatst gewijzigd: 30 december 2026.*
+*ReadZen voor Android. Laatst gewijzigd: 1 januari 2027.*
 
 ReadZen verzamelt, verstuurt en deelt geen persoonsgegevens.
 
@@ -48,7 +50,9 @@ ReadZen verzamelt, verstuurt en deelt geen persoonsgegevens.
 - **Microfoon.** Alleen voor Hardop oefenen, nadat je akkoord gaat en zolang je
   opneemt. Opnames worden op je telefoon met de tekst vergeleken. Een opname wordt
   verwijderd, tenzij je die bewaart. Bewaarde opnames kun je altijd verwijderen.
-- **Andere apps.** Zoek je een woord op, dan krijgt de app die je kiest dat woord.
+- **Andere apps.** Laat je tekst opzoeken, vertalen of uitleggen, dan krijgt de app
+  die opent die tekst, en bij uitleg ook de vraag. Dat gebeurt alleen als je erom
+  vraagt, en die app kan internet gebruiken.
   De stemmen van Android krijgen de tekst die ze voorlezen; ReadZen gebruikt
   alleen stemmen die zonder internet werken. De downloadlink voor natuurlijke
   stemmen opent je browser. Deze apps hebben een eigen privacybeleid.
