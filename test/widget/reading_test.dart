@@ -259,6 +259,32 @@ void main() {
     await h.end();
   });
 
+  testWidgets('an English word shows its meaning, can be said and looked up on Wikipedia', (tester) async {
+    final h = await Harness.start(tester);
+    final calls = <MethodCall>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('readzen/system'), (call) async {
+      calls.add(call);
+      return true;
+    });
+    await h.go('/book/1');
+    final text = _c(h).chapter!.text, at = text.indexOf('mountains') + 2;
+    await tester.longPressAt(_at(h, at));
+    await h.settle();
+    await h.settle();
+    expect(find.textContaining('1. a land mass'), findsOneWidget);
+    await h.tap(find.byTooltip('Say the word'));
+    expect(h.tts.spoken.last, 'mountains');
+    await h.tap(find.text('Wikipedia'));
+    expect(calls.single.arguments, 'https://en.wikipedia.org/wiki/Special:Search?search=mountains');
+
+    // A longer selection is not a word.
+    _c(h).selection.value = TextSpanRange(at, at + 45);
+    await h.settle();
+    expect(find.text('Wikipedia'), findsNothing);
+    expect(find.text('Translate'), findsOneWidget);
+    await h.end();
+  });
+
   testWidgets('text goes to another app to be translated or explained', (tester) async {
     final h = await Harness.start(tester);
     final calls = <MethodCall>[];

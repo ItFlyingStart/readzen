@@ -19,6 +19,7 @@ permission. Books, notes, recordings and statistics stay on the phone.
 - Pages that fit the screen, without cut lines. Turn them by swiping, by tapping the edges,
   with a keyboard or with the volume buttons, also from one chapter into the next.
 - Search in a book, highlights with notes, and a way back after following a link.
+- Meanings of English words in English books, with examples and pronunciation, without internet.
 - Look up or translate selected text in an app that is on the phone, or send it to an AI app
   with a ready question: explain it as if I am 5, as if I am 12, or in plain words.
 - The time left in the chapter, at your own reading pace.
@@ -52,7 +53,8 @@ Compare the SHA-256 value shown during import with the publisher's.
 
 ## Limitations
 
-- ReadZen has no dictionary, translation or AI of its own. It hands the text to another app,
+- The dictionary is English only. It lacks most names and small words such as "the".
+- ReadZen has no translation or AI of its own. It hands the text to another app,
   which shows the answer and may use the internet.
 - A selection or highlight stays within one page.
 - No PDF or KFX (the newest Kindle format), no books with DRM, and no publisher styling.

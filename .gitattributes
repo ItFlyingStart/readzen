@@ -4,3 +4,4 @@
 *.webp binary
 *.wav binary
 *.jar binary
+*.bin binary

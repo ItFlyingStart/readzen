@@ -39,7 +39,9 @@ class ReaderView extends StatefulWidget {
   final void Function(Highlight highlight) onHighlight;
 
   /// Actions for the selected text.
-  final Widget selectionBar;
+
+  /// Given the selected text and the height there is for its meaning.
+  final Widget Function(TextSpanRange selected, double room) selectionBar;
 
   /// A tap near the left or right edge turns the page.
   final bool edgeTurns;
@@ -550,13 +552,16 @@ class ReaderViewState extends State<ReaderView> with SingleTickerProviderStateMi
       final first = l.edgeOf(range, end: false), last = l.edgeOf(range, end: true);
       if (first == null || last == null) return const SizedBox.shrink();
       final shift = pagePadding - slice.$1;
-      final low = last.bottom + shift > _viewport - 130;
+      // Half of the page for the bar and the meaning, so that the word stays in sight.
+      final room = math.min(300.0, (_viewport - 60) / 2 - 90);
+      final meaning = room >= 90 && range.end - range.start <= 50 ? room : 0.0;
+      final low = last.bottom + shift > _viewport - 130 - meaning;
       return Stack(
         clipBehavior: Clip.hardEdge,
         children: [
           _grip(palette, first.bottomLeft + Offset(0, shift), (o) => _dragEdge(o, start: true), const Key('selection-start')),
           _grip(palette, last.bottomRight + Offset(0, shift), (o) => _dragEdge(o, start: false), const Key('selection-end')),
-          Positioned(left: 8, right: 8, top: low ? 8 : null, bottom: low ? null : 8, child: widget.selectionBar),
+          Positioned(left: 8, right: 8, top: low ? 8 : null, bottom: low ? null : 8, child: widget.selectionBar(range, meaning)),
         ],
       );
     },

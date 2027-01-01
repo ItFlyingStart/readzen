@@ -2,7 +2,7 @@
 
 Sound, scenes and icon were made for this project. The fonts come from others. The licence of the
 code, the GNU GPL version 3, also holds for the sounds, the shader and the icon. It does not hold for
-the scene pictures and the fonts, which keep the terms below.
+the scene pictures, the fonts and the dictionary, which keep the terms below.
 
 | Asset | Source | Used by |
 | --- | --- | --- |
@@ -14,6 +14,7 @@ the scene pictures and the fonts, which keep the terms below.
 | `shaders/scene.frag` | Written for this project | Movement in the scenes |
 | `assets/fonts/Inter.ttf` | [Inter](https://github.com/rsms/inter) 4.001, SIL Open Font License 1.1 | App text |
 | `assets/fonts/Lora.ttf`, `Lora-Italic.ttf` | [Lora](https://github.com/cyrealtype/Lora-Cyrillic) 3.008, SIL Open Font License 1.1 | Book text |
+| `assets/dictionary/en/*.bin` | [Open English WordNet](https://github.com/globalwordnet/english-wordnet) 2026, CC BY 4.0, derived from Princeton WordNet. Made compact by `tool/dictionary.py` from `english-wordnet-2026-json.zip` | Meanings of English words |
 | App icon: a lotus growing out of an open book | Drawn for this project as vector drawables in `android/app/src/main/res` | Launcher |
 
 Each scene has a 1080 × 1920 picture and a 960 × 720 crop (`_card`) from the same picture.
@@ -23,5 +24,6 @@ pictures. Commercial use is allowed below US$1 million in yearly revenue. Above 
 a licence from Krea is needed. Some app stores and laws also ask you to say that
 pictures were made with AI.
 
+The dictionary licences are in `assets/dictionary/LICENSE.txt` and on the licences page too.
 The font licence is in `assets/fonts/OFL.txt` and on the licences page of the app.
 Record the source and licence of new media here before adding it.

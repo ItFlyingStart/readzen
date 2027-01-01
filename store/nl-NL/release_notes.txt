@@ -1,1 +1,2 @@
-Nieuw: selecteer tekst en tik op Vertalen of Uitleggen. ReadZen opent je eigen vertaal- of AI-app, met een kant-en-klare vraag: alsof ik 5 ben, alsof ik 12 ben, of in gewone taal.
+Nieuw: houd een Engels woord ingedrukt voor de betekenis (in het Engels), de uitspraak of Wikipedia. Het woordenboek werkt zonder internet.
+Selecteer tekst en tik op Vertalen of Uitleggen om je eigen vertaal- of AI-app te openen, met een kant-en-klare vraag: alsof ik 5 ben, alsof ik 12 ben, of in gewone taal.

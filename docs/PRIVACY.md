@@ -16,7 +16,8 @@ ReadZen does not collect, send or share any personal data.
   record. Recordings are compared with the text on your phone. A recording is
   deleted unless you save it, and you can delete saved recordings at any time.
 - **Other apps.** When you look up, translate or explain text, the app that opens
-  receives that text, and for an explanation also the question. This only happens
+  receives that text, and for an explanation also the question. The Wikipedia
+  button opens your browser with the selected word. This only happens
   when you ask for it, and that app may use the internet.
   The voices of Android receive the text they read aloud; ReadZen only uses voices
   that work without internet. The download link for natural voices opens your
@@ -51,7 +52,8 @@ ReadZen verzamelt, verstuurt en deelt geen persoonsgegevens.
   opneemt. Opnames worden op je telefoon met de tekst vergeleken. Een opname wordt
   verwijderd, tenzij je die bewaart. Bewaarde opnames kun je altijd verwijderen.
 - **Andere apps.** Laat je tekst opzoeken, vertalen of uitleggen, dan krijgt de app
-  die opent die tekst, en bij uitleg ook de vraag. Dat gebeurt alleen als je erom
+  die opent die tekst, en bij uitleg ook de vraag. De Wikipedia-knop opent je
+  browser met het gekozen woord. Dat gebeurt alleen als je erom
   vraagt, en die app kan internet gebruiken.
   De stemmen van Android krijgen de tekst die ze voorlezen; ReadZen gebruikt
   alleen stemmen die zonder internet werken. De downloadlink voor natuurlijke

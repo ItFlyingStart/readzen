@@ -1739,4 +1739,22 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get textTooLong => 'Deze tekst is te lang. Selecteer een korter stuk.';
+
+  @override
+  String get sayWord => 'Woord uitspreken';
+
+  @override
+  String get noMeaning => 'Geen betekenis gevonden voor dit woord.';
+
+  @override
+  String get noun => 'zelfstandig naamwoord';
+
+  @override
+  String get verb => 'werkwoord';
+
+  @override
+  String get adjective => 'bijvoeglijk naamwoord';
+
+  @override
+  String get adverb => 'bijwoord';
 }

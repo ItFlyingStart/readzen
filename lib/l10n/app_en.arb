@@ -945,5 +945,11 @@
   "explainPlainQuestion": "Explain the text below in plain words for an adult. Keep it short and explain difficult terms. Answer in English.",
   "explainHint": "Choose an app that answers questions, such as an AI app. It receives this text and the question, and may use the internet. Its answer can be wrong.",
   "noAppForText": "No app found on this phone that accepts text.",
-  "textTooLong": "This text is too long. Select a shorter part."
+  "textTooLong": "This text is too long. Select a shorter part.",
+  "sayWord": "Say the word",
+  "noMeaning": "No meaning found for this word.",
+  "noun": "noun",
+  "verb": "verb",
+  "adjective": "adjective",
+  "adverb": "adverb"
 }

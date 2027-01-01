@@ -14,7 +14,10 @@ import '../../core/system/system_channel.dart';
 import '../../core/text/blocks.dart';
 import '../../core/text/segmentation.dart';
 import '../../core/theme/app_theme.dart';
+import '../../engines/tts/local_tts.dart' show TtsException;
 import '../alert/sprint.dart';
+import '../dictionary/dictionary.dart';
+import '../dictionary/word_panel.dart';
 import '../focus_lens/focus_sheet.dart';
 import '../home/home_screen.dart' show goalText;
 import '../library/library_screen.dart' show editBook;
@@ -197,40 +200,88 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
     if (question != null && mounted) await _handOver('$question\n\n$text', SystemChannel.send, context.l.noAppForText);
   }
 
-  Widget _selectionBar(ThemeData theme) => Theme(
-    data: theme,
-    child: Builder(
-      builder: (context) {
-        final l = context.l;
-        return Material(
-          color: context.colors.surfaceContainer,
-          elevation: 3,
-          borderRadius: BorderRadius.circular(Radii.card),
-          clipBehavior: Clip.antiAlias,
-          child: Padding(
-            padding: const EdgeInsets.all(8),
-            child: Row(
-              children: [
-                _Tool(Icons.border_color_outlined, l.highlight, () => _highlight(c.selection.value!)),
-                _Tool(Icons.translate, l.translate, () => _translate(_selected())),
-                _Tool(Icons.lightbulb_outline, l.explain, () => _explain(_selected())),
-                _Tool(Icons.copy, l.copy, () {
-                  final text = _selected();
-                  c.selection.value = null;
-                  _copy(text);
-                }),
-                _Tool(Icons.more_horiz, l.more, () {
-                  final at = c.selection.value!.start;
-                  final block = c.chapter!.blocks.where((b) => at >= b.start && at < b.end).firstOrNull;
-                  if (block != null) _blockMenu(block, at, selected: c.selection.value);
-                  c.selection.value = null;
-                }),
-              ],
+  /// Says one word in the voice that reads the book.
+  Future<void> _sayWord(String word) async {
+    narration.pause();
+    final tts = ref.read(ttsProvider), prefs = ref.read(prefsProvider).narration(_language);
+    try {
+      final voices = await tts.offlineVoices('en');
+      final voice = voices.where((v) => v.name == prefs.voice).firstOrNull ?? voices.firstOrNull;
+      if (voice != null) {
+        await tts.stop();
+        await tts.speak(word, voice: voice, rate: prefs.rate, pitch: prefs.pitch, volume: prefs.volume);
+      } else if (mounted) {
+        toast(context, context.l.noOfflineVoice(languageName(context, 'en')));
+      }
+    } on TtsException {
+      if (mounted) toast(context, context.l.speechFailed);
+    }
+  }
+
+  Future<void> _wikipedia(String word) async {
+    final page = Uri.https('en.wikipedia.org', '/wiki/Special:Search', {'search': word});
+    if (!await SystemChannel.openLink('$page') && mounted) toast(context, context.l.noBrowser);
+  }
+
+  /// What can be done with the selected text, and the meaning of an English word.
+  Widget _selectionBar(ThemeData theme, TextSpanRange selected, double room) {
+    final word = room > 0 && _language == 'en' ? Dictionary.wordIn(_selected()) : null;
+    return Theme(
+      data: theme,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 8,
+        children: [
+          _selectionTools(),
+          if (word != null)
+            Builder(
+              builder: (context) => Material(
+                color: context.colors.surfaceContainer,
+                elevation: 3,
+                borderRadius: BorderRadius.circular(Radii.card),
+                clipBehavior: Clip.antiAlias,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: room),
+                  child: WordPanel(word: word, onSay: _sayWord, onWikipedia: _wikipedia),
+                ),
+              ),
             ),
+        ],
+      ),
+    );
+  }
+
+  Widget _selectionTools() => Builder(
+    builder: (context) {
+      final l = context.l;
+      return Material(
+        color: context.colors.surfaceContainer,
+        elevation: 3,
+        borderRadius: BorderRadius.circular(Radii.card),
+        clipBehavior: Clip.antiAlias,
+        child: Padding(
+          padding: const EdgeInsets.all(8),
+          child: Row(
+            children: [
+              _Tool(Icons.border_color_outlined, l.highlight, () => _highlight(c.selection.value!)),
+              _Tool(Icons.translate, l.translate, () => _translate(_selected())),
+              _Tool(Icons.lightbulb_outline, l.explain, () => _explain(_selected())),
+              _Tool(Icons.copy, l.copy, () {
+                final text = _selected();
+                c.selection.value = null;
+                _copy(text);
+              }),
+              _Tool(Icons.more_horiz, l.more, () {
+                final at = c.selection.value!.start;
+                final block = c.chapter!.blocks.where((b) => at >= b.start && at < b.end).firstOrNull;
+                if (block != null) _blockMenu(block, at, selected: c.selection.value);
+                c.selection.value = null;
+              }),
+            ],
           ),
-        );
-      },
-    ),
+        ),
+      );
+    },
   );
 
   /// Shows marked text with its note.
@@ -550,7 +601,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> with WidgetsBinding
                               onToggleControls: () => setState(() => _controls = !_controls),
                               onBlockMenu: _blockMenu,
                               onHighlight: _openHighlight,
-                              selectionBar: _selectionBar(theme),
+                              selectionBar: (selected, room) => _selectionBar(theme, selected, room),
                               edgeTurns: ref.watch(prefsProvider).edgeTurns,
                             ),
                           ),

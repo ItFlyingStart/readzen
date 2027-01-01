@@ -1732,4 +1732,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get textTooLong => 'This text is too long. Select a shorter part.';
+
+  @override
+  String get sayWord => 'Say the word';
+
+  @override
+  String get noMeaning => 'No meaning found for this word.';
+
+  @override
+  String get noun => 'noun';
+
+  @override
+  String get verb => 'verb';
+
+  @override
+  String get adjective => 'adjective';
+
+  @override
+  String get adverb => 'adverb';
 }

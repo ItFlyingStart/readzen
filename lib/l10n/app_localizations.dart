@@ -2991,6 +2991,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This text is too long. Select a shorter part.'**
   String get textTooLong;
+
+  /// No description provided for @sayWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Say the word'**
+  String get sayWord;
+
+  /// No description provided for @noMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'No meaning found for this word.'**
+  String get noMeaning;
+
+  /// No description provided for @noun.
+  ///
+  /// In en, this message translates to:
+  /// **'noun'**
+  String get noun;
+
+  /// No description provided for @verb.
+  ///
+  /// In en, this message translates to:
+  /// **'verb'**
+  String get verb;
+
+  /// No description provided for @adjective.
+  ///
+  /// In en, this message translates to:
+  /// **'adjective'**
+  String get adjective;
+
+  /// No description provided for @adverb.
+  ///
+  /// In en, this message translates to:
+  /// **'adverb'**
+  String get adverb;
 }
 
 class _AppLocalizationsDelegate

@@ -19,6 +19,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   LicenseRegistry.addLicense(() async* {
     yield LicenseEntryWithLineBreaks(['Inter', 'Lora'], await rootBundle.loadString('assets/fonts/OFL.txt'));
+    yield LicenseEntryWithLineBreaks(['Open English WordNet'], await rootBundle.loadString('assets/dictionary/LICENSE.txt'));
   });
   final db = AppDatabase();
   final storage = AppStorage(Directory(p.join((await getApplicationSupportDirectory()).path, 'readzen')));

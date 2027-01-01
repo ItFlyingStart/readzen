@@ -481,5 +481,11 @@
   "explainPlainQuestion": "Leg de tekst hieronder in gewone taal uit voor een volwassene. Houd het kort en leg moeilijke woorden uit. Antwoord in het Nederlands.",
   "explainHint": "Kies een app die vragen beantwoordt, zoals een AI-app. Die krijgt deze tekst en de vraag, en kan internet gebruiken. Het antwoord kan fout zijn.",
   "noAppForText": "Geen app gevonden op deze telefoon die tekst aanneemt.",
-  "textTooLong": "Deze tekst is te lang. Selecteer een korter stuk."
+  "textTooLong": "Deze tekst is te lang. Selecteer een korter stuk.",
+  "sayWord": "Woord uitspreken",
+  "noMeaning": "Geen betekenis gevonden voor dit woord.",
+  "noun": "zelfstandig naamwoord",
+  "verb": "werkwoord",
+  "adjective": "bijvoeglijk naamwoord",
+  "adverb": "bijwoord"
 }
